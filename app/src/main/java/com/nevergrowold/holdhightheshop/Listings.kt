@@ -750,6 +750,9 @@ object UserState {
 
     fun chatThreads(): List<ChatThread> = AppRepository.chatThreadsForCurrentUser()
 
+    /** Non-null once this chat's deal is done; the chat is then closed and listed under Completed. */
+    fun completedDealFor(thread: ChatThread): Exchange? = AppRepository.completedDealForThread(thread)
+
     fun threadFor(listingId: String, partnerUid: String): ChatThread =
         AppRepository.getOrCreateThread(listingId, partnerUid)
 

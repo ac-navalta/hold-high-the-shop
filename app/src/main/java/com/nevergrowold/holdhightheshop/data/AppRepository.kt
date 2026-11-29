@@ -1846,6 +1846,36 @@ object AppRepository {
         }
     }
 
+    /**
+     * The finished deal a chat belongs to, or null while the deal is still live.
+     *
+     * A thread is "completed" once an exchange exists for its listing between its two
+     * students: sales and swaps record one at handover, loans when the return is
+     * confirmed (so the chat stays open for extensions while the item is out). If the
+     * same two students start a new deal on that listing afterwards (a relisted loan, a
+     * new reservation), the thread reopens. Returned from the current user's side, so
+     * [Exchange.kind] is BOUGHT / SOLD / BORROWED / LENT / SWAPPED as they see it.
+     */
+    fun completedDealForThread(thread: ChatThread): Exchange? {
+        val pair = setOf(thread.ownerUid, thread.buyerUid)
+        if (pair.size != 2 || pair.any { it.isBlank() }) return null
+        val deal = completedForCurrentUser()
+            .filter { it.listingId == thread.listingId && setOf(it.giverUid, it.receiverUid) == pair }
+            .maxByOrNull { it.finishedMillis }
+            ?: return null
+
+        val newerDeal = requests.any { req ->
+            req.listingId == thread.listingId &&
+                setOf(req.ownerUid.ifBlank { thread.ownerUid }, req.requesterUid) == pair &&
+                req.sentMillis > deal.finishedMillis &&
+                effectiveRequestStatus(req) in setOf(Deals.PENDING, Deals.WAITLIST, Deals.ACCEPTED)
+        }
+        if (newerDeal) return null
+        val activeLoan = rentals[thread.listingId]?.let { setOf(it.lenderUid, it.borrowerUid) == pair } == true
+        if (activeLoan) return null
+        return deal
+    }
+
     fun rateExchange(exchangeId: String, stars: Int, note: String) {
         val uid = activeUid.ifEmpty { return }
         val cleanStars = stars.coerceIn(1, 5)

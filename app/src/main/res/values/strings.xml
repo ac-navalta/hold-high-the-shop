@@ -566,6 +566,13 @@
     <string name="toast_swap_withdrawn">Swap offer withdrawn</string>
     <string name="btn_withdraw_short">Withdraw</string>
     <string name="chat_filter_swaps">Swaps</string>
+    <string name="chat_filter_swapping">Swapping</string>
+    <string name="chats_completed_empty">No completed deals yet. A chat closes and moves here once its handover is done.</string>
+    <string name="chats_completed_empty_filtered">No completed deals match</string>
+    <string name="chat_closed_title">Deal complete · chat closed</string>
+    <string name="chat_closed_body_format">%1$s on %2$s</string>
+    <string name="chat_closed_receipt">View receipt</string>
+    <string name="toast_chat_closed">This deal is complete, so the chat is closed.</string>
     <string name="lbl_wants">Looking for *</string>
     <string name="hint_wants">e.g. A Physics reviewer or a lab kit</string>
     <string name="toast_need_wants">Say what you\u2019d like in exchange</string>

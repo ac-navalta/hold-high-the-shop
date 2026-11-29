@@ -72,7 +72,11 @@ class ChatThreadActivity : BaseActivity() {
     private val seenMessageIds = mutableSetOf<String>()
     private var hasRenderedOnce = false
 
+    /** Set once this chat's deal is complete: the chat is then read-only (see [bindClosedState]). */
+    private var closedDeal: Exchange? = null
+
     private val eventReceiver = MarketplaceEventReceiver { _, _ ->
+        bindClosedState()
         renderMessages(scrollToBottom = false)
     }
 
@@ -112,6 +116,7 @@ class ChatThreadActivity : BaseActivity() {
         sendButton = findViewById(R.id.btnSend)
 
         bindHeader()
+        bindClosedState()
         renderMessages(scrollToBottom = true)
         updateSendReady(ready = false, animate = false)
 
@@ -135,6 +140,7 @@ class ChatThreadActivity : BaseActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 AppRepository.stateVersion.collect {
                     Listings.byIdOrNull(listing.id)?.let { listing = it }
+                    bindClosedState()
                     renderMessages(scrollToBottom = false)
                 }
             }
@@ -407,7 +413,51 @@ class ChatThreadActivity : BaseActivity() {
             .show()
     }
 
+    /**
+     * Once the handover (or, for a loan, the return) is complete the chat closes: the
+     * composer is replaced by a "Deal complete" bar with the receipt, and the thread is
+     * listed only under Chats -> Completed. History stays readable.
+     */
+    private fun bindClosedState() {
+        val thread = AppRepository.threadById(threadId)
+        val deal = thread?.let { UserState.completedDealFor(it) }
+        val wasClosed = closedDeal != null
+        closedDeal = deal
+        val closed = deal != null
+
+        findViewById<View>(R.id.btnAttach).isVisible = !closed
+        input.isVisible = !closed
+        sendButton.isVisible = !closed
+        findViewById<View>(R.id.threadClosedBar).isVisible = closed
+        if (deal == null) return
+
+        if (!wasClosed && input.hasFocus()) {
+            hideKeyboard(input)
+            input.clearFocus()
+        }
+        findViewById<TextView>(R.id.threadClosedDetail).text = getString(
+            R.string.chat_closed_body_format,
+            ExchangeText.badge(this, deal),
+            ExchangeText.date(this, deal),
+        )
+        findViewById<View>(R.id.btnThreadReceipt).setOnClickListener { btn ->
+            Motion.tick(btn)
+            startActivity(
+                Intent(this, ExchangeDetailActivity::class.java)
+                    .putExtra(ExchangeDetailActivity.EXTRA_EXCHANGE, deal.id),
+            )
+        }
+    }
+
+    /** True (and tells the student why) when this chat is closed. */
+    private fun blockIfClosed(): Boolean {
+        if (closedDeal == null) return false
+        Toast.makeText(this, R.string.toast_chat_closed, Toast.LENGTH_SHORT).show()
+        return true
+    }
+
     fun sendMessage(view: View) {
+        if (blockIfClosed()) return
         val text = input.text.toString().trim()
         if (text.isEmpty()) return
         UserState.appendChatMessage(
@@ -543,6 +593,7 @@ class ChatThreadActivity : BaseActivity() {
     }
 
     private fun ingestAndSendPhoto(uri: Uri) {
+        if (blockIfClosed()) return
         lifecycleScope.launch {
             val ref = ImagePipeline.ingestUri(this@ChatThreadActivity, uri) ?: uri.toString()
             UserState.appendChatMessage(
@@ -603,6 +654,7 @@ class ChatThreadActivity : BaseActivity() {
      * - Shows **Propose return extension** ONLY when this listing has an active ON_LOAN rental.
      */
     fun openChatActions(view: View) {
+        if (blockIfClosed()) return
         Motion.tick(view)
         val plus = findViewById<View>(R.id.attachIcon)
         plus?.let { Motion.rotateTo(it, 45f) }

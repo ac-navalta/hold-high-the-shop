@@ -11,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import com.nevergrowold.holdhightheshop.data.ChatThread
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -31,9 +32,19 @@ internal class ChatsTab(
     /** 0 = All, 1 = Buying & borrowing, 2 = Selling & lending, 3 = Swaps. */
     private var roleFilter = 0
 
+    /** Completed tab's own pills: 0 = All, 1 = Buying & borrowing, 2 = Selling & lending, 3 = Swapping. */
+    private var completedFilter = 0
+
+    /** False = Active chats, true = Completed (closed) chats. */
+    private var showCompleted = false
+    private var shownCompleted: Boolean? = null
+
     init {
         PullToRefresh.install(root.findViewById(R.id.pullToRefresh), activity)
         bindRoleChips()
+        bindCompletedChips()
+        root.findViewById<View>(R.id.chatTabActive).setOnClickListener { selectTab(completed = false, from = it) }
+        root.findViewById<View>(R.id.chatTabCompleted).setOnClickListener { selectTab(completed = true, from = it) }
         refresh()
 
         search.addTextChangedListener(object : TextWatcher {
@@ -94,13 +105,92 @@ internal class ChatsTab(
         }
     }
 
+    private fun bindCompletedChips() {
+        Choice.chips(
+            listOf(
+                root.findViewById(R.id.completedFilterAll),
+                root.findViewById(R.id.completedFilterGetting),
+                root.findViewById(R.id.completedFilterGiving),
+                root.findViewById(R.id.completedFilterSwaps),
+            ),
+            completedFilter,
+        ) {
+            completedFilter = it
+            render(animate = true)
+        }
+    }
+
+    /** Opens the Completed tab (e.g. from a closed chat's banner). */
+    fun showCompletedTab() = selectTab(completed = true, from = null)
+
+    private fun selectTab(completed: Boolean, from: View?) {
+        if (completed == showCompleted && shownCompleted != null) return
+        from?.let { Motion.tick(it) }
+        showCompleted = completed
+        render(animate = true)
+    }
+
+    /** Underline, label colours and pill rows for the Active / Completed switch. */
+    private fun bindTabs(activeCount: Int, completedCount: Int) {
+        val bars = listOf<View>(root.findViewById(R.id.chatTabActiveBar), root.findViewById(R.id.chatTabCompletedBar))
+        val labels = listOf<TextView>(root.findViewById(R.id.chatTabActiveLabel), root.findViewById(R.id.chatTabCompletedLabel))
+        val selected = if (showCompleted) 1 else 0
+        val previous = shownCompleted?.let { if (it) 1 else 0 }
+        val changed = previous != null && previous != selected
+        shownCompleted = showCompleted
+
+        labels.forEachIndexed { index, label ->
+            val color = activity.getColor(if (index == selected) R.color.uc_green else R.color.text_secondary)
+            Motion.textColor(label, color, changed)
+            if (!changed) {
+                if (index == selected) bars[index].setBackgroundResource(R.drawable.bg_tab_active)
+                else bars[index].setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            }
+        }
+        if (changed && previous != null) {
+            Motion.slideIndicator(root.findViewById(R.id.chatTabs), bars[previous], bars[selected], R.drawable.bg_tab_active)
+        }
+        Motion.rollText(root.findViewById(R.id.chatTabActiveCount), activeCount.toString())
+        Motion.rollText(root.findViewById(R.id.chatTabCompletedCount), completedCount.toString())
+        root.findViewById<View>(R.id.chatActiveFilters).isVisible = !showCompleted
+        root.findViewById<View>(R.id.chatCompletedFilters).isVisible = showCompleted
+    }
+
     private fun render(animate: Boolean) {
         if (animate) Motion.layoutTransition(root.findViewById(R.id.chatsContent), durationMs = 200L)
         val myUid = UserState.currentUid
         val q = search.text.toString().trim().lowercase()
         val allThreads = UserState.chatThreads()
 
-        val filtered = allThreads.filter { thread ->
+        // A finished deal closes its chat: it leaves Active and is listed only under Completed.
+        val dealByThread = allThreads.associate { it.threadId to UserState.completedDealFor(it) }
+        val activeThreads = allThreads.filter { dealByThread[it.threadId] == null }
+        val completedThreads = allThreads
+            .filter { dealByThread[it.threadId] != null }
+            .sortedByDescending { dealByThread[it.threadId]?.finishedMillis ?: 0L }
+        bindTabs(activeThreads.size, completedThreads.size)
+
+        fun matchesSearch(thread: ChatThread): Boolean {
+            if (q.isEmpty()) return true
+            val title = Listings.byIdOrNull(thread.listingId)?.title.orEmpty()
+                .ifBlank { dealByThread[thread.threadId]?.title.orEmpty() }
+            return thread.partnerName(myUid).lowercase().contains(q) ||
+                title.lowercase().contains(q) ||
+                thread.lastMessagePreview.lowercase().contains(q)
+        }
+
+        val filtered = if (showCompleted) {
+            completedThreads.filter { thread ->
+                val deal = dealByThread[thread.threadId] ?: return@filter false
+                val pillOk = when (completedFilter) {
+                    1 -> deal.kind == Exchange.BOUGHT || deal.kind == Exchange.BORROWED
+                    2 -> deal.kind == Exchange.SOLD || deal.kind == Exchange.LENT
+                    3 -> deal.kind == Exchange.SWAPPED
+                    else -> true
+                }
+                pillOk && matchesSearch(thread)
+            }
+        } else activeThreads.filter { thread ->
             val listing = Listings.byIdOrNull(thread.listingId)
             val isMine = thread.ownerUid == myUid
             val isSwap = listing?.isSwap == true
@@ -110,15 +200,7 @@ internal class ChatsTab(
                 3 -> isSwap
                 else -> true
             }
-            val partnerName = thread.partnerName(myUid)
-            val listingTitle = listing?.title.orEmpty()
-            val match = roleOk && (
-                q.isEmpty() ||
-                    partnerName.lowercase().contains(q) ||
-                    listingTitle.lowercase().contains(q) ||
-                    thread.lastMessagePreview.lowercase().contains(q)
-                )
-            match
+            roleOk && matchesSearch(thread)
         }
 
         listContainer.removeAllViews()
@@ -140,21 +222,27 @@ internal class ChatsTab(
             row.findViewById<View>(R.id.chatOnlineDot).isVisible = partnerSeller?.online == true
             row.findViewById<TextView>(R.id.chatPartnerName).text = partnerName
 
+            val deal = dealByThread[thread.threadId]
             val badge = row.findViewById<TextView>(R.id.chatRoleBadge)
-            if (listing != null) {
+            if (deal != null) {
+                // Closed chat: say what happened ("Bought", "Lent", ...) instead of the live role.
+                activity.styleBadge(badge, ExchangeText.badge(activity, deal), deal.giving, deal.kind == Exchange.SWAPPED)
+            } else if (listing != null) {
                 activity.styleBadge(badge, Listings.role(activity, listing), Listings.isMine(listing), listing.isSwap)
             } else {
                 badge.isVisible = false
             }
 
+            val itemTitle = listing?.title ?: deal?.title
             row.findViewById<TextView>(R.id.chatListingMeta).text =
-                if (listing != null) "$partnerProgram \u2022 ${listing.title}" else partnerProgram
+                if (itemTitle != null) "$partnerProgram \u2022 $itemTitle" else partnerProgram
 
             row.findViewById<TextView>(R.id.chatLastPreview).apply {
                 text = thread.lastMessagePreview.ifBlank { "Tap to start chatting" }
                 setTextColor(activity.getColor(if (unread) R.color.text_primary else R.color.text_secondary))
             }
-            row.findViewById<TextView>(R.id.chatTime).text = formatThreadTime(thread.lastMessageMillis)
+            row.findViewById<TextView>(R.id.chatTime).text =
+                formatThreadTime(deal?.finishedMillis ?: thread.lastMessageMillis)
             row.findViewById<View>(R.id.chatUnreadDot).isVisible = unread
             row.findViewById<View>(R.id.chatRowDivider).isVisible = idx < filtered.lastIndex
 
@@ -166,7 +254,14 @@ internal class ChatsTab(
 
         val empty = root.findViewById<TextView>(R.id.chatsEmpty)
         empty.isVisible = filtered.isEmpty()
-        empty.setText(if (allThreads.isEmpty()) R.string.chats_empty_new else R.string.chats_empty)
+        empty.setText(
+            when {
+                showCompleted && completedThreads.isEmpty() -> R.string.chats_completed_empty
+                showCompleted -> R.string.chats_completed_empty_filtered
+                allThreads.isEmpty() -> R.string.chats_empty_new
+                else -> R.string.chats_empty
+            },
+        )
     }
 
     private fun formatThreadTime(millis: Long): String {
