@@ -66,6 +66,7 @@ function makeRelay({ props = { RELAY_SHARED_SECRET: SECRET }, reply } = {}) {
   const ctx = vm.createContext(sandbox)
   vm.runInContext(RELAY_SRC, ctx, { filename: 'EMAIL_RELAY_APPS_SCRIPT.gs' })
   const doPost = vm.runInContext('doPost', ctx)
+  const doGet = vm.runInContext('doGet', ctx)
 
   return {
     sent,
@@ -75,6 +76,7 @@ function makeRelay({ props = { RELAY_SHARED_SECRET: SECRET }, reply } = {}) {
     run: (name) => vm.runInContext(`${name}()`, ctx),
     templates: () => vm.runInContext('Object.keys(TEMPLATES)', ctx),
     post: (body) => JSON.parse(doPost({ postData: { contents: JSON.stringify(body) } }).body),
+    status: () => JSON.parse(doGet().body),
   }
 }
 
@@ -194,4 +196,11 @@ test('testPasswordResetSetup checks the setup without sending mail', () => {
   const broken = makeRelay({ reply: { code: 403, body: { error: { message: 'PERMISSION_DENIED' } } } })
   broken.run('testPasswordResetSetup')
   assert.ok(broken.logs.some((l) => l.includes('NOT READY')))
+})
+
+test('the status page advertises passwordReset so setup can confirm the deployed version', () => {
+  const status = makeRelay().status()
+  assert.ok(status.actions.includes('passwordReset'))
+  assert.ok(!status.templates.includes('passwordReset'), 'reset must stay out of the send templates')
+  assert.ok(!JSON.stringify(status).includes(SECRET))
 })
