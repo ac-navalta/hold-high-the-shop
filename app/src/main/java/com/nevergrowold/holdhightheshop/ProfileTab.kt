@@ -31,6 +31,7 @@ internal class ProfileTab(
     private var lastRenderSignature: Any? = null
 
     init {
+        PullToRefresh.install(root.findViewById(R.id.pullToRefresh), activity)
         bindProfileHeader()
         selectTab(tab)
     }

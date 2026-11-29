@@ -64,15 +64,21 @@
         </FrameLayout>
     </LinearLayout>
 
-    <ScrollView
+    <!-- Pull down to re-sync with Firebase (PullToRefresh.kt). -->
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/pullToRefresh"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:scrollbars="none"
         app:layout_constraintTop_toBottomOf="@id/headerArea"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/chatsContent"
@@ -233,4 +239,5 @@
 
         </LinearLayout>
     </ScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

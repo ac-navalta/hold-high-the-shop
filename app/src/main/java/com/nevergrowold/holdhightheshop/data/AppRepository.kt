@@ -41,10 +41,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
@@ -2596,6 +2598,41 @@ object AppRepository {
 
         if (changes > 0) bumpState(broadcast = true)
         changes
+    }
+
+    /** Outcome of a pull-to-refresh, so the screen can tell the student what happened. */
+    enum class RefreshResult { REFRESHED, OFFLINE, LOCAL_ONLY }
+
+    /**
+     * Pull-to-refresh: re-subscribes every live Firestore listener so the screen re-reads
+     * listings, deals, chats and notifications, then waits (up to [timeoutMs]) for the
+     * first fresh snapshot. Screens already re-render on [stateVersion], so they update
+     * on their own. Offline, nothing is torn down and the cached data stays on screen.
+     */
+    suspend fun refreshFromServer(context: Context, timeoutMs: Long = 6_000L): RefreshResult {
+        ensureInitialized(context)
+        val ctx = context.applicationContext
+        if (!isFirebaseConfigured(ctx) || activeUid.isEmpty() || !profile.emailVerified || profile.suspended) {
+            withContext(Dispatchers.Main.immediate) { bumpState(broadcast = false) }
+            return RefreshResult.LOCAL_ONLY
+        }
+        if (!isOnlineNow(ctx)) return RefreshResult.OFFLINE
+
+        val before = _stateVersion.value
+        withContext(Dispatchers.Main.immediate) { startFirestoreListeners(ctx) }
+        withTimeoutOrNull(timeoutMs) { stateVersion.first { it != before } }
+        return RefreshResult.REFRESHED
+    }
+
+    private fun isOnlineNow(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            ?: return true
+        return try {
+            val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+            caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (_: Exception) {
+            true
+        }
     }
 
     // =========================================================================

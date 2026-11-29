@@ -29,6 +29,7 @@ class NotificationsActivity : BaseActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_notifications)
         BarInsets.apply(this)
+        PullToRefresh.install(findViewById(R.id.pullToRefresh), this)
 
         render()
         lifecycleScope.launch {
