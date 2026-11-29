@@ -20,43 +20,9 @@ import {
   Smartphone,
 } from 'lucide-react'
 import { auth, db, isFirebaseConfigured } from './firebase'
+import { getSafeContinueUrl } from './authContinueUrl'
 
 const APP_DEEP_LINK = 'holdhightheshop://market'
-
-/**
- * `continueUrl` arrives in the query string, so it is attacker-controlled. This
- * page is served from the project's own verified hosting domain and is shown
- * mid-verification, which makes it a high-trust place to put a link — so the
- * destination is restricted to this app rather than to "any https URL".
- *
- * Allowed: the app's own custom scheme, and https URLs on this exact origin or
- * on the project's Firebase Hosting domains. Anything else falls back to the
- * app deep link.
- */
-function isAllowedContinueHost(hostname) {
-  const host = hostname.toLowerCase()
-  if (typeof window !== 'undefined' && host === window.location.hostname.toLowerCase()) {
-    return true
-  }
-  // Firebase Hosting sites for this project: <project>.web.app / <project>.firebaseapp.com
-  return /^[a-z0-9-]+\.(web\.app|firebaseapp\.com)$/.test(host)
-}
-
-export function getSafeContinueUrl(raw) {
-  if (!raw) return null
-  try {
-    const parsed = new URL(raw)
-    if (parsed.protocol === 'holdhightheshop:') {
-      return parsed.toString()
-    }
-    if (parsed.protocol === 'https:' && isAllowedContinueHost(parsed.hostname)) {
-      return parsed.toString()
-    }
-  } catch {
-    // Ignore malformed continueUrl values.
-  }
-  return null
-}
 
 function mapActionError(err) {
   const code = err?.code || ''

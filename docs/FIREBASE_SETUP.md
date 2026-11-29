@@ -61,6 +61,18 @@
    VITE_EMAIL_WEBHOOK_SECRET=<the same random string>
    ```
 
+**Verify the relay's defences locally** (no Firebase or network needed):
+
+```bash
+cd admin-web && npm install && npm test
+```
+
+This runs the security regression suite in `admin-web/test/` against the real
+`docs/EMAIL_RELAY_APPS_SCRIPT.gs` with the Apps Script globals stubbed. It asserts
+that the relay fails closed without a secret, ignores any caller-supplied HTML,
+pins the recipient domain and the verification link, strips CR/LF, rate-limits per
+recipient, and never returns the Gemini key. Run it after any edit to the relay.
+
 > **Why the "secret" is not really a secret.** Both the Android APK and the admin
 > web bundle ship this token in plain text, so treat it as public. The relay's real
 > protection is that it only renders its own six fixed campus notices from a
