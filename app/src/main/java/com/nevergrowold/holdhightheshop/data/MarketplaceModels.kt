@@ -24,6 +24,9 @@ object AiCheckStatus {
 object ProposalType {
     const val MEETUP_CHANGE = "MEETUP_CHANGE"
     const val RETURN_EXTENSION = "RETURN_EXTENSION"
+
+    /** Buyer/borrower offers a lower price; only the seller/lender can accept it. */
+    const val PRICE_OFFER = "PRICE_OFFER"
 }
 
 object ProposalStatus {
@@ -56,7 +59,7 @@ object NotificationTarget {
 
 data class ProposalPayload(
     val proposalId: String,
-    val proposalType: String, // ProposalType.MEETUP_CHANGE or RETURN_EXTENSION
+    val proposalType: String, // ProposalType.MEETUP_CHANGE, RETURN_EXTENSION or PRICE_OFFER
     val proposalStatus: String = ProposalStatus.PENDING,
     val proposerUid: String,
     val proposerName: String,
@@ -70,6 +73,11 @@ data class ProposalPayload(
     val extraDays: Int = 0,
     val extraCostPesos: Int = 0,
     val newDueMillis: Long? = null,
+    /** PRICE_OFFER: price per item (sales) or per day (loans), before and as offered. */
+    val oldPricePesos: Int = 0,
+    val newPricePesos: Int = 0,
+    /** PRICE_OFFER on a loan: the borrow length the offered daily rate applies to. */
+    val priceDays: Int = 0,
     val note: String = "",
     val resolvedByUid: String? = null,
     val resolvedAt: Long? = null,

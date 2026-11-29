@@ -1772,7 +1772,7 @@ object AppRepository {
         val ex = Exchange(
             id = "ex_${now}_${UUID.randomUUID().toString().take(6)}",
             title = listing.title,
-            price = listing.price * r.days.coerceAtLeast(1),
+            price = agreedDailyRate(listing, r.requestId) * r.days.coerceAtLeast(1),
             kind = Exchange.LENT,
             partner = borrower,
             finishedMillis = now,
@@ -2072,6 +2072,100 @@ object AppRepository {
         return payload
     }
 
+    // ---------------------------------------------------------------- price negotiation
+
+    const val SYSTEM_TITLE_PRICE_UPDATED = "Price updated"
+
+    /** Live deal statuses during which a buyer/borrower may still negotiate the price. */
+    private val negotiableStatuses = setOf(Deals.PENDING, Deals.WAITLIST, Deals.ACCEPTED)
+
+    /**
+     * The current user's live request on [listing] that a price can still be negotiated on,
+     * or null. Only the buyer/borrower negotiates; swaps and free items have no price; and a
+     * loan that has already been handed over is past negotiation.
+     */
+    fun negotiableRequestFor(listing: Listing): Request? {
+        if (listing.isSwap || listing.price <= 0) return null
+        val uid = activeUid.ifEmpty { return null }
+        if (listing.ownerUid == uid) return null
+        if (rentals[listing.id] != null) return null
+        return requests
+            .filter { it.listingId == listing.id && it.requesterUid == uid && effectiveRequestStatus(it) in negotiableStatuses }
+            .maxByOrNull { it.sentMillis }
+    }
+
+    /** Price per item (sales) or per day (loans) currently agreed on [req]. */
+    fun unitPriceOf(listing: Listing, req: Request): Int =
+        if (listing.isRent) req.agreedPrice / req.days.coerceAtLeast(1) else req.agreedPrice
+
+    sealed class PriceOfferCheck {
+        data object Ok : PriceOfferCheck()
+        data object Invalid : PriceOfferCheck()
+        /** Never above the listed price. */
+        data class AboveListed(val listedPesos: Int) : PriceOfferCheck()
+        /** An offer has to be lower than what is already agreed. */
+        data class NotLower(val currentPesos: Int) : PriceOfferCheck()
+    }
+
+    fun checkPriceOffer(listing: Listing, req: Request, newUnitPesos: Int): PriceOfferCheck {
+        val current = unitPriceOf(listing, req)
+        return when {
+            newUnitPesos < 0 -> PriceOfferCheck.Invalid
+            newUnitPesos > listing.price -> PriceOfferCheck.AboveListed(listing.price)
+            newUnitPesos >= current -> PriceOfferCheck.NotLower(current)
+            else -> PriceOfferCheck.Ok
+        }
+    }
+
+    /**
+     * Interactive Proposal #3: the buyer/borrower offers a lower price (per day for loans).
+     * The agreed price changes only when the seller/lender taps Confirm, never goes above
+     * the listed price, and firestore.rules only lets the owner lower it.
+     */
+    fun proposePriceOffer(threadId: String, listing: Listing, newUnitPesos: Int, note: String): ProposalPayload? {
+        val req = negotiableRequestFor(listing) ?: return null
+        if (checkPriceOffer(listing, req, newUnitPesos) != PriceOfferCheck.Ok) return null
+        withdrawOwnPendingProposals(threadId, ProposalType.PRICE_OFFER)
+
+        val payload = ProposalPayload(
+            proposalId = "prop_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(5)}",
+            proposalType = ProposalType.PRICE_OFFER,
+            proposalStatus = ProposalStatus.PENDING,
+            proposerUid = activeUid,
+            proposerName = UserState.me().first,
+            listingId = listing.id,
+            requestId = req.id,
+            oldPricePesos = unitPriceOf(listing, req),
+            newPricePesos = newUnitPesos,
+            priceDays = if (listing.isRent) req.days.coerceAtLeast(1) else 0,
+            note = UcEmailValidator.sanitizeSingleLine(note, 160),
+        )
+        sendChatMessage(
+            threadId,
+            UserState.ChatMessage(senderUid = activeUid, outgoing = true, proposal = payload),
+        )
+        addNotificationInternal(
+            recipientUid = listing.ownerUid,
+            type = NotificationType.MESSAGE,
+            title = "Price offer",
+            body = "${UserState.me().first} offered ${Listings.price(newUnitPesos)}" +
+                (if (listing.isRent) "/day" else "") + " for ${listing.title}. Review in chat.",
+            targetType = NotificationTarget.CHAT,
+            targetId = threadId,
+            postOs = false,
+        )
+        bumpState(action = MarketplaceBroadcasts.ACTION_PROPOSAL_UPDATED)
+        return payload
+    }
+
+    /** Daily rate actually agreed for a loan (negotiated or listed), for totals and extensions. */
+    fun loanDailyRate(listing: Listing, requestId: String): Int = agreedDailyRate(listing, requestId)
+
+    private fun agreedDailyRate(listing: Listing, requestId: String): Int {
+        val req = requests.firstOrNull { it.id == requestId && requestId.isNotBlank() }
+        return if (req != null && req.days > 0) req.agreedPrice / req.days else listing.price
+    }
+
     /**
      * Interactive Proposal #2 (available ONLY during an active ON_LOAN rental):
      * Proposes extending the loan due date by +N days with transparent extra daily fee.
@@ -2088,7 +2182,7 @@ object AppRepository {
 
         val safeExtra = extraDays.coerceIn(1, 60)
         val newDue = rental.dueMillis + safeExtra * Rentals.DAY_MS
-        val extraCost = if (listing.price > 0) listing.price * safeExtra else 0
+        val extraCost = agreedDailyRate(listing, rental.requestId).coerceAtLeast(0) * safeExtra
         val payload = ProposalPayload(
             proposalId = "prop_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(5)}",
             proposalType = ProposalType.RETURN_EXTENSION,
@@ -2192,6 +2286,8 @@ object AppRepository {
                         ),
                     )
                 }
+            } else if (proposal.proposalType == ProposalType.PRICE_OFFER) {
+                applyAcceptedPriceOffer(threadId, listing, proposal)
             } else if (proposal.proposalType == ProposalType.RETURN_EXTENSION) {
                 val r = rentals[listing.id]
                 // Extensions are proposed by the borrower and granted by the
@@ -2244,6 +2340,40 @@ object AppRepository {
 
         bumpState(action = MarketplaceBroadcasts.ACTION_PROPOSAL_UPDATED)
         return true
+    }
+
+    /**
+     * Seller/lender confirmed a price offer: lower the request's agreed price. Guarded like
+     * firestore.rules: only the owner, only on a still-live request, only downward, and
+     * never above the listed price.
+     */
+    private fun applyAcceptedPriceOffer(threadId: String, listing: Listing, proposal: ProposalPayload) {
+        val req = requests.firstOrNull { it.id == proposal.requestId } ?: return
+        if (activeUid != listing.ownerUid || req.ownerUid.ifBlank { listing.ownerUid } != activeUid) return
+        if (effectiveRequestStatus(req) !in negotiableStatuses || rentals[listing.id] != null) return
+        val unit = proposal.newPricePesos.coerceIn(0, listing.price)
+        val days = req.days.coerceAtLeast(1)
+        val newTotal = if (listing.isRent) unit * days else unit
+        if (newTotal >= req.agreedPrice) return
+
+        val oldUnit = unitPriceOf(listing, req)
+        val updated = req.copy(agreedPrice = newTotal)
+        replaceRequest(updated)
+        writeRequestFirestore(updated)
+        val detail = if (listing.isRent) {
+            "${Listings.price(oldUnit)}/day \u2192 ${Listings.price(unit)}/day \u2022 $days day(s) = ${Listings.price(newTotal)}"
+        } else {
+            "${Listings.price(oldUnit)} \u2192 ${Listings.price(unit)}"
+        }
+        sendChatMessage(
+            threadId,
+            UserState.ChatMessage(
+                senderUid = activeUid,
+                outgoing = true,
+                systemTitle = SYSTEM_TITLE_PRICE_UPDATED,
+                systemDetail = detail,
+            ),
+        )
     }
 
     private fun withdrawOwnPendingProposals(threadId: String, type: String) {
@@ -3278,6 +3408,9 @@ object AppRepository {
                     "extraDays" to p.extraDays,
                     "extraCostPesos" to p.extraCostPesos,
                     "newDueMillis" to (p.newDueMillis ?: 0L),
+                    "oldPricePesos" to p.oldPricePesos,
+                    "newPricePesos" to p.newPricePesos,
+                    "priceDays" to p.priceDays,
                     "note" to p.note,
                     "resolvedByUid" to p.resolvedByUid.orEmpty(),
                     "resolvedAt" to (p.resolvedAt ?: 0L),
@@ -3527,6 +3660,9 @@ object AppRepository {
                 extraDays = (p["extraDays"] as? Number)?.toInt() ?: 0,
                 extraCostPesos = (p["extraCostPesos"] as? Number)?.toInt() ?: 0,
                 newDueMillis = (p["newDueMillis"] as? Number)?.toLong()?.takeIf { it > 0L },
+                oldPricePesos = (p["oldPricePesos"] as? Number)?.toInt() ?: 0,
+                newPricePesos = (p["newPricePesos"] as? Number)?.toInt() ?: 0,
+                priceDays = (p["priceDays"] as? Number)?.toInt() ?: 0,
                 note = p["note"]?.toString().orEmpty(),
                 resolvedByUid = p["resolvedByUid"]?.toString()?.takeIf { it.isNotBlank() },
                 resolvedAt = (p["resolvedAt"] as? Number)?.toLong()?.takeIf { it > 0L },
@@ -3809,6 +3945,9 @@ object AppRepository {
                                     put("extraDays", p.extraDays)
                                     put("extraCostPesos", p.extraCostPesos)
                                     put("newDueMillis", p.newDueMillis ?: 0L)
+                                    put("oldPricePesos", p.oldPricePesos)
+                                    put("newPricePesos", p.newPricePesos)
+                                    put("priceDays", p.priceDays)
                                     put("note", p.note)
                                     put("resolvedByUid", p.resolvedByUid.orEmpty())
                                     put("resolvedAt", p.resolvedAt ?: 0L)
@@ -4070,6 +4209,9 @@ object AppRepository {
                             extraDays = p.optInt("extraDays"),
                             extraCostPesos = p.optInt("extraCostPesos"),
                             newDueMillis = p.optLong("newDueMillis").takeIf { it > 0L },
+                            oldPricePesos = p.optInt("oldPricePesos"),
+                            newPricePesos = p.optInt("newPricePesos"),
+                            priceDays = p.optInt("priceDays"),
                             note = p.optString("note"),
                             resolvedByUid = p.optString("resolvedByUid").takeIf { it.isNotBlank() },
                             resolvedAt = p.optLong("resolvedAt").takeIf { it > 0L },

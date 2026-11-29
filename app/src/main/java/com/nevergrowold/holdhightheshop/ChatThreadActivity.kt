@@ -335,6 +335,8 @@ class ChatThreadActivity : BaseActivity() {
             detail = msg.systemDetail.orEmpty(),
             meetupPlace = msg.meetupPlace ?: listing.meetup,
             meetupMillis = msg.meetupMillis,
+            // "Price updated" has no meetup to open; every other system card keeps its meetup sheet.
+            tappable = msg.systemTitle != AppRepository.SYSTEM_TITLE_PRICE_UPDATED,
         )
         msg.photoUri != null -> buildPhotoBubble(msg.photoUri)
         else -> buildBubble(msg.text.orEmpty(), outgoing = msg.outgoing)
@@ -490,10 +492,17 @@ class ChatThreadActivity : BaseActivity() {
         return bubble
     }
 
-    private fun buildSystemCard(title: String, detail: String, meetupPlace: String, meetupMillis: Long?): View {
+    private fun buildSystemCard(
+        title: String,
+        detail: String,
+        meetupPlace: String,
+        meetupMillis: Long?,
+        tappable: Boolean = true,
+    ): View {
         val card = LayoutInflater.from(this).inflate(R.layout.item_system_card, messages, false)
         card.findViewById<TextView>(R.id.systemTitle).text = title
         card.findViewById<TextView>(R.id.systemDetail).text = detail
+        if (!tappable) return card
         card.isClickable = true
         card.isFocusable = true
         card.setOnClickListener { showMeetupActions(meetupPlace, meetupMillis) }
@@ -504,8 +513,13 @@ class ChatThreadActivity : BaseActivity() {
     private fun buildProposalCard(proposal: ProposalPayload): View {
         val card = LayoutInflater.from(this).inflate(R.layout.item_proposal_card, messages, false)
         val isMeetup = proposal.proposalType == ProposalType.MEETUP_CHANGE
+        val isPrice = proposal.proposalType == ProposalType.PRICE_OFFER
         card.findViewById<TextView>(R.id.proposalKicker).setText(
-            if (isMeetup) R.string.proposal_meetup_kicker else R.string.proposal_extension_kicker,
+            when {
+                isMeetup -> R.string.proposal_meetup_kicker
+                isPrice -> R.string.proposal_price_kicker
+                else -> R.string.proposal_extension_kicker
+            },
         )
 
         val badge = card.findViewById<TextView>(R.id.proposalStatusBadge)
@@ -547,6 +561,16 @@ class ChatThreadActivity : BaseActivity() {
             val newSpot = proposal.newMeetup.orEmpty() +
                 if (proposal.newMeetupNote.isNotBlank()) " (${proposal.newMeetupNote})" else ""
             diffView.text = "From: $oldSpot \u2022 $oldWhen\nTo: $newSpot \u2022 $newWhen"
+        } else if (isPrice) {
+            val perDay = proposal.priceDays > 0
+            val unit = if (perDay) "/day" else ""
+            titleView.text = "${proposal.proposerName} offered ${Listings.price(proposal.newPricePesos)}$unit"
+            val total = if (perDay) {
+                "\n${Listings.daysLabel(this, proposal.priceDays)} = ${Listings.price(proposal.newPricePesos * proposal.priceDays)} total"
+            } else {
+                ""
+            }
+            diffView.text = "From: ${Listings.price(proposal.oldPricePesos)}$unit\nTo: ${Listings.price(proposal.newPricePesos)}$unit$total"
         } else {
             titleView.text = "${proposal.proposerName} requested +${Listings.daysLabel(this, proposal.extraDays)}"
             val newDue = proposal.newDueMillis?.let { Rentals.dateLabel(it) } ?: ""
@@ -572,7 +596,11 @@ class ChatThreadActivity : BaseActivity() {
         card.findViewById<View>(R.id.btnProposalConfirm).setOnClickListener { btn ->
             Motion.confirm(btn)
             if (UserState.respondToProposal(threadId, proposal.proposalId, ProposalStatus.ACCEPTED)) {
-                Toast.makeText(this, R.string.toast_proposal_accepted, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this,
+                    if (isPrice) R.string.toast_proposal_price_accepted else R.string.toast_proposal_accepted,
+                    Toast.LENGTH_SHORT,
+                ).show()
                 renderMessages(scrollToBottom = true)
             }
         }
@@ -674,6 +702,8 @@ class ChatThreadActivity : BaseActivity() {
         val canProposeExtension = activeRental != null &&
             activeRental.borrowerUid == myUid &&
             !activeRental.returnPending
+        // Price offers: buyer/borrower only, while their request is live and before handover.
+        val negotiable = AppRepository.negotiableRequestFor(listing)
 
         Sheets.show(
             this,
@@ -692,6 +722,13 @@ class ChatThreadActivity : BaseActivity() {
                         if (which == 0) launchChatGallery() else launchChatCamera()
                     }
                     .show()
+            }
+
+            val priceRow = sheet.findViewById<View>(R.id.actionNegotiatePrice)
+            priceRow.isVisible = negotiable != null
+            priceRow.setOnClickListener {
+                dialog.dismiss()
+                if (negotiable != null) openProposePriceSheet(negotiable)
             }
 
             val meetupRow = sheet.findViewById<View>(R.id.actionProposeMeetup)
@@ -796,6 +833,81 @@ class ChatThreadActivity : BaseActivity() {
         }
     }
 
+    /**
+     * Buyer/borrower price offer. Loans are negotiated per day. The offer must be below the
+     * current price and never above the listed one; the seller/lender confirms it in chat.
+     */
+    private fun openProposePriceSheet(req: Request) {
+        val perDay = listing.isRent
+        val days = req.days.coerceAtLeast(1)
+        val current = AppRepository.unitPriceOf(listing, req)
+        Sheets.show(this, R.layout.sheet_propose_price) { sheet, dialog ->
+            val input = sheet.findViewById<EditText>(R.id.priceInput)
+            val preview = sheet.findViewById<TextView>(R.id.pricePreview)
+            val send = sheet.findViewById<View>(R.id.priceSend)
+            sheet.findViewById<TextView>(R.id.priceCurrent).text = if (perDay) {
+                getString(
+                    R.string.proposal_price_current_daily_format,
+                    Listings.price(listing.price),
+                    Listings.price(current),
+                    Listings.daysLabel(this, days),
+                )
+            } else {
+                getString(R.string.proposal_price_current_format, Listings.price(listing.price), Listings.price(current))
+            }
+            if (perDay) sheet.findViewById<TextView>(R.id.priceLabel).setText(R.string.proposal_price_label_daily)
+            input.hint = getString(R.string.proposal_price_hint_format, Listings.price(current - 1))
+
+            fun update(): Int? {
+                val typed = input.text.toString().toIntOrNull()
+                val check = typed?.let { AppRepository.checkPriceOffer(listing, req, it) }
+                preview.text = when {
+                    typed == null -> getString(R.string.proposal_price_enter)
+                    check is AppRepository.PriceOfferCheck.AboveListed ->
+                        getString(R.string.proposal_price_above_listed, Listings.price(check.listedPesos))
+                    check is AppRepository.PriceOfferCheck.NotLower ->
+                        getString(R.string.proposal_price_not_lower, Listings.price(check.currentPesos))
+                    perDay -> getString(
+                        R.string.proposal_price_preview_daily_format,
+                        partner.first,
+                        Listings.price(typed),
+                        Listings.price(typed * days),
+                    )
+                    else -> getString(R.string.proposal_price_preview_format, partner.first, Listings.price(typed))
+                }
+                val ok = check == AppRepository.PriceOfferCheck.Ok
+                preview.setTextColor(getColor(if (ok || typed == null) R.color.uc_green else R.color.danger))
+                send.isEnabled = ok
+                send.alpha = if (ok) 1f else 0.5f
+                return if (ok) typed else null
+            }
+            input.addTextChangedListener(object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) { update() }
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            })
+            update()
+
+            send.setOnClickListener { btn ->
+                val price = update() ?: run { Motion.reject(btn); return@setOnClickListener }
+                val sent = AppRepository.proposePriceOffer(
+                    threadId = threadId,
+                    listing = listing,
+                    newUnitPesos = price,
+                    note = sheet.findViewById<EditText>(R.id.priceNote).text.toString().trim(),
+                )
+                dialog.dismiss()
+                if (sent != null) {
+                    Motion.confirm(btn)
+                    renderMessages(scrollToBottom = true)
+                    Toast.makeText(this, R.string.toast_price_offer_sent, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, R.string.toast_price_offer_unavailable, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     private fun openProposeExtensionSheet(rental: UserState.Rental) {
         var extraDays = Listings.EXTENSION_DAYS.first()
         Sheets.show(this, R.layout.sheet_propose_extension) { sheet, dialog ->
@@ -806,7 +918,7 @@ class ChatThreadActivity : BaseActivity() {
 
             fun updatePreview() {
                 val newDue = Rentals.dateLabel(rental.dueMillis + extraDays * Rentals.DAY_MS)
-                val cost = listing.price * extraDays
+                val cost = AppRepository.loanDailyRate(listing, rental.requestId) * extraDays
                 preview.text = if (cost > 0) {
                     getString(R.string.extension_preview_format, newDue, Listings.price(cost))
                 } else {
