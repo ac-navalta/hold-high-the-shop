@@ -355,14 +355,17 @@ class MainActivity : BaseActivity() {
             AppIntents.DeepLinkRoute.Chats -> showTab(TAB_CHATS, animate = animateTab)
             is AppIntents.DeepLinkRoute.ChatThread -> {
                 showTab(TAB_CHATS, animate = animateTab)
-                openChatWith(Listings.sellerByName(route.sellerName), route.listingId)
+                // An unresolvable name lands on the chats list rather than opening
+                // a thread with an unrelated student.
+                Listings.sellerByName(route.sellerName)
+                    ?.let { openChatWith(it, route.listingId) }
             }
             is AppIntents.DeepLinkRoute.Profile -> {
                 showTab(TAB_PROFILE, animate = animateTab)
                 ensureProfile().openSubTab(route.subTab, scrollDown = false)
             }
             is AppIntents.DeepLinkRoute.SellerProfile -> {
-                if (route.sellerName.isNotBlank()) openSeller(Listings.sellerByName(route.sellerName))
+                Listings.sellerByName(route.sellerName)?.let { openSeller(it) }
             }
             AppIntents.DeepLinkRoute.CreateListing -> startActivity(Intent(this, CreateListingActivity::class.java))
             AppIntents.DeepLinkRoute.Saved -> startActivity(Intent(this, SavedActivity::class.java))

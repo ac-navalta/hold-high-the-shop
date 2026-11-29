@@ -119,7 +119,9 @@ object AppIntents {
                 }
                 DeepLinkRoute.Profile(subTab)
             }
-            "seller" -> DeepLinkRoute.SellerProfile(decodedArg ?: Listings.SELLERS.firstOrNull()?.name ?: "")
+            // No fallback to the first student in the directory: a bare
+            // `holdhightheshop://seller` link used to open a stranger's profile.
+            "seller" -> decodedArg?.let { DeepLinkRoute.SellerProfile(it) }
             "create" -> DeepLinkRoute.CreateListing
             "saved" -> DeepLinkRoute.Saved
             "notifications" -> DeepLinkRoute.Notifications

@@ -28,7 +28,15 @@ class ReportListingActivity : BaseActivity() {
         setContentView(R.layout.activity_report_listing)
         BarInsets.apply(this)
 
-        listing = Listings.byId(intent.getStringExtra(EXTRA_LISTING))
+        // A report is filed against this exact listing and its owner, so an
+        // unresolvable id must not fall through to whatever listing is to hand.
+        val resolvedListing = Listings.byIdOrNull(intent.getStringExtra(EXTRA_LISTING))
+        if (resolvedListing == null) {
+            Toast.makeText(this, R.string.toast_listing_unavailable, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        listing = resolvedListing
         findViewById<TextView>(R.id.reportItem).text = listing.title
         findViewById<TextView>(R.id.reportListedBy).text =
             getString(R.string.report_listed_by_format, Listings.sellerOf(listing).name)

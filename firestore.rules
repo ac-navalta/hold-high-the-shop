@@ -437,9 +437,32 @@ service cloud.firestore {
 
     // ---- In-App User Notifications ----
     match /notifications/{notifId} {
-      allow read, update, delete: if isAdmin()
+      allow read, delete: if isAdmin()
         || (isActiveStudent() && resource.data.recipientUid == request.auth.uid);
-      allow create: if isActiveStudentOrAdmin();
+
+      // Recipients mark notices read; they must not be able to rewrite one.
+      allow update: if isAdmin()
+        || (isActiveStudent()
+            && resource.data.recipientUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
+
+      // Students notify the other party to a deal. They may NOT pose as the
+      // moderation team: MODERATION, ANNOUNCEMENT and REPORT are admin-only, so a
+      // student cannot push "Official campus warning — verify your account here"
+      // into another student's notification tray. `senderUid` is pinned to the
+      // caller so an abusive notice is attributable, and the text is length-capped.
+      allow create: if isAdmin()
+        || (isActiveStudent()
+            && request.resource.data.senderUid == request.auth.uid
+            && request.resource.data.recipientUid is string
+            && request.resource.data.recipientUid.size() > 0
+            && request.resource.data.recipientUid != request.auth.uid
+            && request.resource.data.type in ['MESSAGE', 'RESERVATION', 'REQUEST', 'LOAN', 'RATING']
+            && request.resource.data.title is string
+            && request.resource.data.title.size() <= 120
+            && request.resource.data.body is string
+            && request.resource.data.body.size() <= 300
+            && request.resource.data.read == false);
     }
 
     // ---- Official Admin Campus Announcements ----

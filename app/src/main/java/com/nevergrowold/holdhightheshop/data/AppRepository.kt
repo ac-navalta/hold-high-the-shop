@@ -1887,8 +1887,11 @@ object AppRepository {
         val threadId = ChatThread.idFor(listingId, buyerUid)
         threads[threadId]?.let { return it }
 
-        val ownerSeller = userByUid(ownerUid) ?: listing?.seller ?: UserState.me()
-        val buyerSeller = userByUid(buyerUid) ?: UserState.me()
+        // These names are persisted on the thread document, so an unknown
+        // counterparty must not default to the signed-in user.
+        val ownerSeller = userByUid(ownerUid) ?: listing?.seller ?: Listings.unknownStudent(ownerUid)
+        val buyerSeller = userByUid(buyerUid)
+            ?: if (buyerUid == activeUid) UserState.me() else Listings.unknownStudent(buyerUid)
         val created = ChatThread(
             threadId = threadId,
             listingId = listingId,
@@ -2453,8 +2456,10 @@ object AppRepository {
             id = "notif_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(6)}",
             recipientUid = recipientUid,
             type = type,
-            title = title,
-            body = body,
+            // Kept inside the caps firestore.rules enforces, so a long listing
+            // title can never make a notification silently fail to send.
+            title = UcEmailValidator.sanitizeSingleLine(title, 120),
+            body = UcEmailValidator.sanitizeSingleLine(body, 300),
             targetType = targetType,
             targetId = targetId,
             extraArg = extraArg,
@@ -2490,6 +2495,9 @@ object AppRepository {
                                 hashMapOf(
                                     "id" to notif.id,
                                     "recipientUid" to notif.recipientUid,
+                                    // Pinned to the caller by firestore.rules so a
+                                    // notice is always attributable to a sender.
+                                    "senderUid" to activeUid,
                                     "type" to notif.type,
                                     "title" to notif.title,
                                     "body" to notif.body,
@@ -2615,7 +2623,14 @@ object AppRepository {
             bumpState(broadcast = true)
         }
 
-        // 2. All UC students directory (public profiles)
+        // 2. All UC students directory (public profiles).
+        //
+        // Only the fields the UI actually renders for OTHER students are read.
+        // `email`, `suspended`, `suspendedReason` and `warningCount` are
+        // deliberately left out: nothing shows another student's address or
+        // moderation record, and pulling them into memory served only to spread
+        // them around. The signed-in user's own values come from their profile
+        // (see `userByUid`, which special-cases the active uid).
         firestoreListeners += db.collection("users").addSnapshotListener { snaps, _ ->
             if (snaps == null) return@addSnapshotListener
             snaps.documents.forEach { doc ->
@@ -2632,13 +2647,9 @@ object AppRepository {
                     lastMessage = "",
                     online = doc.getBoolean("showActiveStatus") != false,
                     uid = dUid,
-                    email = doc.getString("email").orEmpty(),
                     bio = doc.getString("bio").orEmpty(),
                     avatarUri = doc.getString("avatarUri")?.takeIf { it.isNotBlank() },
                     showProgram = doc.getBoolean("showProgram") != false,
-                    suspended = doc.getBoolean("suspended") == true,
-                    suspendedReason = doc.getString("suspendedReason").orEmpty(),
-                    warningCount = (doc.getLong("warningCount") ?: 0L).toInt(),
                 )
             }
             bumpState(broadcast = true)
@@ -3289,7 +3300,8 @@ object AppRepository {
         if (data == null) return null
         val lenderUid = data["lenderUid"]?.toString().orEmpty()
         val borrowerUid = data["borrowerUid"]?.toString().orEmpty()
-        val partner = users[if (activeUid == lenderUid) borrowerUid else lenderUid] ?: UserState.me()
+        val partnerUid = if (activeUid == lenderUid) borrowerUid else lenderUid
+        val partner = users[partnerUid] ?: Listings.unknownStudent(partnerUid)
         return UserState.Rental(
             id = data["id"]?.toString().orEmpty(),
             partner = partner,
@@ -3821,7 +3833,7 @@ object AppRepository {
                 val borrowerUid = o.optString("borrowerUid")
                 rentals[lid] = UserState.Rental(
                     id = o.optString("id"),
-                    partner = users[borrowerUid] ?: users[lenderUid] ?: UserState.me(),
+                    partner = users[borrowerUid] ?: users[lenderUid] ?: Listings.unknownStudent(borrowerUid),
                     dueMillis = o.optLong("dueMillis"),
                     lending = lenderUid == activeUid,
                     returnPending = o.optBoolean("returnPending"),

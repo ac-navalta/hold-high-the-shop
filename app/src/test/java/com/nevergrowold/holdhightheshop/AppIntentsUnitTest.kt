@@ -202,7 +202,12 @@ class AppIntentsUnitTest {
             AppIntents.DeepLinkRoute.SellerProfile("uid_paolo"),
             AppIntents.parseDeepLink(Uri.parse(AppIntents.sellerUrl(peerSeller.uid))),
         )
-        assertEquals(peerSeller.uid, Listings.sellerByName("uid_paolo").uid)
+        assertEquals(peerSeller.uid, Listings.sellerByName("uid_paolo")?.uid)
+        // An unknown identifier must resolve to nothing, not to whoever happens to
+        // be first in the campus directory.
+        assertNull(Listings.sellerByName("not-a-real-student"))
+        assertNull(Listings.sellerByName(null))
+        assertNull(AppIntents.parseDeepLink(Uri.parse("holdhightheshop://seller")))
 
         val exchange = Exchange(
             id = "ex_1",
