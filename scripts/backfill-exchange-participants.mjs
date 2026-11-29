@@ -8,7 +8,10 @@
  * `receiverUid` but no `participants`, so they vanished from students' history.
  * Nothing was deleted; this script fills in the missing field.
  *
- * Run it in Google Cloud Shell (already signed in as a project Owner):
+ * Run it in Google Cloud Shell (already signed in as a project Owner), or on Windows
+ * PowerShell with Node.js and the Google Cloud SDK installed (see FIREBASE_SETUP.md).
+ *
+ * Cloud Shell / macOS / Linux:
  *
  *   mkdir -p ~/hhts-repair && cd ~/hhts-repair
  *   curl -sSLO https://raw.githubusercontent.com/ac-navalta/hold-high-the-shop/main/scripts/backfill-exchange-participants.mjs
@@ -20,6 +23,9 @@
  * It only ever ADDS `participants` = [giverUid, receiverUid]; it changes nothing
  * else and skips records that already have it. Safe to run more than once.
  */
+
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
 
 /** Pure planning step (unit-tested): which docs to fix, which can't be fixed. */
 export function planRepair(docs) {
@@ -75,7 +81,17 @@ async function main() {
   console.log(`\nRepaired ${plan.fix.length} records. Reopen the app (or pull to refresh) to see the history again.`)
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run main() only when executed directly (not when imported by the tests). Compare as
+// file URLs so Windows paths ("C:\\Users\\MY PC\\...") match import.meta.url too.
+const invokedDirectly = (() => {
+  try {
+    return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+  } catch {
+    return false
+  }
+})()
+
+if (invokedDirectly) {
   main().catch((err) => {
     console.error('Repair failed:', err.message || err)
     if (/default credentials|Could not load/i.test(String(err.message))) {
