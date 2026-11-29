@@ -574,6 +574,7 @@
     <string name="share_coming_soon">Sharing straight to Messenger, Viber and other apps is coming in a later version.</string>
     <string name="btn_copy_link">Copy link</string>
     <string name="toast_link_copied">Link copied</string>
+    <string name="toast_refresh_offline">You\'re offline. Showing the last synced data.</string>
     <string name="toast_opening_shared_listing">Opening shared listing…</string>
     <string name="toast_shared_listing_unavailable">That listing is no longer available.</string>
     <string name="toast_free_that_day">%1$s is free on %2$s %3$s</string>

@@ -32,6 +32,7 @@ internal class ChatsTab(
     private var roleFilter = 0
 
     init {
+        PullToRefresh.install(root.findViewById(R.id.pullToRefresh), activity)
         bindRoleChips()
         refresh()
 

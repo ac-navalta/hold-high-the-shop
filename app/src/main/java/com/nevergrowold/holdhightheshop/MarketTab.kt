@@ -44,6 +44,7 @@ internal class MarketTab(
     private var lastOpenSig: List<String> = emptyList()
 
     init {
+        PullToRefresh.install(root.findViewById(R.id.pullToRefresh), activity)
         val chipRow = root.findViewById<LinearLayout>(R.id.chipRow)
         val labels = listOf(activity.getString(R.string.tag_all_colleges)) + Listings.PROGRAMS
 

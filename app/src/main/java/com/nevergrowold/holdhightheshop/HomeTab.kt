@@ -29,6 +29,7 @@ internal class HomeTab(
     private var active = false
 
     init {
+        PullToRefresh.install(root.findViewById(R.id.pullToRefresh), activity)
         val row = root.findViewById<LinearLayout>(R.id.programRow)
 
         // First tile: "All colleges" for universal campus supplies
@@ -63,6 +64,8 @@ internal class HomeTab(
 
     fun applyTopInset(top: Int) {
         header.updatePadding(top = headerBaseTop + top)
+        // Home's list starts under the status bar, so keep the refresh spinner below it.
+        PullToRefresh.offsetForTopInset(root.findViewById(R.id.pullToRefresh), top)
     }
 
     fun ringBellOnceIfUnread() {
