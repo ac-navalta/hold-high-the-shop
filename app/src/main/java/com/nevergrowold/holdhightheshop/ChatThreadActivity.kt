@@ -602,8 +602,12 @@ class ChatThreadActivity : BaseActivity() {
         val canProposeMeetup = activeAccepted != null &&
             (activeAccepted.ownerUid == myUid || activeAccepted.requesterUid == myUid) &&
             activeRental == null
+        // Only the borrower asks for more time; the lender grants it by accepting.
+        // That keeps the authoritative due-date write on the lender's device,
+        // which is the only side firestore.rules lets change `dueMillis` — a
+        // borrower who could move it would make an overdue loan look on time.
         val canProposeExtension = activeRental != null &&
-            (activeRental.lenderUid == myUid || activeRental.borrowerUid == myUid) &&
+            activeRental.borrowerUid == myUid &&
             !activeRental.returnPending
 
         Sheets.show(

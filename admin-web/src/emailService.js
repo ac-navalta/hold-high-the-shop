@@ -1,5 +1,23 @@
+/**
+ * Campus notification transport.
+ *
+ * IMPORTANT — what travels over the wire:
+ * This module sends only a `template` name plus plain-text `fields`. The relay
+ * (docs/EMAIL_RELAY_APPS_SCRIPT.gs) renders and escapes the HTML itself and will
+ * reject anything else, so no markup, link or subject chosen here (or by anyone
+ * who tampers with this bundle) can reach a student's inbox.
+ *
+ * The `buildXEmail` helpers below still produce HTML, but ONLY to drive the
+ * moderator-facing preview pane in App.jsx. That HTML is never transmitted.
+ *
+ * Note on VITE_EMAIL_WEBHOOK_SECRET: Vite inlines env vars into the public
+ * bundle, so this token is NOT a secret and must not be treated as one. It is a
+ * drive-by-scanning speed bump. The relay's real defences are its fixed template
+ * set, its recipient-domain pin and its per-recipient rate limits — all of which
+ * hold even when an attacker has both the URL and this token.
+ */
 const EMAIL_WEBHOOK_URL = (import.meta.env.VITE_EMAIL_WEBHOOK_URL || '').trim()
-const EMAIL_WEBHOOK_SECRET = (import.meta.env.VITE_EMAIL_WEBHOOK_SECRET || '').trim()
+const EMAIL_RELAY_CLIENT_TOKEN = (import.meta.env.VITE_EMAIL_WEBHOOK_SECRET || '').trim()
 
 export const isEmailWebhookConfigured = EMAIL_WEBHOOK_URL.length > 0
 
@@ -206,7 +224,7 @@ export function buildVerificationButtonEmail({
     accent: 'green',
   })
   const text = `Kumusta, ${first}!\n\nVerify your University of the Cordilleras student account for Hold High The Shop by opening this link:\n${verificationUrl}\n\nThis single-use link expires in 24 hours.`
-  return { subject, html, text }
+  return { subject, html, text, template: 'verifyLink', fields: { studentName, verificationUrl } }
 }
 
 export function buildVerificationCodeEmail({ studentName = 'UCian', code = '482915' }) {
@@ -229,7 +247,7 @@ export function buildVerificationCodeEmail({ studentName = 'UCian', code = '4829
     accent: 'green',
   })
   const text = `Kumusta, ${first}!\n\nYour Hold High The Shop verification code is: ${code}\n\nEnter this 6-digit code in the app within 15 minutes to activate your verified UC student account.`
-  return { subject, html, text }
+  return { subject, html, text, template: 'verifyCode', fields: { studentName, code } }
 }
 
 export function buildListingRemovedEmail({ studentName = 'UCian', listingTitle = '', reason = '' }) {
@@ -251,7 +269,7 @@ export function buildListingRemovedEmail({ studentName = 'UCian', listingTitle =
     accent: 'danger',
   })
   const text = `Hi ${first},\n\nYour listing "${listingTitle}" was removed by UC Campus Moderators.\nReason: ${reason}`
-  return { subject, html, text }
+  return { subject, html, text, template: 'listingRemoved', fields: { studentName, listingTitle, reason } }
 }
 
 export function buildOfficialWarningEmail({ studentName = 'UCian', warningMessage = '', warningCount = 1 }) {
@@ -273,7 +291,7 @@ export function buildOfficialWarningEmail({ studentName = 'UCian', warningMessag
     accent: 'amber',
   })
   const text = `Hi ${first},\n\nOfficial Campus Warning (#${warningCount}):\n${warningMessage}`
-  return { subject, html, text }
+  return { subject, html, text, template: 'officialWarning', fields: { studentName, warningMessage, warningCount } }
 }
 
 export function buildAccountSuspendedEmail({ studentName = 'UCian', reason = '' }) {
@@ -295,7 +313,7 @@ export function buildAccountSuspendedEmail({ studentName = 'UCian', reason = '' 
     accent: 'danger',
   })
   const text = `Hi ${first},\n\nYour Hold High The Shop account has been suspended.\nReason: ${reason}`
-  return { subject, html, text }
+  return { subject, html, text, template: 'accountSuspended', fields: { studentName, reason } }
 }
 
 export function buildAccountReinstatedEmail({ studentName = 'UCian' }) {
@@ -312,12 +330,29 @@ export function buildAccountReinstatedEmail({ studentName = 'UCian' }) {
     accent: 'green',
   })
   const text = `Kumusta, ${first}!\n\nYour Hold High The Shop student account has been reinstated and is active again.`
-  return { subject, html, text }
+  return { subject, html, text, template: 'accountReinstated', fields: { studentName } }
 }
 
-export async function sendCampusHtmlEmail({ to, subject, html, text }) {
-  if (!isEmailWebhookConfigured || !to) {
+const STUDENT_EMAIL_RE = /^[a-z0-9][a-z0-9._%+-]{0,63}@students\.uc-bcf\.edu\.ph$/
+
+/**
+ * Sends one of the relay's fixed campus notices.
+ *
+ * Only `template` and `fields` are transmitted — never `subject`, `html` or
+ * `text`, which exist on the builder payloads purely for the preview pane. The
+ * extra properties are accepted and discarded so call sites can keep spreading a
+ * builder result (`sendCampusEmail({ to, ...buildOfficialWarningEmail(...) })`).
+ */
+export async function sendCampusEmail({ to, template, fields }) {
+  if (!isEmailWebhookConfigured) {
     return { sent: false, reason: 'webhook_not_configured' }
+  }
+  const recipient = String(to || '').trim().toLowerCase()
+  if (!STUDENT_EMAIL_RE.test(recipient)) {
+    return { sent: false, reason: 'recipient_must_be_uc_student_email' }
+  }
+  if (!template) {
+    return { sent: false, reason: 'missing_template' }
   }
   try {
     const res = await fetch(EMAIL_WEBHOOK_URL, {
@@ -327,15 +362,16 @@ export async function sendCampusHtmlEmail({ to, subject, html, text }) {
         'Content-Type': 'text/plain;charset=utf-8',
       },
       body: JSON.stringify({
-        to: to.trim().toLowerCase(),
-        subject,
-        html,
-        text,
-        secret: EMAIL_WEBHOOK_SECRET,
+        action: 'send',
+        to: recipient,
+        template,
+        fields: fields || {},
+        secret: EMAIL_RELAY_CLIENT_TOKEN,
       }),
     })
     const data = await res.json().catch(() => ({ ok: res.ok }))
-    return { sent: Boolean(data?.ok ?? res.ok), data }
+    const sent = Boolean(data?.ok ?? res.ok)
+    return { sent, data, reason: sent ? undefined : data?.error || 'relay_rejected' }
   } catch (err) {
     return { sent: false, reason: err?.message || 'network_error' }
   }

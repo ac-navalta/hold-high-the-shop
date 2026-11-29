@@ -192,6 +192,13 @@ data class Exchange(
     val giverNote: String = "",
     val receiverRating: Int = 0,
     val receiverNote: String = "",
+    /**
+     * The `requests` document this exchange came from. firestore.rules requires
+     * it and checks that its requester is this exchange's receiver, which is what
+     * stops a student from fabricating a completed deal in someone else's name.
+     * Empty only for owner-closed listings, which are never synced.
+     */
+    val requestId: String = "",
 ) {
     val giving: Boolean get() = kind == SOLD || kind == LENT || kind == SWAPPED
     val isLoan: Boolean get() = kind == LENT || kind == BORROWED
@@ -373,7 +380,18 @@ object Listings {
 
     fun completed(): List<Exchange> = AppRepository.completedForCurrentUser()
 
-    fun exchange(id: String?): Exchange? = completed().firstOrNull { it.id == id } ?: completed().firstOrNull()
+    /**
+     * Resolves a completed exchange by id, or null.
+     *
+     * Deliberately does NOT fall back to "the most recent exchange": a stale or
+     * not-yet-synced id used to silently resolve to an unrelated deal, so the
+     * detail screen showed another transaction's title, price and partner — and a
+     * rating submitted there was written onto that other deal.
+     */
+    fun exchange(id: String?): Exchange? {
+        if (id.isNullOrBlank()) return null
+        return completed().firstOrNull { it.id == id }
+    }
 
     fun byIdOrNull(id: String?): Listing? = if (id.isNullOrBlank()) null else ALL.firstOrNull { it.id == id }
 
@@ -602,6 +620,8 @@ object UserState {
         val days: Int = 1,
         val lenderUid: String = "",
         val borrowerUid: String = "",
+        /** Backing `requests` document, carried onto the exchange when the loan ends. */
+        val requestId: String = "",
     )
 
     val currentUid: String get() = AppRepository.currentUid()
@@ -756,7 +776,12 @@ object UserState {
 
     fun lending(): List<Pair<Listing, Rental>> = AppRepository.myLending()
 
-    fun lend(listing: Listing, partner: Seller, days: Int) = AppRepository.lendDirectly(listing, partner, days)
+    /** Starts a loan from a borrow request the student actually sent. */
+    fun lend(listing: Listing, borrowRequest: Request, days: Int) =
+        AppRepository.lendDirectly(listing, borrowRequest, days)
+
+    /** Borrow requests the owner of [listingId] can start a loan from. */
+    fun lendableRequests(listingId: String): List<Request> = AppRepository.lendableRequestsFor(listingId)
 
     fun reportReturned(listing: Listing) = AppRepository.reportReturned(listing)
 

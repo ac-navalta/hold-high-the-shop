@@ -22,11 +22,26 @@ object CampusEmailService {
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 12_000
 
+    /** Template names the relay knows how to render. Must match TEMPLATES in the relay. */
+    const val TEMPLATE_VERIFY_LINK = "verifyLink"
+    const val TEMPLATE_VERIFY_CODE = "verifyCode"
+
+    /**
+     * [template] and [fields] are the only parts that travel over the wire.
+     *
+     * [subject], [html] and [text] are built locally for in-app previews, the
+     * offline/classroom preview mode and unit tests. The relay renders and
+     * escapes its own HTML from [template] + [fields] and rejects any payload
+     * carrying markup, so nothing composed here can reach a student's inbox as
+     * HTML. See docs/EMAIL_RELAY_APPS_SCRIPT.gs for why.
+     */
     data class EmailPayload(
         val to: String,
         val subject: String,
         val html: String,
         val text: String,
+        val template: String = "",
+        val fields: Map<String, String> = emptyMap(),
     )
 
     sealed class DeliveryResult {
@@ -246,6 +261,11 @@ object CampusEmailService {
             subject = subject,
             html = html,
             text = text,
+            template = TEMPLATE_VERIFY_LINK,
+            fields = mapOf(
+                "studentName" to studentName.trim(),
+                "verificationUrl" to verificationUrl.trim(),
+            ),
         )
     }
 
@@ -289,6 +309,11 @@ object CampusEmailService {
             subject = subject,
             html = html,
             text = text,
+            template = TEMPLATE_VERIFY_CODE,
+            fields = mapOf(
+                "studentName" to studentName.trim(),
+                "code" to code.filter { it.isDigit() },
+            ),
         )
     }
 
@@ -309,12 +334,19 @@ object CampusEmailService {
             return@withContext DeliveryResult.WebhookNotConfigured
         }
 
+        if (payload.template.isEmpty()) {
+            Log.w(TAG, "Refusing to dispatch an email payload with no relay template")
+            return@withContext DeliveryResult.Failed("This notice has no email template configured.")
+        }
+
+        // Only the template name and plain-text fields are sent. The locally built
+        // HTML stays on the device; the relay renders and escapes its own markup.
         val bodyJson = JSONObject().apply {
+            put("action", "send")
             put("to", payload.to)
-            put("subject", payload.subject)
-            put("html", payload.html)
-            put("text", payload.text)
-            put("secret", BuildConfig.EMAIL_WEBHOOK_SECRET.trim())
+            put("template", payload.template)
+            put("fields", JSONObject(payload.fields))
+            put("secret", BuildConfig.EMAIL_RELAY_CLIENT_TOKEN.trim())
         }.toString()
 
         var conn: HttpURLConnection? = null

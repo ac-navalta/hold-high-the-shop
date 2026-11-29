@@ -17,12 +17,12 @@ val localProps = Properties().apply {
     }
 }
 
-val geminiApiKey: String = (
-    localProps.getProperty("GEMINI_API_KEY")
-        ?: localProps.getProperty("geminiApiKey")
-        ?: System.getenv("GEMINI_API_KEY")
-        ?: ""
-    ).trim()
+// NOTE: there is deliberately no GEMINI_API_KEY build config field.
+// `buildConfigField` string constants are recoverable from a shipped APK with
+// `strings classes.dex` (R8 does not obfuscate string literals), so a key placed
+// here is a public key. The Gemini moderation call is proxied through the Apps
+// Script relay instead, which holds the key in Script Properties server-side —
+// see docs/EMAIL_RELAY_APPS_SCRIPT.gs (`action: "moderate"`).
 
 val emailWebhookUrl: String = (
     localProps.getProperty("EMAIL_WEBHOOK_URL")
@@ -80,9 +80,11 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "GEMINI_API_KEY", "\"${geminiApiKey.replace("\"", "\\\"")}\"")
         buildConfigField("String", "EMAIL_WEBHOOK_URL", "\"${emailWebhookUrl.replace("\"", "\\\"")}\"")
-        buildConfigField("String", "EMAIL_WEBHOOK_SECRET", "\"${emailWebhookSecret.replace("\"", "\\\"")}\"")
+        // Recoverable from the APK, so NOT a secret: it only lets a caller ask the
+        // relay to render one of its six fixed campus notices, rate-limited, to a
+        // @students.uc-bcf.edu.ph address. Treated as a scanning speed bump only.
+        buildConfigField("String", "EMAIL_RELAY_CLIENT_TOKEN", "\"${emailWebhookSecret.replace("\"", "\\\"")}\"")
         buildConfigField("String", "VERIFY_WEB_URL", "\"${verifyWebUrl.replace("\"", "\\\"")}\"")
         buildConfigField("String", "SHARE_WEB_HOST", "\"$shareWebHost\"")
         manifestPlaceholders["shareWebHost"] = shareWebHost

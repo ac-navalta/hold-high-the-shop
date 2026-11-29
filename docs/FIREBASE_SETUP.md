@@ -43,12 +43,30 @@
    - Execute as: **Me**
    - Who has access: **Anyone**
    - Click **Deploy**, authorize Mail permissions, and copy the generated **Web app URL** (`https://script.google.com/macros/s/.../exec`).
-4. Open `local.properties` at the root of this repository and add:
+4. Before deploying, open **Project Settings (gear) → Script properties → Add script property** and set:
+   ```text
+   RELAY_SHARED_SECRET = <a long random string you generate>
+   ```
+   **The relay refuses every send until this is set.** Generate one with
+   `openssl rand -hex 32`.
+5. Open `local.properties` at the root of this repository and add:
    ```properties
    EMAIL_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+   EMAIL_WEBHOOK_SECRET=<the same random string>
    ```
-   *(Optional: if you set `SECRET_TOKEN` in `Code.gs`, also add `EMAIL_WEBHOOK_SECRET=your_secret`. By default, verification buttons point automatically to `https://<your-firebase-project-id>.web.app/auth/action`; you can override this with `VERIFY_WEB_URL=https://...` if needed.)*
-5. Also add `VITE_EMAIL_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec` to `admin-web/.env.local` so moderator actions (listing removals, official warnings, suspensions, and reinstatements) send layouted HTML emails too!
+   *(By default, verification buttons point automatically to `https://<your-firebase-project-id>.web.app/auth/action`; you can override this with `VERIFY_WEB_URL=https://...` if needed.)*
+6. Also add both of these to `admin-web/.env.local` so moderator actions (listing removals, official warnings, suspensions, and reinstatements) send layouted HTML emails too:
+   ```properties
+   VITE_EMAIL_WEBHOOK_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
+   VITE_EMAIL_WEBHOOK_SECRET=<the same random string>
+   ```
+
+> **Why the "secret" is not really a secret.** Both the Android APK and the admin
+> web bundle ship this token in plain text, so treat it as public. The relay's real
+> protection is that it only renders its own six fixed campus notices from a
+> template name plus plain-text fields — it rejects caller-supplied HTML outright —
+> and rate-limits sends per recipient. Even someone holding the URL and the token
+> cannot use it to send arbitrary mail to students.
 
 ---
 
@@ -72,11 +90,21 @@
 ## Step 6: Enable the Live Gemini 3.5 Flash-Lite Safety Gate (Free Tier)
 
 1. Visit [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey) and click **Create API key** (free tier).
-2. Add your key to `local.properties`:
-   ```properties
-   GEMINI_API_KEY=your_gemini_api_key_here
+2. Add your key to the **Apps Script relay**, not to the app: open your relay
+   project → **Project Settings (gear) → Script properties → Add script property**:
+   ```text
+   GEMINI_API_KEY = your_gemini_api_key_here
    ```
-3. Sync/rebuild the Android app. Every Create & Edit Listing submission inspects both text and up to 3 compressed WebP photos via **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`).
+3. Sync/rebuild the Android app. Every Create & Edit Listing submission inspects both text and up to 3 compressed WebP photos via **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`), proxied through the relay's `moderate` action.
+
+> **Do not put the Gemini key in `local.properties`.** It would become a
+> `BuildConfig` string constant, and string constants survive into the shipped APK
+> in plain text (R8 does not obfuscate them), so anyone who installs the app could
+> extract the key and bill your quota — and once the quota was exhausted the
+> prohibited-item gate would stop running for every real student. Keeping the key
+> in Script Properties means it never leaves the server. The app reaches Gemini
+> only through `EMAIL_WEBHOOK_URL`; if that is unset, listings fall back to
+> `PENDING_REVIEW` for a moderator to check by hand.
 
 ---
 
@@ -150,3 +178,61 @@ The share host is chosen at build time, in this order: `SHARE_WEB_HOST` in `loca
    }]
    ```
 3. Rebuild and redeploy Hosting (Step 8). Reinstall the app; Android verifies the link on install.
+
+---
+
+## Step 10: One-Time Data Migration (only if you already have live data)
+
+The security rules now scope `exchanges` to the two students in each deal, and the
+app queries them with `whereArrayContains("participants", uid)`. Exchange documents
+written **before** this change have no `participants` field, so they will not match
+that query and will disappear from students' completed-deal history.
+
+**If your Firestore has no real exchange documents yet, skip this step** — new
+exchanges carry the field automatically.
+
+Otherwise run this once from your machine (needs a service-account key from
+Firebase Console → Project Settings → Service accounts → Generate new private key):
+
+```bash
+npm install firebase-admin
+```
+
+```js
+// backfill-exchanges.js — run once, then delete, then delete the key file.
+const admin = require('firebase-admin')
+admin.initializeApp({ credential: admin.credential.cert(require('./serviceAccountKey.json')) })
+const db = admin.firestore()
+
+;(async () => {
+  const snap = await db.collection('exchanges').get()
+  let patched = 0
+  for (const doc of snap.docs) {
+    const d = doc.data()
+    if (Array.isArray(d.participants) && d.participants.length === 2) continue
+    const participants = [d.giverUid, d.receiverUid].filter(Boolean)
+    if (participants.length !== 2) {
+      console.warn('skipping (incomplete uids):', doc.id)
+      continue
+    }
+    await doc.ref.update({ participants })
+    patched++
+  }
+  console.log(`patched ${patched} of ${snap.size} exchanges`)
+  process.exit(0)
+})()
+```
+
+Two smaller notes on in-flight data, both of which self-heal and need no script:
+
+- **Listings** gain a `dealUid` field that records which student holds the active
+  deal. A reservation that was already accepted before the upgrade has no
+  `dealUid`, so that buyer cannot reopen the listing by cancelling; the owner can
+  still cancel it, and the field is set correctly the next time a request is
+  accepted.
+- **Loans** gain a `requestId` linking them to the borrow request. A loan started
+  before the upgrade falls back to looking up the borrower's request for that
+  listing when the return is confirmed. The only case that cannot be recovered is
+  a loan created by the old "lend to any student" picker, which had no request
+  behind it at all — that picker now only offers students who actually sent a
+  borrow request.

@@ -1136,4 +1136,9 @@
     <string name="chats_empty_new">No conversations yet. Tap Message on any listing to start chatting.</string>
     <string name="notif_empty">All caught up! New requests, messages, and campus notices appear here.</string>
     <string name="notif_announcements_section">CAMPUS ANNOUNCEMENTS</string>
+    <string name="toast_exchange_unavailable">That completed deal isn\'t available on this device yet</string>
+    <string name="toast_listing_sync_failed">Couldn\'t reach Campus Market. That change didn\'t save — check your connection and try again.</string>
+    <string name="toast_report_sync_failed">Couldn\'t file that report. Check your connection and try again.</string>
+    <string name="toast_photo_too_large">One photo was too large to share with other students. Try a simpler or closer shot.</string>
+    <string name="toast_delete_blocked_review">This listing is under moderator review and can\'t be deleted yet</string>
 </resources>

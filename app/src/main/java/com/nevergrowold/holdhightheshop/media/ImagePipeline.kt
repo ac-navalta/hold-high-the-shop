@@ -85,16 +85,38 @@ object ImagePipeline {
     /**
      * Uploads a local `media://<id>` file to Cloud Firestore `media/{mediaId}` if Firebase
      * is initialized, enabling instant real photo sync across all 5 teammates' phones on Spark!
+     *
+     * Returns true when the photo is (or already was) readable by other students.
+     * It used to return the same `ref` whether the upload succeeded or was skipped
+     * for being over the payload cap, so the caller could not tell that a listing
+     * had just been published with an image nobody else would ever see.
      */
-    suspend fun uploadMediaIfFirebase(context: Context, ref: String, ownerUid: String): String =
+    suspend fun uploadMediaIfFirebase(context: Context, ref: String, ownerUid: String): Boolean =
         withContext(Dispatchers.IO) {
-            val mediaId = extractMediaId(ref) ?: return@withContext ref
-            if (FirebaseApp.getApps(context.applicationContext).isEmpty()) return@withContext ref
+            val mediaId = extractMediaId(ref) ?: return@withContext true
+            if (FirebaseApp.getApps(context.applicationContext).isEmpty()) return@withContext true
             val file = mediaFile(context, mediaId)
-            if (!file.exists()) return@withContext ref
+            if (!file.exists()) {
+                Log.w(TAG, "No local file for $mediaId; nothing to upload")
+                return@withContext false
+            }
+            val bytes = try {
+                file.readBytes()
+            } catch (e: Exception) {
+                Log.w(TAG, "Could not read $mediaId for upload", e)
+                return@withContext false
+            }
+            if (bytes.size > MAX_BYTES) {
+                Log.w(TAG, "Skipping $mediaId: ${bytes.size}B exceeds the ${MAX_BYTES}B cap")
+                return@withContext false
+            }
+            val docRef = FirebaseFirestore.getInstance().collection("media").document(mediaId)
             try {
-                val bytes = file.readBytes()
-                if (bytes.size > MAX_BYTES) return@withContext ref
+                // `media` documents are immutable (firestore.rules denies update),
+                // so re-posting an already-uploaded photo — which happens on every
+                // profile save for an unchanged avatar — would always be rejected.
+                if (docRef.get().await().exists()) return@withContext true
+
                 val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
                 val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
@@ -106,15 +128,12 @@ object ImagePipeline {
                     "sizeBytes" to bytes.size,
                     "createdAt" to System.currentTimeMillis(),
                 )
-                FirebaseFirestore.getInstance()
-                    .collection("media")
-                    .document(mediaId)
-                    .set(payload)
-                    .await()
+                docRef.set(payload).await()
+                true
             } catch (e: Exception) {
                 Log.w(TAG, "Deferred Firestore upload for $mediaId", e)
+                false
             }
-            ref
         }
 
     /** Returns compressed WebP bytes for Gemini multimodal inspection (runs on IO thread). */
@@ -349,10 +368,29 @@ object ImagePipeline {
             if (out.size() <= MAX_BYTES) return out.toByteArray()
             quality -= 12
         }
-        // Last resort: shrink further and encode once more.
+        // Last resort: shrink hard and step the quality down until it fits. The
+        // previous version encoded once at 540px/q55 and returned the result
+        // without re-checking MAX_BYTES, so an unusually noisy photo (a dense
+        // textbook page, patterned fabric) came back over the cap. The uploader
+        // then skipped it in a way that was indistinguishable from success, and
+        // every other student saw a listing with a blank image.
         val smaller = scaleDownIfNeeded(bitmap, 540)
+        var lastResortQuality = 55
+        while (lastResortQuality >= 20) {
+            out.reset()
+            smaller.compress(format, lastResortQuality, out)
+            if (out.size() <= MAX_BYTES) return out.toByteArray()
+            lastResortQuality -= 10
+        }
+
+        val tiny = scaleDownIfNeeded(smaller, 320)
         out.reset()
-        smaller.compress(format, 55, out)
-        return out.toByteArray()
+        tiny.compress(format, 40, out)
+        if (out.size() <= MAX_BYTES) return out.toByteArray()
+
+        // Genuinely cannot fit the Firestore payload cap. Report it rather than
+        // handing back bytes the uploader will silently drop.
+        Log.w(TAG, "Could not compress photo under ${MAX_BYTES}B (best ${out.size()}B)")
+        return null
     }
 }

@@ -20,9 +20,9 @@ import java.net.URL
  * How it works:
  * 1. Runs [LocalSafetyFilter] instantaneously to catch explicit prohibited text
  *    even when offline.
- * 2. When online and `BuildConfig.GEMINI_API_KEY` (loaded from local.properties)
- *    is configured, sends an HTTPS POST request on `Dispatchers.IO` to the
- *    Google Gemini 3.5 Flash-Lite REST API containing:
+ * 2. When online and the moderation proxy is configured, sends an HTTPS POST
+ *    request on `Dispatchers.IO` to the Apps Script relay, which forwards it to
+ *    the Google Gemini 3.5 Flash-Lite REST API. The request contains:
  *    - The listing's title, description, swap wants, and meetup note
  *    - Up to 3 compressed WebP item photos (catches disguised photos of vapes,
  *      weapons, alcohol, prescription drugs, or exam leaks!)
@@ -36,12 +36,28 @@ import java.net.URL
 object CampusSafetyApi {
 
     private const val TAG = "CampusSafetyApi"
+
+    /**
+     * The model is named here only to build the request body the relay forwards;
+     * the relay pins the actual endpoint and holds the API key.
+     */
     internal const val MODEL = "gemini-3.5-flash-lite"
-    private const val ENDPOINT =
-        "https://generativelanguage.googleapis.com/v1beta/models/$MODEL:generateContent"
     private const val CONNECT_TIMEOUT_MS = 8_000
     private const val READ_TIMEOUT_MS = 12_000
     private const val MAX_IMAGES_TO_INSPECT = 3
+
+    /**
+     * True when listings can be sent for AI review.
+     *
+     * There is intentionally no API key in the app. A `buildConfigField` constant
+     * survives into the shipped APK in plain text, so a Gemini key placed there
+     * could be extracted and billed by anyone who installs the app — and once
+     * exhausted, the prohibited-item gate would fail open for every real student.
+     * The key therefore lives in the relay's Script Properties, and the app posts
+     * the moderation payload to the relay instead.
+     */
+    fun isModerationProxyConfigured(): Boolean =
+        testOverride != null || BuildConfig.EMAIL_WEBHOOK_URL.trim().startsWith("https://")
 
     sealed class Verdict {
         /** Cleared by both local rules and live Gemini multimodal check. */
@@ -83,12 +99,12 @@ object CampusSafetyApi {
             )
         }
 
-        val apiKey = BuildConfig.GEMINI_API_KEY.trim()
-        if (apiKey.isEmpty()) {
-            return@withContext Verdict.PendingAiReview("Gemini API key not configured locally")
+        if (!isModerationProxyConfigured()) {
+            return@withContext Verdict.PendingAiReview("AI moderation proxy not configured")
         }
 
-        // Stage 2: Live Google Gemini 3.5 Flash-Lite multimodal (text + photo) inspection.
+        // Stage 2: Gemini 3.5 Flash-Lite multimodal (text + photo) inspection,
+        // proxied through the relay so no API key ships inside the app.
         try {
             val imageBytesList = photoRefs
                 .take(MAX_IMAGES_TO_INSPECT)
@@ -102,7 +118,7 @@ object CampusSafetyApi {
                 webpImages = imageBytesList,
             )
 
-            val responseText = postJson(ENDPOINT, apiKey, requestBody)
+            val responseText = postToModerationProxy(requestBody)
                 ?: return@withContext Verdict.PendingAiReview("Safety service temporarily unreachable")
 
             parseGeminiResponse(responseText)
@@ -212,29 +228,80 @@ object CampusSafetyApi {
         }
     }
 
-    private fun postJson(urlString: String, apiKey: String, body: String): String? {
-        val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = CONNECT_TIMEOUT_MS
-            readTimeout = READ_TIMEOUT_MS
-            doOutput = true
-            setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-            // Send API key in header rather than query string so it never leaks into URL logs.
-            setRequestProperty("x-goog-api-key", apiKey)
-        }
+    /**
+     * Posts the Gemini request body to the relay's `moderate` action. The relay
+     * adds the API key from its own Script Properties and returns Gemini's raw
+     * JSON, so [parseGeminiResponse] is unchanged.
+     */
+    private fun postToModerationProxy(geminiRequestBody: String): String? {
+        val proxyUrl = BuildConfig.EMAIL_WEBHOOK_URL.trim()
+        if (!proxyUrl.startsWith("https://")) return null
+
+        val envelope = JSONObject().apply {
+            put("action", "moderate")
+            put("secret", BuildConfig.EMAIL_RELAY_CLIENT_TOKEN.trim())
+            put("payload", JSONObject(geminiRequestBody))
+        }.toString()
+
+        var conn: HttpURLConnection? = null
         return try {
+            conn = (URL(proxyUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                // Apps Script answers a cross-host 302 that we follow manually.
+                instanceFollowRedirects = false
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+            }
             OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { writer ->
-                writer.write(body)
+                writer.write(envelope)
                 writer.flush()
+            }
+            val status = conn.responseCode
+            when {
+                status in 200..299 ->
+                    conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                status in 300..399 -> {
+                    val redirect = conn.getHeaderField("Location")
+                    if (!redirect.isNullOrBlank() && redirect.startsWith("https://")) {
+                        followRedirectGet(redirect)
+                    } else {
+                        null
+                    }
+                }
+                else -> {
+                    Log.w(TAG, "Moderation proxy HTTP $status")
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Moderation proxy unreachable", e)
+            null
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    private fun followRedirectGet(url: String): String? {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = true
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
             }
             if (conn.responseCode in 200..299) {
                 conn.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             } else {
-                Log.w(TAG, "Gemini HTTP ${conn.responseCode}")
                 null
             }
+        } catch (e: Exception) {
+            Log.w(TAG, "Moderation proxy redirect failed", e)
+            null
         } finally {
-            conn.disconnect()
+            conn?.disconnect()
         }
     }
 }

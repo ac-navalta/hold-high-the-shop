@@ -35,6 +35,10 @@ class ExchangeDetailActivity : BaseActivity() {
         val exId = intent.getStringExtra(EXTRA_ID) ?: intent.getStringExtra(EXTRA_EXCHANGE)
         val loaded = Listings.exchange(exId)
         if (loaded == null) {
+            // Reached from a stale notification, or before this exchange has synced
+            // down. Say so rather than closing silently (and never fall back to a
+            // different deal, which is what used to happen).
+            Toast.makeText(this, R.string.toast_exchange_unavailable, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
