@@ -52,8 +52,9 @@
  *    "Service Usage Consumer" and "Firebase Authentication Admin" roles in IAM.
  * 4. Select `testRelay` in the toolbar dropdown and click "Run" once to grant
  *    Gmail send and Firebase permissions (Review permissions -> Advanced -> Go to
- *    project -> Allow). Then run `testPasswordResetSetup` once: it checks that the
- *    relay can mint a reset code without sending any email.
+ *    project -> Allow). Then run `testPasswordResetSetup` (permissions) and, with the
+ *    script property TEST_RESET_EMAIL set to your own UC email, `testPasswordResetForMe`
+ *    (a real account). Neither sends any email or logs the reset code.
  * 5. Click "Deploy" -> "New deployment" (or "Manage deployments" -> Edit -> Version: "New version"):
  *    - Select type: "Web app"
  *    - Execute as: "Me"
