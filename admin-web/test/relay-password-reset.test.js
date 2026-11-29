@@ -204,3 +204,11 @@ test('the status page advertises passwordReset so setup can confirm the deployed
   assert.ok(!status.templates.includes('passwordReset'), 'reset must stay out of the send templates')
   assert.ok(!JSON.stringify(status).includes(SECRET))
 })
+
+test('prose upstream errors log in full for the owner but return only the status word', () => {
+  const message =
+    'Caller does not have required permission to use project hold-high-the-shop. Grant the caller the roles/serviceusage.serviceUsageConsumer role'
+  const relay = makeRelay({ reply: { code: 403, body: { error: { code: 403, message, status: 'PERMISSION_DENIED' } } } })
+  assert.deepEqual(reset(relay), { ok: false, error: 'reset_upstream_403_PERMISSION_DENIED' })
+  assert.ok(relay.logs.some((l) => l.includes('serviceUsageConsumer')), 'owner log must show the full reason')
+})
