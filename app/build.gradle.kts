@@ -45,6 +45,27 @@ val verifyWebUrl: String = (
         ?: ""
     ).trim()
 
+// Public host that serves shared listing / seller links (Firebase Hosting, see docs/FIREBASE_SETUP.md).
+// Order: SHARE_WEB_HOST override -> VERIFY_WEB_URL host -> <project_id>.web.app from google-services.json.
+val shareWebHost: String = run {
+    val explicit = (
+        localProps.getProperty("SHARE_WEB_HOST")
+            ?: System.getenv("SHARE_WEB_HOST")
+            ?: ""
+        ).trim().removePrefix("https://").substringBefore('/').lowercase()
+    val fromVerifyUrl = verifyWebUrl.removePrefix("https://").substringBefore('/').lowercase()
+        .takeIf { verifyWebUrl.startsWith("https://") }
+        .orEmpty()
+    val fromGoogleServices = file("google-services.json").takeIf { it.exists() }
+        ?.readText()
+        ?.let { Regex("\"project_id\"\\s*:\\s*\"([^\"]+)\"").find(it)?.groupValues?.get(1) }
+        ?.let { "$it.web.app" }
+        .orEmpty()
+    listOf(explicit, fromVerifyUrl, fromGoogleServices)
+        .firstOrNull { it.matches(Regex("[a-z0-9.-]+\\.[a-z]{2,}")) }
+        ?: "hold-high-the-shop.web.app"
+}
+
 android {
     namespace = "com.nevergrowold.holdhightheshop"
     compileSdk {
@@ -63,6 +84,8 @@ android {
         buildConfigField("String", "EMAIL_WEBHOOK_URL", "\"${emailWebhookUrl.replace("\"", "\\\"")}\"")
         buildConfigField("String", "EMAIL_WEBHOOK_SECRET", "\"${emailWebhookSecret.replace("\"", "\\\"")}\"")
         buildConfigField("String", "VERIFY_WEB_URL", "\"${verifyWebUrl.replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SHARE_WEB_HOST", "\"$shareWebHost\"")
+        manifestPlaceholders["shareWebHost"] = shareWebHost
     }
 
     buildFeatures {

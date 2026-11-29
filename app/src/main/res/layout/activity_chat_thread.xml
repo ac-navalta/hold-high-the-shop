@@ -57,16 +57,28 @@
             android:onClick="openThreadSeller"
             android:foreground="?attr/selectableItemBackground">
 
-            <TextView
-                android:id="@+id/threadInitials"
+            <FrameLayout
                 android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_avatar_mint"
-                android:gravity="center"
-                android:fontFamily="@font/poppins_bold"
-                android:text="UC"
-                android:textColor="@color/uc_green"
-                android:textSize="13sp" />
+                android:layout_height="42dp">
+
+                <TextView
+                    android:id="@+id/threadInitials"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_avatar_mint"
+                    android:gravity="center"
+                    android:fontFamily="@font/poppins_bold"
+                    android:text="UC"
+                    android:textColor="@color/uc_green"
+                    android:textSize="13sp" />
+
+                <com.nevergrowold.holdhightheshop.AvatarImageView
+                    android:id="@+id/threadAvatarPhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    android:contentDescription="@string/cd_profile_photo" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"

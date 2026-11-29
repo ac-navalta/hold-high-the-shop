@@ -4,6 +4,7 @@ import './index.css'
 
 const AdminApp = lazy(() => import('./App.jsx'))
 const AuthActionPage = lazy(() => import('./AuthActionPage.jsx'))
+const ShareLinkPage = lazy(() => import('./ShareLinkPage.jsx'))
 
 const pathname = window.location.pathname.replace(/\/+$/, '') || '/'
 const searchParams = new URLSearchParams(window.location.search)
@@ -11,6 +12,8 @@ const hasAuthActionParams = Boolean(
   searchParams.get('mode') && (searchParams.get('token') || searchParams.get('oobCode'))
 )
 const isAuthActionRoute = pathname === '/auth/action' || hasAuthActionParams
+// Links shared from the Android app: /listing/<id>, /seller/<uid>, /market
+const isShareRoute = !isAuthActionRoute && /^\/(listing|seller)\/[^/]+$|^\/market(\/.*)?$/i.test(pathname)
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -21,7 +24,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         </div>
       }
     >
-      {isAuthActionRoute ? <AuthActionPage /> : <AdminApp />}
+      {isAuthActionRoute ? <AuthActionPage /> : isShareRoute ? <ShareLinkPage /> : <AdminApp />}
     </Suspense>
   </React.StrictMode>
 )

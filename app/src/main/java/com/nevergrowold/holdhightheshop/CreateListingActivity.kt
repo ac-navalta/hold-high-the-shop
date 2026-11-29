@@ -344,7 +344,7 @@ class CreateListingActivity : BaseActivity() {
             .setItems(options.toTypedArray()) { _, which ->
                 val chosen = options[which]
                 when (chosen) {
-                    getString(R.string.photo_option_view) -> AppIntents.viewMediaRef(this, photoRefs[index])
+                    getString(R.string.photo_option_view) -> AppIntents.viewMediaRefs(this, photoRefs, index)
                     getString(R.string.photo_option_gallery) -> {
                         replacePhotoIndex = index
                         launchGalleryPicker(multi = false)

@@ -84,7 +84,11 @@ class ExchangeDetailActivity : BaseActivity() {
         if (partner == null) return
 
         val first = partner.first
-        findViewById<TextView>(R.id.exPartnerInitials).text = partner.initials
+        Avatars.bind(
+            findViewById(R.id.exPartnerInitials),
+            findViewById(R.id.exPartnerAvatarPhoto),
+            Listings.sellerByUid(partner.uid) ?: partner,
+        )
         findViewById<TextView>(R.id.exPartnerName).text = partner.name
         findViewById<TextView>(R.id.exPartnerMeta).text = getString(R.string.seller_meta_format, partner.program, partner.year)
         findViewById<TextView>(R.id.exTheirLabel).text = getString(R.string.ex_their_rating, first)

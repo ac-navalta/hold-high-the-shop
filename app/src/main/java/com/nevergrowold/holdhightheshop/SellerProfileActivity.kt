@@ -23,7 +23,7 @@ class SellerProfileActivity : BaseActivity() {
             ?: Listings.sellerByName(intent.getStringExtra(EXTRA_SELLER))
         val firstName = seller.first
 
-        findViewById<TextView>(R.id.sellerInitials).text = seller.initials
+        Avatars.bind(findViewById(R.id.sellerInitials), findViewById(R.id.sellerAvatarPhoto), seller)
         findViewById<TextView>(R.id.sellerName).text = seller.name
         findViewById<TextView>(R.id.sellerMeta).text =
             if (seller.showProgram) getString(R.string.seller_meta_format, seller.program, seller.year) else seller.year

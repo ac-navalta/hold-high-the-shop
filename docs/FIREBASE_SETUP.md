@@ -123,3 +123,30 @@
    https://hold-high-the-shop.web.app/auth/action
    ```
    Click **Save**. Firebase automatically applies this custom Action URL across **Email address verification**, **Password reset**, and **Email address change** templates!
+
+---
+
+## Step 9: Shared Listing Links (`/listing/<id>`, `/seller/<uid>`)
+
+When a student taps **Share** on a listing, the app now shares a link on your Firebase Hosting site, e.g. `https://hold-high-the-shop.web.app/listing/item_1732…`. The same Step 8 deploy serves [`ShareLinkPage.jsx`](../admin-web/src/ShareLinkPage.jsx) at those paths, which hands the link straight back to the installed app (opening that exact listing after sign-in) or explains how to get the app.
+
+The share host is chosen at build time, in this order: `SHARE_WEB_HOST` in `local.properties`, the host of `VERIFY_WEB_URL`, then `<project_id>.web.app` from `app/google-services.json` (fallback `hold-high-the-shop.web.app`). Set `SHARE_WEB_HOST=your-site.web.app` only if your Hosting site differs from your project id.
+
+**Optional: open links directly in the app without the web page (Android App Links).**
+
+1. Get your signing certificate fingerprint (debug key shown; use your release keystore for release builds):
+   ```bash
+   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA256
+   ```
+2. Create `admin-web/public/.well-known/assetlinks.json`:
+   ```json
+   [{
+     "relation": ["delegate_permission/common.handle_all_urls"],
+     "target": {
+       "namespace": "android_app",
+       "package_name": "com.nevergrowold.holdhightheshop",
+       "sha256_cert_fingerprints": ["AA:BB:...your SHA256..."]
+     }
+   }]
+   ```
+3. Rebuild and redeploy Hosting (Step 8). Reinstall the app; Android verifies the link on install.

@@ -32,6 +32,13 @@
                 android:textColor="@color/uc_green"
                 android:textSize="14sp" />
 
+            <com.nevergrowold.holdhightheshop.AvatarImageView
+                android:id="@+id/chatAvatarPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone"
+                android:contentDescription="@string/cd_profile_photo" />
+
             <View
                 android:id="@+id/chatOnlineDot"
                 android:layout_width="12dp"

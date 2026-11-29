@@ -342,7 +342,8 @@ class IntentsAndFeaturesTest {
         ShadowLooper.idleMainLooper()
         ShadowDialog.getLatestDialog()!!.findViewById<View>(R.id.shareCopy).performClick()
         val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        assertEquals("https://holdhightheshop.app/listing/${peerListing.id}", clipboard.primaryClip?.getItemAt(0)?.text.toString())
+        assertEquals(AppIntents.listingUrl(peerListing.id), clipboard.primaryClip?.getItemAt(0)?.text.toString())
+        assertTrue(clipboard.primaryClip?.getItemAt(0)?.text.toString().orEmpty().startsWith("https://${AppIntents.SHARE_HOST}/listing/"))
 
         detail.shareListing(detail.findViewById(R.id.btnShare))
         ShadowLooper.idleMainLooper()

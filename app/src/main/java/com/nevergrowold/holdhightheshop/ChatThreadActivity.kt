@@ -65,6 +65,13 @@ class ChatThreadActivity : BaseActivity() {
 
     private var pendingCameraUri: Uri? = null
 
+    /** Messages currently on screen, index-aligned with [messages]' children (empty while the hint shows). */
+    private val rendered = mutableListOf<UserState.ChatMessage>()
+
+    /** Every message id already shown once, so only genuinely new bubbles spring in. */
+    private val seenMessageIds = mutableSetOf<String>()
+    private var hasRenderedOnce = false
+
     private val eventReceiver = MarketplaceEventReceiver { _, _ ->
         renderMessages(scrollToBottom = false)
     }
@@ -201,7 +208,11 @@ class ChatThreadActivity : BaseActivity() {
     }
 
     private fun bindHeader() {
-        findViewById<TextView>(R.id.threadInitials).text = partner.initials
+        Avatars.bind(
+            findViewById(R.id.threadInitials),
+            findViewById(R.id.threadAvatarPhoto),
+            Listings.sellerByUid(partner.uid) ?: partner,
+        )
         findViewById<TextView>(R.id.threadName).text = partner.name
         findViewById<View>(R.id.threadDot).isVisible = partner.online
         findViewById<TextView>(R.id.threadStatus).text = getString(
@@ -221,11 +232,19 @@ class ChatThreadActivity : BaseActivity() {
         )
     }
 
+    /**
+     * Incrementally syncs the visible thread with [UserState.chatMessages].
+     *
+     * Already-rendered bubbles are kept (so a spring that is still playing is never cut off by the
+     * state refresh that follows every send), changed cards are swapped in place, and only messages
+     * never shown before are appended with the bouncy [Motion.insert] entrance.
+     */
     private fun renderMessages(scrollToBottom: Boolean) {
-        val history = UserState.chatMessages(threadId)
-        messages.removeAllViews()
+        val history = UserState.chatMessages(threadId).filter(::isRenderable)
 
         if (history.isEmpty()) {
+            rendered.clear()
+            messages.removeAllViews()
             val hint = TextView(this).apply {
                 text = "Start coordinating with ${partner.first} about ${listing.title}."
                 setTextColor(getColor(R.color.text_secondary))
@@ -234,23 +253,85 @@ class ChatThreadActivity : BaseActivity() {
                 setPadding(dp(this@ChatThreadActivity, 16), dp(this@ChatThreadActivity, 32), dp(this@ChatThreadActivity, 16), 0)
             }
             messages.addView(hint)
+            hasRenderedOnce = true
             return
         }
 
-        history.forEach { msg ->
-            when {
-                msg.proposal != null -> addProposalCard(msg.proposal)
-                msg.systemTitle != null -> addSystemCard(
-                    title = msg.systemTitle,
-                    detail = msg.systemDetail.orEmpty(),
-                    meetupPlace = msg.meetupPlace ?: listing.meetup,
-                    meetupMillis = msg.meetupMillis,
-                )
-                msg.photoUri != null -> addPhotoBubble(msg.photoUri, animate = false)
-                !msg.text.isNullOrBlank() -> addBubble(msg.text, outgoing = msg.outgoing, animate = false)
+        // Drop the empty-thread hint (or any stale children) before the first real message.
+        if (rendered.isEmpty() || messages.childCount != rendered.size) {
+            rendered.clear()
+            messages.removeAllViews()
+        }
+
+        val animateNew = hasRenderedOnce && Motion.enabled(this)
+        hasRenderedOnce = true
+
+        // Longest common prefix by message id; anything after it is rebuilt.
+        var prefix = 0
+        while (prefix < rendered.size && prefix < history.size && rendered[prefix].id == history[prefix].id) prefix++
+        if (prefix < rendered.size) {
+            messages.removeViews(prefix, messages.childCount - prefix)
+            while (rendered.size > prefix) rendered.removeAt(rendered.lastIndex)
+        }
+
+        // Refresh in place any visible message whose content changed (e.g. a proposal was accepted).
+        for (i in 0 until prefix) {
+            if (visualKey(rendered[i]) != visualKey(history[i])) {
+                messages.removeViewAt(i)
+                messages.addView(buildMessageView(history[i]), i)
+            }
+            rendered[i] = history[i]
+        }
+
+        var newArrivals = false
+        for (i in prefix until history.size) {
+            val msg = history[i]
+            val view = buildMessageView(msg)
+            messages.addView(view)
+            rendered += msg
+            val isNew = seenMessageIds.add(msg.id)
+            if (isNew && animateNew) {
+                animateArrival(view, msg)
+                newArrivals = true
             }
         }
-        if (scrollToBottom) scrollToEnd(smooth = false)
+        history.forEach { seenMessageIds.add(it.id) }
+
+        if (scrollToBottom || newArrivals) scrollToEnd(smooth = newArrivals)
+    }
+
+    private fun isRenderable(msg: UserState.ChatMessage): Boolean =
+        msg.proposal != null || msg.systemTitle != null || msg.photoUri != null || !msg.text.isNullOrBlank()
+
+    /** What a message looks like on screen; equal keys mean the existing view can be kept as-is. */
+    private fun visualKey(msg: UserState.ChatMessage): Any = when {
+        msg.proposal != null -> msg.proposal
+        msg.systemTitle != null -> listOf(msg.systemTitle, msg.systemDetail, msg.meetupPlace, msg.meetupMillis)
+        msg.photoUri != null -> listOf("photo", msg.photoUri, msg.outgoing)
+        else -> listOf("text", msg.text, msg.outgoing)
+    }
+
+    private fun buildMessageView(msg: UserState.ChatMessage): View = when {
+        msg.proposal != null -> buildProposalCard(msg.proposal)
+        msg.systemTitle != null -> buildSystemCard(
+            title = msg.systemTitle,
+            detail = msg.systemDetail.orEmpty(),
+            meetupPlace = msg.meetupPlace ?: listing.meetup,
+            meetupMillis = msg.meetupMillis,
+        )
+        msg.photoUri != null -> buildPhotoBubble(msg.photoUri)
+        else -> buildBubble(msg.text.orEmpty(), outgoing = msg.outgoing)
+    }
+
+    /** Fluid, springy entrance: bubbles grow out of their own corner (right for sent, left for received). */
+    private fun animateArrival(view: View, msg: UserState.ChatMessage) {
+        val fromEnd = when {
+            msg.proposal != null -> msg.proposal.proposerUid == UserState.currentUid
+            msg.systemTitle != null -> true
+            else -> msg.outgoing
+        }
+        Motion.insert(view, fromEnd = fromEnd)
+        if (msg.photoUri != null && msg.outgoing) Motion.confirm(view)
     }
 
     fun openThreadSeller(view: View) {
@@ -339,26 +420,25 @@ class ChatThreadActivity : BaseActivity() {
         }
     }
 
-    private fun addBubble(text: String, outgoing: Boolean, animate: Boolean = outgoing) {
+    private fun buildBubble(text: String, outgoing: Boolean): View {
         val layout = if (outgoing) R.layout.item_bubble_out else R.layout.item_bubble_in
         val bubble = LayoutInflater.from(this).inflate(layout, messages, false)
         bubble.findViewById<TextView>(R.id.bubbleText).text = text
-        messages.addView(bubble)
-        if (animate && outgoing) Motion.insert(bubble, fromEnd = true)
+        return bubble
     }
 
-    private fun addSystemCard(title: String, detail: String, meetupPlace: String, meetupMillis: Long?) {
+    private fun buildSystemCard(title: String, detail: String, meetupPlace: String, meetupMillis: Long?): View {
         val card = LayoutInflater.from(this).inflate(R.layout.item_system_card, messages, false)
         card.findViewById<TextView>(R.id.systemTitle).text = title
         card.findViewById<TextView>(R.id.systemDetail).text = detail
         card.isClickable = true
         card.isFocusable = true
         card.setOnClickListener { showMeetupActions(meetupPlace, meetupMillis) }
-        messages.addView(card)
+        return card
     }
 
     /** Renders an interactive two-party Meetup Change or Return Extension Proposal card. */
-    private fun addProposalCard(proposal: ProposalPayload) {
+    private fun buildProposalCard(proposal: ProposalPayload): View {
         val card = LayoutInflater.from(this).inflate(R.layout.item_proposal_card, messages, false)
         val isMeetup = proposal.proposalType == ProposalType.MEETUP_CHANGE
         card.findViewById<TextView>(R.id.proposalKicker).setText(
@@ -448,7 +528,7 @@ class ChatThreadActivity : BaseActivity() {
             }
         }
 
-        messages.addView(card)
+        return card
     }
 
     private fun ingestAndSendPhoto(uri: Uri) {
@@ -468,18 +548,14 @@ class ChatThreadActivity : BaseActivity() {
         }
     }
 
-    private fun addPhotoBubble(ref: String, animate: Boolean) {
+    private fun buildPhotoBubble(ref: String): View {
         val photo = LayoutInflater.from(this).inflate(R.layout.item_bubble_photo, messages, false)
         val image = photo.findViewById<ImageView>(R.id.bubblePhotoImage)
         val placeholder = photo.findViewById<View>(R.id.bubblePhotoPlaceholder)
         val frame = photo.findViewById<View>(R.id.bubblePhotoFrame)
         AppIntents.bindImageUri(image, placeholder, ref)
         frame.setOnClickListener { AppIntents.viewMediaRef(this, ref) }
-        messages.addView(photo)
-        if (animate) {
-            Motion.insert(photo, fromEnd = true)
-            Motion.confirm(photo)
-        }
+        return photo
     }
 
     internal fun launchChatGallery() {

@@ -215,6 +215,13 @@
             android:parentActivityName=".ProfileActivity"
             android:screenOrientation="portrait" />
 
+        <!-- In-app full-screen photo viewer (listing, chat and draft photos never leave the app) -->
+        <activity
+            android:name=".PhotoViewerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.HoldHighTheShop.PhotoViewer" />
+
         <activity
             android:name=".EditProfileActivity"
             android:exported="false"
@@ -249,6 +256,21 @@
                 <data android:scheme="https" android:host="holdhightheshop.app" android:pathPrefix="/saved" />
                 <data android:scheme="https" android:host="holdhightheshop.app" android:pathPrefix="/notifications" />
                 <data android:scheme="https" android:host="holdhightheshop.app" android:pathPrefix="/settings" />
+            </intent-filter>
+
+            <!--
+                Shared listing / seller links served by our Firebase Hosting site
+                (`https://<project-id>.web.app/listing/<id>`). With
+                `.well-known/assetlinks.json` deployed (docs/FIREBASE_SETUP.md) Android opens them
+                straight in the app; otherwise the web page hands them back via the custom scheme.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${shareWebHost}" android:pathPrefix="/listing/" />
+                <data android:scheme="https" android:host="${shareWebHost}" android:pathPrefix="/seller/" />
+                <data android:scheme="https" android:host="${shareWebHost}" android:pathPrefix="/market" />
             </intent-filter>
 
             <!-- Custom scheme deep links -->

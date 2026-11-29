@@ -131,6 +131,14 @@
                     android:text="@string/me_initials"
                     android:textColor="@color/uc_green"
                     android:textSize="28sp" />
+
+                <com.nevergrowold.holdhightheshop.AvatarImageView
+                    android:id="@+id/sellerAvatarPhoto"
+                    android:layout_width="94dp"
+                    android:layout_height="94dp"
+                    android:layout_gravity="center"
+                    android:visibility="gone"
+                    android:contentDescription="@string/cd_profile_photo" />
             </FrameLayout>
 
             <TextView

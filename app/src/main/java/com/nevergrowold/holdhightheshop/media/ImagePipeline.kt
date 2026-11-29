@@ -182,7 +182,9 @@ object ImagePipeline {
         scope.launch {
             val bitmap = loadBitmapOnIo(appCtx, ref, maxEdgePx)
             withContext(Dispatchers.Main.immediate) {
-                if (target.tag != ref || !target.isAttachedToWindow) return@withContext
+                // Only the latest request for this view may bind (guards recycled rows). Binding a
+                // not-yet-attached view is fine: it simply shows once laid out.
+                if (target.tag != ref) return@withContext
                 if (bitmap != null) {
                     memoryCache.put(cacheKey, bitmap)
                     target.setImageBitmap(bitmap)
@@ -196,6 +198,17 @@ object ImagePipeline {
             }
         }
     }
+
+    /** Memory-cached preview for [ref], if one was already decoded for a list/thumbnail view. */
+    fun cachedPreview(ref: String): Bitmap? = memoryCache.get(extractMediaId(ref) ?: ref)
+
+    /**
+     * Decodes [ref] (`media://` or `content://`) at up to [maxEdgePx] on the IO dispatcher,
+     * downloading synced `media/{id}` payloads from Firestore when not cached on disk yet.
+     * Used by the in-app full-screen [com.nevergrowold.holdhightheshop.PhotoViewerActivity].
+     */
+    suspend fun loadFullBitmap(context: Context, ref: String, maxEdgePx: Int = 2048): Bitmap? =
+        withContext(Dispatchers.IO) { loadBitmapOnIo(context.applicationContext, ref, maxEdgePx) }
 
     /** Clears in-memory cache and optionally removes unreferenced local disk media. */
     fun clearMemoryCache() {

@@ -60,7 +60,9 @@ class ListingDetailActivity : BaseActivity() {
             placeholderIcon = findViewById(R.id.detailHeroIcon),
             countPill = findViewById(R.id.detailPhotoCount),
             dotsContainer = findViewById(R.id.detailPhotoDots),
-            onViewSinglePhoto = { ref -> AppIntents.viewMediaRef(this, ref) },
+            onViewSinglePhoto = { ref ->
+                AppIntents.viewMediaRefs(this, listing.photoUris, listing.photoUris.indexOf(ref))
+            },
         )
 
         val listingId = intent.getStringExtra(EXTRA_ID) ?: intent.getStringExtra(EXTRA_LISTING)
@@ -134,7 +136,7 @@ class ListingDetailActivity : BaseActivity() {
         findViewById<TextView>(R.id.detailDesc).text = listing.description
         findViewById<View>(R.id.swapWantsCard).isVisible = listing.isSwap && !listing.wants.isNullOrBlank()
         findViewById<TextView>(R.id.swapWants).text = listing.wants
-        findViewById<TextView>(R.id.sellerInitials).text = seller.initials
+        Avatars.bind(findViewById(R.id.sellerInitials), findViewById(R.id.sellerAvatarPhoto), seller)
         findViewById<TextView>(R.id.sellerName).text =
             if (isMine) getString(R.string.seller_you_format, seller.name) else seller.name
         findViewById<View>(R.id.btnSave).isVisible = !isMine

@@ -21,7 +21,7 @@ import kotlin.math.abs
  * - 1:1 horizontal finger drag tracking with parent `ScrollView` touch-intercept lock
  * - Elastic rubber-band edge resistance at the first and last photos
  * - Velocity-preserving damped spring transitions (`stiffness = 430f, dampingRatio = 0.76f`)
- * - Tap-to-advance with smooth spring slide & long-press to inspect full photo
+ * - Tap the edges to page, tap the centre (or long-press) to open the in-app full-screen viewer
  * - Animated pill pagination dots + live `1 / N` counter badge
  */
 internal class SpringPhotoCarousel(
@@ -63,12 +63,14 @@ internal class SpringPhotoCarousel(
                     onViewSinglePhoto(photos.first())
                 } else {
                     Motion.tick(stage)
-                    val tapOnLeftThird = stage.width > 0 && e.x < stage.width * 0.30f
-                    if (tapOnLeftThird && currentIndex > 0) {
-                        slideTo(currentIndex - 1, direction = -1)
-                    } else {
-                        val nextIdx = (currentIndex + 1) % photos.size
-                        slideTo(nextIdx, direction = 1)
+                    // Edges page through photos; the centre opens the in-app full-screen viewer.
+                    val w = stage.width.toFloat()
+                    val tapOnLeftEdge = w > 0f && e.x < w * 0.25f
+                    val tapOnRightEdge = w > 0f && e.x > w * 0.75f
+                    when {
+                        tapOnLeftEdge && currentIndex > 0 -> slideTo(currentIndex - 1, direction = -1)
+                        tapOnLeftEdge || tapOnRightEdge -> slideTo((currentIndex + 1) % photos.size, direction = 1)
+                        else -> photos.getOrNull(currentIndex)?.let(onViewSinglePhoto)
                     }
                 }
                 return true

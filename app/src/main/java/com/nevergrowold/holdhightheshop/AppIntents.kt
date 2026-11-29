@@ -23,7 +23,7 @@ import java.io.File
  * - Share listing / seller profile / receipt / app (`ACTION_SEND`)
  * - Calendar reminders for campus meetups & loan return dates (`ACTION_INSERT CalendarContract`)
  * - Zero-permission Photo Picker (`PickVisualMedia`/`PickMultipleVisualMedia`) + Camera (`ACTION_IMAGE_CAPTURE` via scoped `FileProvider`)
- * - External photo viewer (`ACTION_VIEW` with temporary `FLAG_GRANT_READ_URI_PERMISSION`)
+ * - Photos open in the in-app [PhotoViewerActivity]; [viewImageIntent] remains for explicit external hand-off.
  * - Open email app for UC Outlook verification (`ACTION_MAIN` + `CATEGORY_APP_EMAIL`)
  * - Email student support (`ACTION_SENDTO mailto:`)
  * - Dial UC Campus Security Desk (`ACTION_DIAL tel:`)
@@ -36,7 +36,18 @@ import java.io.File
  */
 object AppIntents {
 
+    /** Legacy marketing host. Still parsed so links shared by older builds keep opening in the app. */
     const val WEB_HOST = "holdhightheshop.app"
+
+    /**
+     * Host that actually serves shared links: the project's Firebase Hosting site
+     * (`<project-id>.web.app`, configured at build time). Its `/listing/<id>` page hands the
+     * link back to the installed app, or explains how to get it, so shared links never dead-end.
+     */
+    val SHARE_HOST: String get() = BuildConfig.SHARE_WEB_HOST.ifBlank { WEB_HOST }
+
+    private fun isAppWebHost(host: String?): Boolean =
+        host != null && (host.equals(SHARE_HOST, ignoreCase = true) || host.equals(WEB_HOST, ignoreCase = true))
     const val APP_SCHEME = "holdhightheshop"
     const val SUPPORT_EMAIL = "support@holdhightheshop.app"
     const val UC_SECURITY_PHONE = "+63744423316"
@@ -61,7 +72,8 @@ object AppIntents {
     }
 
     /**
-     * Parses strictly HTTPS web deep links (`https://holdhightheshop.app/listing/item2`)
+     * Parses strictly HTTPS web deep links (`https://<SHARE_HOST>/listing/item2`, plus the legacy
+     * `https://holdhightheshop.app/...` form)
      * and custom-scheme links (`holdhightheshop://listing/item2`).
      * Cleartext `http://` links and removed `/map` routes are explicitly rejected.
      */
@@ -77,7 +89,7 @@ object AppIntents {
                 section = uri.host?.lowercase() ?: return null
                 arg = segments.firstOrNull()
             }
-            scheme == "https" && uri.host.equals(WEB_HOST, ignoreCase = true) -> {
+            scheme == "https" && isAppWebHost(uri.host) -> {
                 section = segments.firstOrNull()?.lowercase() ?: return null
                 arg = segments.getOrNull(1)
             }
@@ -118,9 +130,10 @@ object AppIntents {
 
     // ---------------------------------------------------------------- share (ACTION_SEND)
 
-    fun listingUrl(listingId: String): String = "https://$WEB_HOST/listing/$listingId"
+    fun listingUrl(listingId: String): String = "https://$SHARE_HOST/listing/${Uri.encode(listingId)}"
 
-    fun sellerUrl(sellerName: String): String = "https://$WEB_HOST/seller/${Uri.encode(sellerName)}"
+    /** [sellerKey] is the seller's uid (preferred, stable) or display name; both resolve in the app. */
+    fun sellerUrl(sellerKey: String): String = "https://$SHARE_HOST/seller/${Uri.encode(sellerKey)}"
 
     fun shareTextIntent(subject: String, text: String): Intent =
         Intent(Intent.ACTION_SEND).apply {
@@ -150,7 +163,7 @@ object AppIntents {
             seller.name,
             seller.program,
             seller.year,
-            sellerUrl(seller.name),
+            sellerUrl(seller.uid.ifBlank { seller.name }),
         )
         return Intent.createChooser(
             shareTextIntent(seller.name, body),
@@ -176,7 +189,7 @@ object AppIntents {
     }
 
     fun shareAppChooser(context: Context): Intent {
-        val body = context.getString(R.string.share_app_body, "https://$WEB_HOST/market")
+        val body = context.getString(R.string.share_app_body, "https://$SHARE_HOST/market")
         return Intent.createChooser(
             shareTextIntent(context.getString(R.string.app_name), body),
             context.getString(R.string.share_app_chooser_title),
@@ -218,10 +231,20 @@ object AppIntents {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
-    /** Opens a `media://` or `content://` image reference safely in an external image viewer. */
-    fun viewMediaRef(context: Context, ref: String): Boolean {
-        val uri = ImagePipeline.viewableUri(context, ref) ?: return false
-        return launch(context, viewImageIntent(uri), unavailableToastRes = R.string.toast_no_gallery_app)
+    /**
+     * Opens a `media://` or `content://` image full-screen inside the app ([PhotoViewerActivity]),
+     * instead of asking the student to pick an external gallery app.
+     */
+    fun viewMediaRef(context: Context, ref: String): Boolean =
+        PhotoViewerActivity.open(context, listOf(ref))
+
+    /** Opens a listing's photos in the in-app viewer, starting at [startIndex] and swipeable. */
+    fun viewMediaRefs(context: Context, refs: List<String>, startIndex: Int): Boolean {
+        val clean = refs.filter { it.isNotBlank() }
+        if (clean.isEmpty()) return false
+        val target = refs.getOrNull(startIndex)
+        val index = clean.indexOf(target).takeIf { it >= 0 } ?: 0
+        return PhotoViewerActivity.open(context, clean, index)
     }
 
     // ---------------------------------------------------------------- email, support, security & settings

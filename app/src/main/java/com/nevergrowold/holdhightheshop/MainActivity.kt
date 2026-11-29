@@ -41,7 +41,9 @@ import com.nevergrowold.holdhightheshop.system.MeetupCountdownService
 import com.nevergrowold.holdhightheshop.system.NetworkStateMonitor
 import com.nevergrowold.holdhightheshop.system.NotificationHelper
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 /**
@@ -343,7 +345,7 @@ class MainActivity : BaseActivity() {
 
     private fun dispatchDeepLink(route: AppIntents.DeepLinkRoute, animateTab: Boolean) {
         when (route) {
-            is AppIntents.DeepLinkRoute.ListingDetail -> openListingById(route.listingId)
+            is AppIntents.DeepLinkRoute.ListingDetail -> openSharedListing(route.listingId)
             is AppIntents.DeepLinkRoute.Market -> {
                 showTab(TAB_MARKET, animate = animateTab)
                 val market = ensureMarket()
@@ -366,6 +368,28 @@ class MainActivity : BaseActivity() {
             AppIntents.DeepLinkRoute.Saved -> startActivity(Intent(this, SavedActivity::class.java))
             AppIntents.DeepLinkRoute.Notifications -> startActivity(Intent(this, NotificationsActivity::class.java))
             AppIntents.DeepLinkRoute.Settings -> startActivity(Intent(this, SettingsActivity::class.java))
+        }
+    }
+
+    /**
+     * Opens a listing from a shared link. On a cold start the live Firestore listings may not have
+     * synced yet, so wait briefly for that exact listing instead of showing a different one.
+     */
+    private fun openSharedListing(listingId: String) {
+        if (Listings.byIdOrNull(listingId) != null) {
+            openListingById(listingId)
+            return
+        }
+        Toast.makeText(this, R.string.toast_opening_shared_listing, Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch {
+            val found = withTimeoutOrNull(SHARED_LISTING_WAIT_MS) {
+                AppRepository.stateVersion.first { Listings.byIdOrNull(listingId) != null }
+            }
+            if (found != null) {
+                openListingById(listingId)
+            } else {
+                Toast.makeText(this@MainActivity, R.string.toast_shared_listing_unavailable, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -710,6 +734,7 @@ class MainActivity : BaseActivity() {
         const val TAB_PROFILE = 3
         const val EXTRA_NAV_TAB = "nav_tab"
 
+        private const val SHARED_LISTING_WAIT_MS = 10_000L
         private const val PILL_STIFFNESS = 600f
         private const val PILL_DAMPING = 0.74f
     }

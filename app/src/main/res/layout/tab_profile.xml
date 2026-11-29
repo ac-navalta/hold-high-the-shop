@@ -106,7 +106,7 @@
                     android:textColor="@color/uc_green"
                     android:textSize="28sp" />
 
-                <ImageView
+                <com.nevergrowold.holdhightheshop.AvatarImageView
                     android:id="@+id/profileAvatarPhoto"
                     android:layout_width="94dp"
                     android:layout_height="94dp"

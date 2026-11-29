@@ -186,11 +186,23 @@ class AppIntentsUnitTest {
         assertEquals(Intent.ACTION_SEND, innerShare.action)
         assertEquals("text/plain", innerShare.type)
         assertEquals("Casio fx-991EX", innerShare.getStringExtra(Intent.EXTRA_SUBJECT))
-        assertTrue(innerShare.getStringExtra(Intent.EXTRA_TEXT)!!.contains("https://holdhightheshop.app/listing/lst_casio"))
+        // Shared links point at the Firebase Hosting site that hands them back to the app.
+        val shareText = innerShare.getStringExtra(Intent.EXTRA_TEXT)!!
+        assertTrue(shareText.contains("https://${AppIntents.SHARE_HOST}/listing/lst_casio"))
+        assertFalse(shareText.contains("https://holdhightheshop.app/"))
+        assertEquals(
+            AppIntents.DeepLinkRoute.ListingDetail("lst_casio"),
+            AppIntents.parseDeepLink(Uri.parse(AppIntents.listingUrl("lst_casio"))),
+        )
 
         val shareSeller = AppIntents.shareSellerChooser(context, peerSeller)
         val innerSeller = shareSeller.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
-        assertTrue(innerSeller.getStringExtra(Intent.EXTRA_TEXT)!!.contains("Paolo%20Mendoza"))
+        assertTrue(innerSeller.getStringExtra(Intent.EXTRA_TEXT)!!.contains("https://${AppIntents.SHARE_HOST}/seller/uid_paolo"))
+        assertEquals(
+            AppIntents.DeepLinkRoute.SellerProfile("uid_paolo"),
+            AppIntents.parseDeepLink(Uri.parse(AppIntents.sellerUrl(peerSeller.uid))),
+        )
+        assertEquals(peerSeller.uid, Listings.sellerByName("uid_paolo").uid)
 
         val exchange = Exchange(
             id = "ex_1",
@@ -209,7 +221,7 @@ class AppIntentsUnitTest {
 
         val shareApp = AppIntents.shareAppChooser(context)
         val innerApp = shareApp.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
-        assertTrue(innerApp.getStringExtra(Intent.EXTRA_TEXT)!!.contains("https://holdhightheshop.app/market"))
+        assertTrue(innerApp.getStringExtra(Intent.EXTRA_TEXT)!!.contains("https://${AppIntents.SHARE_HOST}/market"))
 
         val begin = 1_800_000_000_000L
         val cal = AppIntents.calendarEventIntent("Meetup", "UC Library Lobby", "Bring UC ID", begin)

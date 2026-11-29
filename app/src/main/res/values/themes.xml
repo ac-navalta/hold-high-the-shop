@@ -62,6 +62,19 @@
 
     <style name="Theme.HoldHighTheShop" parent="Base.Theme.HoldHighTheShop" />
 
+    <!-- Full-screen in-app photo viewer: black window so no cream flash while opening. -->
+    <style name="Theme.HoldHighTheShop.PhotoViewer" parent="Theme.HoldHighTheShop">
+        <item name="android:windowBackground">@color/black</item>
+        <item name="android:windowAnimationStyle">@style/PhotoViewerTransitions</item>
+    </style>
+
+    <style name="PhotoViewerTransitions" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@android:anim/fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@android:anim/fade_out</item>
+    </style>
+
     <!-- Splash -> Sign in shared-element logo handoff only. -->
     <style name="Theme.HoldHighTheShop.Onboarding" parent="Theme.HoldHighTheShop">
         <item name="android:windowActivityTransitions">true</item>

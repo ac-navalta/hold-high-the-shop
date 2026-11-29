@@ -130,8 +130,12 @@ internal class ChatsTab(
             val listing = Listings.byIdOrNull(thread.listingId)
             val unread = thread.isUnreadFor(myUid)
 
-            row.findViewById<TextView>(R.id.chatInitials).text =
-                partnerSeller?.initials ?: UserState.UserProfile(name = partnerName).initials
+            Avatars.bind(
+                row.findViewById(R.id.chatInitials),
+                row.findViewById(R.id.chatAvatarPhoto),
+                partnerSeller?.initials ?: UserState.UserProfile(name = partnerName).initials,
+                partnerSeller?.avatarUri,
+            )
             row.findViewById<View>(R.id.chatOnlineDot).isVisible = partnerSeller?.online == true
             row.findViewById<TextView>(R.id.chatPartnerName).text = partnerName
 
