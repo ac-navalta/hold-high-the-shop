@@ -21,7 +21,7 @@
 
 1. In the Firebase Console sidebar, go to **Build → Authentication → Get started**.
 2. Open the **Sign-in method** tab → click **Email/Password** → enable the first toggle (**Email/Password**) → click **Save**.
-3. *(Recommended)* Under **Templates → Password reset** (and **Email address verification**), set Sender name to `Hold High The Shop (UC)`. After deploying Firebase Hosting in Step 8, point **Customize action URL** to `https://hold-high-the-shop.web.app/auth/action` so password resets and native Firebase links also use our custom UC-branded page!
+3. *(Recommended)* Under **Templates → Password reset** (and **Email address verification**), set Sender name to `Hold High The Shop (UC)`. After deploying Firebase Hosting in Step 8 you can optionally point **Customize action URL** at `https://hold-high-the-shop.web.app/auth/action` (see Step 8.3; Firebase may refuse this for some projects, which is fine).
 
 ---
 
@@ -158,11 +158,22 @@ recipient, and never returns the Gemini key. Run it after any edit to the relay.
    ```text
    https://hold-high-the-shop.web.app/auth/action
    ```
-3. In **Firebase Console → Authentication → Templates → Email address verification** → click the pencil (**Edit**) icon → **Customize action URL** → set:
+3. *(Optional)* In **Firebase Console → Authentication → Templates → Email address verification** → click the pencil (**Edit**) icon → **Customize action URL** → set:
    ```text
    https://hold-high-the-shop.web.app/auth/action
    ```
-   Click **Save**. Firebase automatically applies this custom Action URL across **Email address verification**, **Password reset**, and **Email address change** templates!
+   Click **Save**. The one action URL applies to the **Email address verification**, **Password reset** and **Email address change** templates.
+
+   > **"An error occurred updating the action URL"?** Firebase can block template changes for a project. Setting the same field through the API returns `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`:
+   > ```bash
+   > curl -X PATCH \
+   >   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   >   -H "X-Goog-User-Project: hold-high-the-shop" \
+   >   -H "Content-Type: application/json" \
+   >   "https://identitytoolkit.googleapis.com/admin/v2/projects/hold-high-the-shop/config?updateMask=notification.sendEmail.callbackUri" \
+   >   -d '{"notification":{"sendEmail":{"callbackUri":"https://hold-high-the-shop.web.app/auth/action"}}}'
+   > ```
+   > Firebase does not document this error. It appears to be a project-level restriction on editing email templates, not a problem with the URL or Hosting. **You can skip this step:** student verification emails come from the Apps Script relay (Step 4) and already open `/auth/action`. Only Firebase's own password-reset email keeps Firebase's default page, which still works.
 
 ---
 
