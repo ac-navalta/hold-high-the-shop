@@ -554,7 +554,13 @@ class ChatThreadActivity : BaseActivity() {
         val titleView = card.findViewById<TextView>(R.id.proposalTitle)
         val diffView = card.findViewById<TextView>(R.id.proposalDiff)
         if (isMeetup) {
-            titleView.text = "${proposal.proposerName} proposed a new meetup"
+            val placeChanged = proposal.newMeetup != proposal.oldMeetup
+            val timeChanged = proposal.newMeetMillis != proposal.oldMeetMillis
+            titleView.text = when {
+                placeChanged && !timeChanged -> "${proposal.proposerName} suggested a different place"
+                timeChanged && !placeChanged -> "${proposal.proposerName} suggested a different time"
+                else -> "${proposal.proposerName} proposed a new meetup"
+            }
             val oldWhen = proposal.oldMeetMillis?.let { Rentals.whenLabel(this, it) } ?: "Current schedule"
             val newWhen = proposal.newMeetMillis?.let { Rentals.whenLabel(this, it) } ?: ""
             val oldSpot = proposal.oldMeetup.orEmpty()
@@ -689,12 +695,12 @@ class ChatThreadActivity : BaseActivity() {
         val plus = findViewById<View>(R.id.attachIcon)
         plus?.let { Motion.rotateTo(it, 45f) }
 
-        val activeAccepted = UserState.accepted(listing.id)
         val activeRental = UserState.rental(listing.id)
         val myUid = UserState.currentUid
-        val canProposeMeetup = activeAccepted != null &&
-            (activeAccepted.ownerUid == myUid || activeAccepted.requesterUid == myUid) &&
-            activeRental == null
+        val iAmOwner = listing.ownerUid == myUid
+        // Place/time suggestions apply to the live request between the two of you
+        // (pending or accepted), until the item changes hands.
+        val meetupRequest = AppRepository.liveRequestFor(listing.id, if (iAmOwner) partner.uid else myUid)
         // Only the borrower asks for more time; the lender grants it by accepting.
         // That keeps the authoritative due-date write on the lender's device,
         // which is the only side firestore.rules lets change `dueMillis` — a
@@ -731,11 +737,31 @@ class ChatThreadActivity : BaseActivity() {
                 if (negotiable != null) openProposePriceSheet(negotiable)
             }
 
-            val meetupRow = sheet.findViewById<View>(R.id.actionProposeMeetup)
-            meetupRow.isVisible = canProposeMeetup
-            meetupRow.setOnClickListener {
-                dialog.dismiss()
-                if (activeAccepted != null) openProposeMeetupSheet(activeAccepted)
+            // Always listed while the item hasn't changed hands; dimmed until there is a request.
+            val needsRequest = if (iAmOwner) {
+                getString(R.string.action_meetup_needs_request_owner, partner.first)
+            } else {
+                getString(R.string.action_meetup_needs_request_buyer)
+            }
+            listOf(
+                Triple(R.id.actionProposePlace, R.id.actionProposePlaceHint, MeetupEdit.PLACE),
+                Triple(R.id.actionProposeTime, R.id.actionProposeTimeHint, MeetupEdit.TIME),
+            ).forEach { (rowId, hintId, mode) ->
+                val row = sheet.findViewById<View>(rowId)
+                row.isVisible = activeRental == null
+                // Dim the row's contents (the sheet's entrance animation owns the row's own alpha).
+                (row as android.view.ViewGroup).let { group ->
+                    for (i in 0 until group.childCount) group.getChildAt(i).alpha = if (meetupRequest != null) 1f else 0.5f
+                }
+                if (meetupRequest == null) sheet.findViewById<TextView>(hintId).text = needsRequest
+                row.setOnClickListener {
+                    if (meetupRequest == null) {
+                        Toast.makeText(this, needsRequest, Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    dialog.dismiss()
+                    openProposeMeetupSheet(meetupRequest, mode)
+                }
             }
 
             val extRow = sheet.findViewById<View>(R.id.actionProposeExtension)
@@ -752,9 +778,25 @@ class ChatThreadActivity : BaseActivity() {
         }
     }
 
-    private fun openProposeMeetupSheet(deal: Request) {
-        var placeIndex = Listings.MEETUP_POINTS.indexOf(deal.meetup).coerceAtLeast(0)
-        val cal = Calendar.getInstance().apply { timeInMillis = deal.meetMillis }
+    private enum class MeetupEdit { PLACE, TIME }
+
+    /**
+     * Suggest a different meetup [mode] (place or time). The other field starts from your own
+     * still-pending suggestion if there is one (a new suggestion replaces it), otherwise from
+     * what is currently agreed, so suggesting a time never undoes a place you suggested.
+     */
+    private fun openProposeMeetupSheet(deal: Request, mode: MeetupEdit) {
+        val myPending = UserState.chatMessages(threadId).mapNotNull { it.proposal }.lastOrNull {
+            it.proposalType == ProposalType.MEETUP_CHANGE &&
+                it.proposalStatus == ProposalStatus.PENDING &&
+                it.proposerUid == UserState.currentUid
+        }
+        val basePlace = myPending?.newMeetup ?: deal.meetup
+        val baseNote = myPending?.newMeetupNote?.takeIf { myPending.newMeetup != null } ?: deal.meetupNote
+        val baseMillis = myPending?.newMeetMillis ?: deal.meetMillis
+        var placeIndex = Listings.MEETUP_POINTS.indexOf(basePlace).coerceAtLeast(0)
+        var chosenPlace = basePlace
+        val cal = Calendar.getInstance().apply { timeInMillis = baseMillis }
         var pickedYear = cal.get(Calendar.YEAR)
         var pickedMonth = cal.get(Calendar.MONTH)
         var pickedDay = cal.get(Calendar.DAY_OF_MONTH)
@@ -773,15 +815,24 @@ class ChatThreadActivity : BaseActivity() {
             val timeBtn = sheet.findViewById<TextView>(R.id.propPickTime)
             val reasonInput = sheet.findViewById<EditText>(R.id.propReason)
 
-            placeText.text = Listings.MEETUP_POINTS[placeIndex]
-            noteInput.setText(deal.meetupNote)
+            val editPlace = mode == MeetupEdit.PLACE
+            sheet.findViewById<TextView>(R.id.propTitle)
+                .setText(if (editPlace) R.string.proposal_place_title else R.string.proposal_time_title)
+            listOf(R.id.propPlaceLabel, R.id.propPlaceRow, R.id.propMeetupNote)
+                .forEach { sheet.findViewById<View>(it).isVisible = editPlace }
+            listOf(R.id.propTimeLabel, R.id.propTimeRow)
+                .forEach { sheet.findViewById<View>(it).isVisible = !editPlace }
+
+            placeText.text = chosenPlace
+            noteInput.setText(baseNote)
             dateBtn.text = Rentals.dateLabel(currentMillis())
             timeBtn.text = Availability.time(pickedHour * 60 + pickedMinute)
 
             sheet.findViewById<View>(R.id.propPlaceRow).setOnClickListener { row ->
                 Dropdown.show(row, Listings.MEETUP_POINTS, placeIndex, icons = listOf(R.drawable.ic_location)) {
                     placeIndex = it
-                    placeText.text = Listings.MEETUP_POINTS[it]
+                    chosenPlace = Listings.MEETUP_POINTS[it]
+                    placeText.text = chosenPlace
                 }
             }
 
@@ -816,16 +867,25 @@ class ChatThreadActivity : BaseActivity() {
             }
 
             sheet.findViewById<View>(R.id.propSend).setOnClickListener { btn ->
-                Motion.confirm(btn)
+                val newPlace = chosenPlace
+                val newMillis = if (editPlace) baseMillis else currentMillis()
+                if (newPlace == deal.meetup && newMillis == deal.meetMillis &&
+                    noteInput.text.toString().trim() == deal.meetupNote
+                ) {
+                    Motion.reject(btn)
+                    Toast.makeText(this, R.string.toast_meetup_unchanged, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 UserState.proposeMeetupChange(
                     threadId = threadId,
                     listing = listing,
                     request = deal,
-                    newMeetup = Listings.MEETUP_POINTS[placeIndex],
+                    newMeetup = newPlace,
                     newMeetupNote = noteInput.text.toString().trim(),
-                    newMeetMillis = currentMillis(),
+                    newMeetMillis = newMillis,
                     note = reasonInput.text.toString().trim(),
                 )
+                Motion.confirm(btn)
                 dialog.dismiss()
                 renderMessages(scrollToBottom = true)
                 Toast.makeText(this, R.string.toast_proposal_sent, Toast.LENGTH_SHORT).show()
