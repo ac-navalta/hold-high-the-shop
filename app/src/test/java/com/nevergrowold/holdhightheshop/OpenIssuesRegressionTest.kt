@@ -27,7 +27,7 @@ import org.robolectric.shadows.ShadowLooper
 
 /**
  * Regression coverage for GitHub issues #4 (chat animations), #5 (profile pictures),
- * #6 (sharing links) and #7 (opening pictures in-app).
+ * #6 (sharing links), #7 (opening pictures in-app) and #8 (meetup locations).
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -157,5 +157,30 @@ class OpenIssuesRegressionTest {
 
         assertTrue(AppIntents.viewMediaRef(app, "content://test/chat.jpg"))
         assertEquals(PhotoViewerActivity::class.java.name, activityShadow.nextStartedActivity.component?.className)
+    }
+
+    // #8: Create listing (and every other meetup picker) offers the requested UC spots, each with a safety note.
+    @Test
+    fun meetupPoints_matchRequestedCampusSpotsWithLandmarkNotes() {
+        assertEquals(
+            listOf(
+                "UC Gate 1 Security Desk",
+                "UC Gate 2",
+                "UC Gate 3",
+                "UC Gate 5",
+                "UC Main Library",
+                "UC Media Library",
+                "UC Canteen Area",
+                "UC Legarda Campus",
+                "UC Student Lounge",
+                "UC Gymnasium",
+            ),
+            Listings.MEETUP_POINTS,
+        )
+        Listings.MEETUP_POINTS.forEach { spot ->
+            assertTrue("missing landmark for $spot", !Listings.MEETUP_LANDMARKS[spot].isNullOrBlank())
+        }
+        // Listings saved with retired spots still get a note on the Safe Meetup sheet.
+        assertTrue(!Listings.MEETUP_LANDMARKS["UC Library Lobby"].isNullOrBlank())
     }
 }

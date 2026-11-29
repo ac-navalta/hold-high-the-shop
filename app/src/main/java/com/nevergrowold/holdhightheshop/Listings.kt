@@ -270,19 +270,39 @@ object Listings {
 
     val PROGRAMS = COLLEGES.map { it.code }
 
+    /** Preferred campus meetup points offered in Create listing, Settings, reservations and chat proposals. */
     val MEETUP_POINTS = listOf(
-        "UC Main Gate Security Desk",
-        "UC Library Lobby",
-        "CITCS Building Entrance",
+        "UC Gate 1 Security Desk",
+        "UC Gate 2",
+        "UC Gate 3",
+        "UC Gate 5",
+        "UC Main Library",
+        "UC Media Library",
         "UC Canteen Area",
+        "UC Legarda Campus",
+        "UC Student Lounge",
+        "UC Gymnasium",
     )
 
-    /** Practical indoor/campus landmark descriptions replacing the old placeholder map. */
+    /**
+     * Short safety notes shown on the Safe Meetup sheet. Spots retired from [MEETUP_POINTS]
+     * keep an entry so listings and deals saved with them still show a helpful note.
+     */
     val MEETUP_LANDMARKS = mapOf(
-        "UC Main Gate Security Desk" to "Ground floor, Governor Pack Rd. entrance beside the security post — staffed & CCTV-covered.",
-        "UC Library Lobby" to "Main library entrance lobby — well-lit, quiet, and covered from rain.",
-        "CITCS Building Entrance" to "Main lobby entrance of the CITCS wing — high foot traffic between classes.",
-        "UC Canteen Area" to "Campus dining hall entrance — bright, busy, and easy to spot between breaks.",
+        "UC Gate 1 Security Desk" to "Beside the Gate 1 security desk, where campus security staff are on duty.",
+        "UC Gate 2" to "At the Gate 2 entrance. Meet in plain view near the guard post.",
+        "UC Gate 3" to "At the Gate 3 entrance. Meet in plain view near the guard post.",
+        "UC Gate 5" to "At the Gate 5 entrance. Meet in plain view near the guard post.",
+        "UC Main Library" to "Main Library entrance: quiet, well-lit and sheltered from the rain.",
+        "UC Media Library" to "Media Library entrance. Keep handovers outside the reading areas.",
+        "UC Canteen Area" to "Canteen entrance: bright, busy and easy to spot between breaks.",
+        "UC Legarda Campus" to "Legarda campus entrance. Confirm the exact spot in chat before you go.",
+        "UC Student Lounge" to "Student Lounge: a shared, well-used space with other students around.",
+        "UC Gymnasium" to "Gymnasium main entrance. Check the event schedule before meeting there.",
+        // Legacy spots (pre-#8) kept for listings and deals saved with them.
+        "UC Main Gate Security Desk" to "Beside the main gate security desk, where campus security staff are on duty.",
+        "UC Library Lobby" to "Main library entrance lobby: well-lit, quiet and sheltered from the rain.",
+        "CITCS Building Entrance" to "Main lobby entrance of the CITCS wing, with steady foot traffic between classes.",
     )
 
     /** Day-unit loan durations from 1 day up to a full semester (120 days). */
