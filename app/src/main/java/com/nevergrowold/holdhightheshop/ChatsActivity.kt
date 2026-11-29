@@ -1,19 +1,20 @@
 package com.nevergrowold.holdhightheshop
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 
+/**
+ * Compatibility entry point forwarding directly to the Chats tab inside [MainActivity].
+ */
 class ChatsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_chats)
-        BarInsets.apply(this)
-    }
-
-    /** Opens a conversation. */
-    fun openThread(view: android.view.View) {
-        startActivity(android.content.Intent(this, ChatThreadActivity::class.java))
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(MainActivity.EXTRA_NAV_TAB, MainActivity.TAB_CHATS)
+        )
+        finish()
     }
 }

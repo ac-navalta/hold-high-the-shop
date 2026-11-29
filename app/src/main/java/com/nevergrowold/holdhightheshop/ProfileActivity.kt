@@ -1,37 +1,29 @@
 package com.nevergrowold.holdhightheshop
 
+import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
-import androidx.activity.enableEdgeToEdge
 
+/**
+ * Compatibility entry point forwarding directly to the Profile tab inside [MainActivity],
+ * while keeping the sub-tab index constants shared with [ProfileTab].
+ */
 class ProfileActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_profile)
-        BarInsets.apply(this)
-        selectTab(0)
+        val forward = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            .putExtra(MainActivity.EXTRA_NAV_TAB, MainActivity.TAB_PROFILE)
+        if (intent.hasExtra(EXTRA_TAB)) {
+            forward.putExtra(EXTRA_TAB, intent.getIntExtra(EXTRA_TAB, TAB_ACTIVE))
+        }
+        startActivity(forward)
+        finish()
     }
 
-    /** Moves the green underline and highlights the chosen tab. */
-    private fun selectTab(selected: Int) {
-        val rows = listOf<View>(findViewById(R.id.tab1), findViewById(R.id.tab2), findViewById(R.id.tab3))
-        val labels = listOf<TextView>(
-            findViewById(R.id.tab1Label), findViewById(R.id.tab2Label), findViewById(R.id.tab3Label)
-        )
-        val bars = listOf<View>(findViewById(R.id.tab1Bar), findViewById(R.id.tab2Bar), findViewById(R.id.tab3Bar))
-
-        rows.forEachIndexed { index, row ->
-            row.setOnClickListener { selectTab(index) }
-            val isOn = index == selected
-            labels[index].setTextColor(getColor(if (isOn) R.color.uc_green else R.color.text_secondary))
-            if (isOn) {
-                bars[index].setBackgroundResource(R.drawable.bg_tab_active)
-            } else {
-                bars[index].setBackgroundColor(android.graphics.Color.TRANSPARENT)
-            }
-        }
+    companion object {
+        const val TAB_ACTIVE = 0
+        const val TAB_COMPLETED = 1
+        const val TAB_SAVED = 2
     }
 }

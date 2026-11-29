@@ -3,7 +3,6 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/uc_cream"
@@ -46,15 +45,28 @@
             android:textColor="@color/white"
             android:textSize="22sp" />
 
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@drawable/ic_more"
-            android:tint="@color/white"
-            android:contentDescription="@string/cd_more" />
+        <FrameLayout
+            android:id="@+id/btnMore"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="-10dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:onClick="openMenu"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_more"
+                app:tint="@color/white"
+                android:contentDescription="@string/cd_more" />
+        </FrameLayout>
     </LinearLayout>
 
     <ScrollView
+        android:id="@+id/profileScroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:clipToPadding="false"
@@ -63,7 +75,7 @@
         app:layout_constraintTop_toBottomOf="@id/headerArea"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/bottomNav">
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -71,8 +83,7 @@
             android:orientation="vertical"
             android:clipToPadding="false"
             android:clipChildren="false"
-            android:descendantFocusability="blocksDescendants"
-            android:paddingBottom="24dp">
+                        android:paddingBottom="24dp">
 
             <!-- AVATAR -->
             <FrameLayout
@@ -84,6 +95,7 @@
                 android:elevation="3dp">
 
                 <TextView
+                    android:id="@+id/profileInitials"
                     android:layout_width="94dp"
                     android:layout_height="94dp"
                     android:layout_gravity="center"
@@ -93,9 +105,19 @@
                     android:text="@string/me_initials"
                     android:textColor="@color/uc_green"
                     android:textSize="28sp" />
+
+                <com.nevergrowold.holdhightheshop.AvatarImageView
+                    android:id="@+id/profileAvatarPhoto"
+                    android:layout_width="94dp"
+                    android:layout_height="94dp"
+                    android:layout_gravity="center"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    android:contentDescription="@string/profile_title" />
             </FrameLayout>
 
             <TextView
+                android:id="@+id/profileName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
@@ -106,6 +128,7 @@
                 android:textSize="22sp" />
 
             <TextView
+                android:id="@+id/profileMeta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
@@ -114,6 +137,20 @@
                 android:text="@string/me_meta"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/profileBio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="6dp"
+                android:paddingStart="28dp"
+                android:paddingEnd="28dp"
+                android:gravity="center"
+                android:fontFamily="@font/poppins_regular"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -132,7 +169,7 @@
                     android:layout_width="13dp"
                     android:layout_height="13dp"
                     android:src="@drawable/ic_verified"
-                    android:tint="@color/white"
+                    app:tint="@color/white"
                     android:contentDescription="@null" />
 
                 <TextView
@@ -149,13 +186,15 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginEnd="@dimen/screen_margin"
                 android:layout_marginTop="20dp"
                 app:cardCornerRadius="20dp"
-                app:cardElevation="5dp"
+                app:cardElevation="2dp"
+                android:outlineSpotShadowColor="@color/shadow_green"
+                android:outlineAmbientShadowColor="@color/shadow_green"
                 app:cardBackgroundColor="@color/white"
-                app:cardUseCompatPadding="true"
+                app:cardUseCompatPadding="false"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -174,7 +213,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@drawable/ic_verified"
-                            android:tint="@color/uc_green"
+                            app:tint="@color/uc_green"
                             android:contentDescription="@null" />
 
                         <TextView
@@ -193,7 +232,7 @@
                             android:fontFamily="@font/poppins_regular"
                             android:text="@string/reliability_basis"
                             android:textColor="@color/text_secondary"
-                            android:textSize="9sp" />
+                            android:textSize="10sp" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -220,13 +259,14 @@
                                 android:layout_height="17dp"
                                 android:layout_marginEnd="4dp"
                                 android:src="@drawable/ic_star"
-                                android:tint="@color/alert_dot"
+                                app:tint="@color/alert_dot"
                                 android:contentDescription="@null" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/poppins_bold"
+                                android:id="@+id/profileRating"
                                 android:text="@string/stat_rating"
                                 android:textColor="@color/text_primary"
                                 android:textSize="21sp" />
@@ -265,6 +305,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/poppins_bold"
+                                android:id="@+id/profileOnTime"
                                 android:text="@string/stat_ontime"
                                 android:textColor="@color/text_primary"
                                 android:textSize="21sp" />
@@ -303,6 +344,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/poppins_bold"
+                                android:id="@+id/profileCompleted"
                                 android:text="@string/stat_completed"
                                 android:textColor="@color/text_primary"
                                 android:textSize="21sp" />
@@ -335,12 +377,15 @@
 
             <!-- TABS -->
             <LinearLayout
+                android:id="@+id/profileTabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="14dp"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp">
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:layout_marginTop="@dimen/section_gap"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin">
 
                 <LinearLayout
                     android:id="@+id/tab1"
@@ -349,6 +394,7 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:clipChildren="false"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground">
@@ -371,6 +417,7 @@
                             android:textSize="14sp" />
 
                         <TextView
+                            android:id="@+id/tab1Count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -399,6 +446,7 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:clipChildren="false"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground">
@@ -421,6 +469,7 @@
                             android:textSize="14sp" />
 
                         <TextView
+                            android:id="@+id/tab2Count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -449,6 +498,7 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:gravity="center"
+                    android:clipChildren="false"
                     android:clickable="true"
                     android:focusable="true"
                     android:foreground="?attr/selectableItemBackground">
@@ -471,6 +521,7 @@
                             android:textSize="14sp" />
 
                         <TextView
+                            android:id="@+id/tab3Count"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
@@ -496,296 +547,50 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
+                android:layout_marginStart="@dimen/screen_margin"
+                android:layout_marginEnd="@dimen/screen_margin"
                 android:background="@color/divider" />
 
-            <LinearLayout
+            <!-- ACTIVE TAB: jump to one group (borrowing, lent out, reserved, your listings) -->
+            <HorizontalScrollView
+                android:id="@+id/activeFiltersScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:onClick="openListing"
-                android:foreground="?attr/selectableItemBackground">
-
-                <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_photo_placeholder">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_image"
-                        android:tint="#CFC9B4"
-                        android:contentDescription="@string/cd_item_photo" />
-                </FrameLayout>
+                android:layout_marginTop="16dp"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                android:clipToPadding="false"
+                android:scrollbars="none"
+                android:visibility="gone">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/activeFilters"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="14dp"
-                    android:orientation="vertical">
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_semibold"
-                        android:text="@string/item1_title"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/poppins_bold"
-                        android:text="@string/item1_price"
-                        android:textColor="@color/uc_green"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/poppins_regular"
-                        android:text="@string/posted_days_ago"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:tint="@color/text_secondary"
-                    android:contentDescription="@null" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:background="@color/divider" />
-
+            <!-- TAB CONTENT, filled in by ProfileActivity -->
             <LinearLayout
+                android:id="@+id/profileList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="14dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:onClick="openListing"
-                android:foreground="?attr/selectableItemBackground">
+                android:orientation="vertical" />
 
-                <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
-                    android:background="@drawable/bg_photo_placeholder">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_gravity="center"
-                        android:src="@drawable/ic_image"
-                        android:tint="#CFC9B4"
-                        android:contentDescription="@string/cd_item_photo" />
-                </FrameLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="14dp"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/poppins_semibold"
-                        android:text="@string/item2_title"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/poppins_bold"
-                        android:text="@string/item2_price"
-                        android:textColor="@color/uc_green"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/poppins_regular"
-                        android:text="@string/posted_days_ago"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:src="@drawable/ic_chevron_right"
-                    android:tint="@color/text_secondary"
-                    android:contentDescription="@null" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/profileEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:paddingStart="40dp"
+                android:paddingEnd="40dp"
+                android:paddingTop="32dp"
+                android:fontFamily="@font/poppins_regular"
+                android:text="@string/profile_empty_saved"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:visibility="gone" />
 
         </LinearLayout>
     </ScrollView>
-
-    <!-- BOTTOM NAVIGATION -->
-    <LinearLayout
-        android:id="@+id/bottomNav"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@color/uc_green"
-        android:elevation="8dp"
-        android:paddingBottom="6dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:onClick="openHome"
-            android:foreground="?attr/selectableItemBackground">
-
-            <ImageView
-                android:layout_width="21dp"
-                android:layout_height="21dp"
-                android:layout_marginTop="5dp"
-                android:src="@drawable/ic_home"
-                android:tint="@color/text_on_green_dim"
-                android:contentDescription="@null" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:fontFamily="@font/poppins_medium"
-                android:text="@string/nav_home"
-                android:textColor="@color/text_on_green_dim"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:onClick="openMarket"
-            android:foreground="?attr/selectableItemBackground">
-
-            <ImageView
-                android:layout_width="21dp"
-                android:layout_height="21dp"
-                android:layout_marginTop="5dp"
-                android:src="@drawable/ic_market"
-                android:tint="@color/text_on_green_dim"
-                android:contentDescription="@null" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:fontFamily="@font/poppins_medium"
-                android:text="@string/nav_market"
-                android:textColor="@color/text_on_green_dim"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:onClick="openChats"
-            android:foreground="?attr/selectableItemBackground">
-
-            <ImageView
-                android:layout_width="21dp"
-                android:layout_height="21dp"
-                android:layout_marginTop="5dp"
-                android:src="@drawable/ic_chat"
-                android:tint="@color/text_on_green_dim"
-                android:contentDescription="@null" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="7dp"
-                android:fontFamily="@font/poppins_medium"
-                android:text="@string/nav_chats"
-                android:textColor="@color/text_on_green_dim"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp">
-
-            <FrameLayout
-                android:layout_width="46dp"
-                android:layout_height="30dp"
-                android:background="@drawable/bg_nav_active">
-
-                <ImageView
-                    android:layout_width="21dp"
-                    android:layout_height="21dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_profile"
-                    android:tint="@color/white"
-                    android:contentDescription="@null" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:fontFamily="@font/poppins_medium"
-                android:text="@string/nav_profile"
-                android:textColor="@color/white"
-                android:textSize="10sp" />
-        </LinearLayout>
-    </LinearLayout>
-
 </androidx.constraintlayout.widget.ConstraintLayout>

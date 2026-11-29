@@ -1,0 +1,161 @@
+package com.nevergrowold.holdhightheshop
+
+import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import android.view.View
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.test.core.app.ApplicationProvider
+import com.nevergrowold.holdhightheshop.BaseActivity.Companion.EXTRA_LISTING
+import com.nevergrowold.holdhightheshop.BaseActivity.Companion.EXTRA_SELLER
+import com.nevergrowold.holdhightheshop.BaseActivity.Companion.EXTRA_SELLER_UID
+import com.nevergrowold.holdhightheshop.data.AppRepository
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+
+/**
+ * Regression coverage for GitHub issues #4 (chat animations), #5 (profile pictures),
+ * #6 (sharing links) and #7 (opening pictures in-app).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class OpenIssuesRegressionTest {
+
+    private lateinit var app: Application
+    private lateinit var peerSeller: Seller
+    private lateinit var peerListing: Listing
+
+    @Before
+    fun setUp() {
+        app = ApplicationProvider.getApplicationContext()
+        Listings.reset()
+        AppRepository.seedVerifiedTestSession(context = app)
+        peerSeller = Seller(
+            name = "Paolo Mendoza",
+            initials = "PM",
+            program = "CITCS",
+            year = "3rd Year",
+            rating = "4.9",
+            onTime = "98%",
+            completed = 4,
+            lastMessage = "",
+            online = true,
+            uid = "uid_paolo",
+            email = "paolo.mendoza@students.uc-bcf.edu.ph",
+            avatarUri = "media://m_avatar_paolo",
+        )
+        AppRepository.registerTestStudent(peerSeller)
+        peerListing = Listing(
+            id = "lst_casio",
+            title = "Casio fx-991EX",
+            price = 850,
+            program = "CITCS",
+            condition = 0,
+            type = 0,
+            description = "Clean scientific calculator.",
+            seller = peerSeller,
+            meetup = "UC Library Lobby",
+            photoUris = listOf("content://test/a.jpg", "content://test/b.jpg", "content://test/c.jpg"),
+            ownerUid = peerSeller.uid,
+        )
+        AppRepository.addTestListing(peerListing)
+    }
+
+    @After
+    fun tearDown() {
+        Listings.reset()
+    }
+
+    // #4: sending keeps the existing bubbles (and any spring still playing on them) instead of rebuilding the thread.
+    @Test
+    fun chatThread_sendingAppendsNewBubbleWithoutRebuildingExistingOnes() {
+        val chat = Robolectric.buildActivity(
+            ChatThreadActivity::class.java,
+            Intent(app, ChatThreadActivity::class.java)
+                .putExtra(EXTRA_SELLER, peerSeller.name)
+                .putExtra(EXTRA_SELLER_UID, peerSeller.uid)
+                .putExtra(EXTRA_LISTING, peerListing.id),
+        ).setup().get()
+        val list = chat.findViewById<LinearLayout>(R.id.messageList)
+        val input = chat.findViewById<EditText>(R.id.inputMessage)
+
+        input.setText("Is it still available?")
+        chat.sendMessage(chat.findViewById(R.id.btnSend))
+        ShadowLooper.idleMainLooper()
+        assertEquals(1, list.childCount)
+        val firstBubble = list.getChildAt(0)
+
+        input.setText("I can meet at the library lobby.")
+        chat.sendMessage(chat.findViewById(R.id.btnSend))
+        ShadowLooper.idleMainLooper()
+
+        assertEquals(2, list.childCount)
+        assertSame(firstBubble, list.getChildAt(0))
+        assertEquals(
+            "I can meet at the library lobby.",
+            list.getChildAt(1).findViewById<TextView>(R.id.bubbleText).text.toString(),
+        )
+    }
+
+    // #5: other students' synced avatars are bound and clipped to the round badge.
+    @Test
+    fun sellerProfile_showsOtherStudentsAvatarClippedToCircle() {
+        val profile = Robolectric.buildActivity(
+            SellerProfileActivity::class.java,
+            Intent(app, SellerProfileActivity::class.java)
+                .putExtra(EXTRA_SELLER, peerSeller.name)
+                .putExtra(EXTRA_SELLER_UID, peerSeller.uid),
+        ).setup().get()
+
+        val photo = profile.findViewById<AvatarImageView>(R.id.sellerAvatarPhoto)
+        assertEquals(peerSeller.avatarUri, photo.tag)
+        assertTrue(photo.clipToOutline)
+        assertEquals("PM", profile.findViewById<TextView>(R.id.sellerInitials).text.toString())
+    }
+
+    // #6: shared links use the hosted share domain and resolve back to the same listing.
+    @Test
+    fun sharedListingLink_roundTripsToTheSameListing() {
+        val url = AppIntents.listingUrl(peerListing.id)
+        assertTrue(url.startsWith("https://${AppIntents.SHARE_HOST}/listing/"))
+        assertEquals(
+            AppIntents.DeepLinkRoute.ListingDetail(peerListing.id),
+            AppIntents.parseDeepLink(Uri.parse(url)),
+        )
+        // Links shared by older builds still route into the app.
+        assertEquals(
+            AppIntents.DeepLinkRoute.ListingDetail(peerListing.id),
+            AppIntents.parseDeepLink(Uri.parse("https://holdhightheshop.app/listing/${peerListing.id}")),
+        )
+    }
+
+    // #7: photos open in the in-app viewer, never an external app chooser.
+    @Test
+    fun listingPhotos_openInAppViewerAtTappedPhoto() {
+        val activityShadow = shadowOf(app)
+        assertTrue(AppIntents.viewMediaRefs(app, peerListing.photoUris, startIndex = 1))
+        val started = activityShadow.nextStartedActivity
+        assertEquals(PhotoViewerActivity::class.java.name, started.component?.className)
+        assertEquals(peerListing.photoUris, started.getStringArrayListExtra(PhotoViewerActivity.EXTRA_REFS))
+        assertEquals(1, started.getIntExtra(PhotoViewerActivity.EXTRA_INDEX, -1))
+
+        val viewer = Robolectric.buildActivity(PhotoViewerActivity::class.java, started).setup().get()
+        assertEquals("2 / 3", viewer.findViewById<TextView>(R.id.viewerCounter).text.toString())
+        assertEquals(View.VISIBLE, viewer.findViewById<View>(R.id.viewerImage).visibility)
+
+        assertTrue(AppIntents.viewMediaRef(app, "content://test/chat.jpg"))
+        assertEquals(PhotoViewerActivity::class.java.name, activityShadow.nextStartedActivity.component?.className)
+    }
+}
