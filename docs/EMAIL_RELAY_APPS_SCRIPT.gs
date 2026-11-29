@@ -96,6 +96,8 @@ function doGet() {
     ok: true,
     service: 'Hold High The Shop Campus Notification Relay',
     templates: Object.keys(TEMPLATES),
+    // Lets setup confirm which relay version is deployed (passwordReset arrived in PR #15).
+    actions: ['send', 'moderate', 'passwordReset'],
     configured: Boolean(sharedSecret()),
     quotaRemaining: MailApp.getRemainingDailyQuota(),
   });
