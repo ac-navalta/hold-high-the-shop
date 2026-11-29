@@ -47,9 +47,9 @@
  * 3b. Branded password-reset emails: Project Settings -> tick "Show appsscript.json
  *    manifest file in editor", then replace appsscript.json with
  *    docs/EMAIL_RELAY_APPSSCRIPT_MANIFEST.json. It adds the cloud-platform scope
- *    the relay needs to ask Firebase Auth for reset codes. The Google account that
- *    owns this script must be an Owner (or Firebase Authentication Admin) of the
- *    Firebase project.
+ *    the relay needs to ask Firebase Auth for reset codes. Unless the Google account
+ *    that owns this script is an Owner of the Firebase project, grant it the
+ *    "Service Usage Consumer" and "Firebase Authentication Admin" roles in IAM.
  * 4. Select `testRelay` in the toolbar dropdown and click "Run" once to grant
  *    Gmail send and Firebase permissions (Review permissions -> Advanced -> Go to
  *    project -> Allow). Then run `testPasswordResetSetup` once: it checks that the
@@ -848,6 +848,8 @@ function testPasswordResetSetup() {
   } else {
     Logger.log('Password reset relay: NOT READY -> ' + result.error);
     Logger.log('Check: appsscript.json has the cloud-platform scope, you re-ran testRelay to');
-    Logger.log('re-authorize, and this Google account is an Owner of the Firebase project.');
+    Logger.log('re-authorize, and this Google account is an Owner of the Firebase project or has');
+    Logger.log('the Service Usage Consumer + Firebase Authentication Admin roles (allow a few');
+    Logger.log('minutes after granting). The line above has the full reason from Google.');
   }
 }

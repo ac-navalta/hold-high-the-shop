@@ -67,7 +67,11 @@ Firebase won't let this project customise its own Auth email templates (see Step
 
 1. In the Apps Script editor, open **Project Settings (gear)** and tick **Show "appsscript.json" manifest file in editor**.
 2. Open `appsscript.json` and replace its contents with [`docs/EMAIL_RELAY_APPSSCRIPT_MANIFEST.json`](./EMAIL_RELAY_APPSSCRIPT_MANIFEST.json). It adds the `cloud-platform` permission the relay needs to talk to Firebase Auth. Save.
-3. The Google account that owns the script must be an **Owner** of the `hold-high-the-shop` Firebase project. If your Firebase project ID is different, add the script property `FIREBASE_PROJECT_ID = <your-project-id>`.
+3. The Google account that owns the script (shown top right in the Apps Script editor) needs two roles on the `hold-high-the-shop` project. Grant them at [IAM](https://console.cloud.google.com/iam-admin/iam?project=hold-high-the-shop) unless that account is already an **Owner**:
+   - **Service Usage Consumer** (`roles/serviceusage.serviceUsageConsumer`). Without it the log says *"Caller does not have required permission to use project"*.
+   - **Firebase Authentication Admin** (`roles/firebaseauth.admin`). This lets the relay create reset codes.
+
+   New roles can take a few minutes to apply. If your Firebase project ID is different, add the script property `FIREBASE_PROJECT_ID = <your-project-id>`.
 4. Select `testRelay` in the toolbar and click **Run** to re-authorize. Google will ask for the new permission: **Review permissions → Advanced → Go to project → Allow**.
 5. Select `testPasswordResetSetup` and click **Run**. The log should say `Password reset relay: READY`. It sends no email.
    After deploying (next step), opening your `/exec` URL in a browser should show `"actions": ["send", "moderate", "passwordReset"]`. If `actions` is missing, the old version is still deployed.
