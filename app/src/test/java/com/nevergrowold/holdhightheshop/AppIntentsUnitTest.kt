@@ -349,6 +349,17 @@ class AppIntentsUnitTest {
 
     @Test
     fun interactiveMeetupAndExtensionProposals_deleteGuard_andThreeReportEscalation() {
+        // The lender's SESSION uid must own the listing, not the fixture's
+        // hardcoded `peerSeller.uid`. seedVerifiedTestSession derives a uid from
+        // the email ("test_paolo_mendoza"), so using peerSeller.uid ("uid_paolo")
+        // as ownerUid meant the session that accepts the extension below is not
+        // the lender of record — which is exactly what the lender-only due-date
+        // rule rejects. Capture the real session uid instead of hardcoding it.
+        val lenderSessionUid = AppRepository.seedVerifiedTestSession(
+            context, peerSeller.email, peerSeller.name, peerSeller.program, peerSeller.year,
+        ).uid
+        AppRepository.seedVerifiedTestSession(context) // back to Juan, the borrower
+
         val borrowListing = Listing(
             id = "lst_loan_item",
             title = "CONAHS Lab Coat",
@@ -360,7 +371,7 @@ class AppIntentsUnitTest {
             seller = peerSeller,
             meetup = "UC Library Lobby",
             maxDays = 14,
-            ownerUid = peerSeller.uid,
+            ownerUid = lenderSessionUid,
         )
         AppRepository.addTestListing(borrowListing)
 

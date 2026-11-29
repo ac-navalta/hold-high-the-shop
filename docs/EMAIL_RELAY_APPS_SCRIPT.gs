@@ -304,7 +304,12 @@ function handlePasswordReset(body) {
 /** Returns `{ oobCode }`, `{ notFound: true }` or `{ error }`. Never logs the code. */
 function mintPasswordResetCode(email) {
   const projectId = firebaseProjectId();
-  const res = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode', {
+  // Project-scoped admin endpoint (the one the Firebase Admin SDK's generatePasswordResetLink
+  // uses). The plain /v1/accounts:sendOobCode endpoint answers 200 but ignores returnOobLink,
+  // so Firebase sends its own email and no code comes back.
+  const endpoint =
+    'https://identitytoolkit.googleapis.com/v1/projects/' + encodeURIComponent(projectId) + '/accounts:sendOobCode';
+  const res = UrlFetchApp.fetch(endpoint, {
     method: 'post',
     contentType: 'application/json; charset=UTF-8',
     headers: {
