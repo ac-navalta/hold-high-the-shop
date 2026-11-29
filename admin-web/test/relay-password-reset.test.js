@@ -95,7 +95,7 @@ test('mints the code as the project owner, without Firebase sending its own emai
   reset(relay)
   assert.equal(relay.fetched.length, 1)
   const { url, opts } = relay.fetched[0]
-  assert.equal(url, 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode')
+  assert.equal(url, 'https://identitytoolkit.googleapis.com/v1/projects/hold-high-the-shop/accounts:sendOobCode')
   assert.equal(opts.headers.Authorization, 'Bearer owner-oauth-token')
   assert.equal(opts.headers['X-Goog-User-Project'], 'hold-high-the-shop')
   const body = JSON.parse(opts.payload)
@@ -181,6 +181,7 @@ test('link host follows FIREBASE_PROJECT_ID and ignores junk values', () => {
   const custom = makeRelay({ props: { RELAY_SHARED_SECRET: SECRET, FIREBASE_PROJECT_ID: 'uc-shop-2' } })
   reset(custom)
   assert.ok(custom.sent[0].htmlBody.includes('https://uc-shop-2.web.app/auth/action?'))
+  assert.ok(custom.fetched[0].url.includes('/v1/projects/uc-shop-2/accounts:sendOobCode'))
 
   const junk = makeRelay({ props: { RELAY_SHARED_SECRET: SECRET, FIREBASE_PROJECT_ID: 'evil.example/x' } })
   reset(junk)
