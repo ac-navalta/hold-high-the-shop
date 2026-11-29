@@ -862,7 +862,14 @@ class ListingDetailActivity : BaseActivity() {
     }
 
     private fun lendOut() {
-        val people = Listings.SELLERS.filter { it.uid != UserState.currentUid && !it.suspended }
+        // Only students who actually asked to borrow this item. `Listings.SELLERS`
+        // is the whole campus directory, so picking from it let an owner record a
+        // loan against someone who never requested one — which on return wrote a
+        // completed exchange into that student's history and counted against
+        // their on-time rate. The empty-state copy below always described this
+        // intended behaviour.
+        val borrowRequests = UserState.lendableRequests(listing.id)
+        val people = borrowRequests.map { it.from }
         if (people.isEmpty()) {
             Toast.makeText(this, "Wait for a UC student to send a borrow request.", Toast.LENGTH_SHORT).show()
             return
@@ -898,7 +905,10 @@ class ListingDetailActivity : BaseActivity() {
                     return@setOnClickListener
                 }
                 Motion.confirm(btn)
-                UserState.lend(listing, people[person], days)
+                if (!UserState.lend(listing, borrowRequests[person], days)) {
+                    Toast.makeText(this, R.string.toast_listing_sync_failed, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 bindActions()
                 dialog.dismiss()
                 notify(getString(R.string.toast_lent, people[person].first))
@@ -916,7 +926,14 @@ class ListingDetailActivity : BaseActivity() {
 
     fun deleteListing(view: View) {
         if (!AppRepository.canDeleteListing(listing.id)) {
-            Toast.makeText(this, R.string.toast_cannot_delete_active, Toast.LENGTH_SHORT).show()
+            // Distinguish "a deal is running" from "moderators are holding this",
+            // which the server refuses to delete.
+            val message = if (AppRepository.deleteBlockedByReview(listing.id)) {
+                R.string.toast_delete_blocked_review
+            } else {
+                R.string.toast_cannot_delete_active
+            }
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
             return
         }
         MaterialAlertDialogBuilder(this)

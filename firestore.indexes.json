@@ -23,6 +23,14 @@
         { "fieldPath": "participants", "arrayConfig": "CONTAINS" },
         { "fieldPath": "lastMessageMillis", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "exchanges",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "participants", "arrayConfig": "CONTAINS" },
+        { "fieldPath": "finishedMillis", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

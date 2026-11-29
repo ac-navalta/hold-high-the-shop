@@ -164,8 +164,10 @@ class SafetyGateTest {
         assertTrue(blocked is CampusSafetyApi.Verdict.Blocked)
         assertEquals("LOCAL_FILTER", (blocked as CampusSafetyApi.Verdict.Blocked).source)
 
-        // Safe item without configured API key gracefully falls back to PendingAiReview (never crashes)
-        if (BuildConfig.GEMINI_API_KEY.isBlank()) {
+        // Safe item with no moderation proxy configured gracefully falls back to
+        // PendingAiReview (never crashes). The app ships no Gemini API key, so the
+        // AI stage is reachable only through the relay proxy.
+        if (!CampusSafetyApi.isModerationProxyConfigured()) {
             val safe = CampusSafetyApi.evaluateListing(
                 context = context,
                 title = "TI-84 Graphing Calculator",

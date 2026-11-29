@@ -1,7 +1,10 @@
 package com.nevergrowold.holdhightheshop.data
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import android.widget.Toast
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
@@ -20,6 +23,7 @@ import com.nevergrowold.holdhightheshop.Issue
 import com.nevergrowold.holdhightheshop.Listing
 import com.nevergrowold.holdhightheshop.Listings
 import com.nevergrowold.holdhightheshop.R
+import com.nevergrowold.holdhightheshop.Reliability
 import com.nevergrowold.holdhightheshop.Rentals
 import com.nevergrowold.holdhightheshop.Request
 import com.nevergrowold.holdhightheshop.Seller
@@ -659,6 +663,7 @@ object AppRepository {
 
         activeUid = ""
         profile = UserState.UserProfile()
+        lastPublishedReliability = emptyMap()
         draft = null
         localPreviewVerificationUrl = ""
         notifiedIds.clear()
@@ -937,9 +942,28 @@ object AppRepository {
         return !hasReq && !rentals.containsKey(listingId)
     }
 
+    /** Statuses firestore.rules permits an owner to delete. Keep the two in step. */
+    private val DELETABLE_STATUSES = setOf(ListingStatus.OPEN, ListingStatus.PAUSED)
+
+    /**
+     * firestore.rules only allows an owner delete while the listing is OPEN or
+     * PAUSED. This check has to agree with that: without it, deleting an
+     * UNDER_REVIEW / CLOSED / REMOVED_BY_ADMIN listing removed it from local state
+     * and reported success, while the server rejected the delete — so the listing
+     * stayed live for every other student and came back on the next sync.
+     */
     fun canDeleteListing(listingId: String): Boolean {
+        val listing = listings.firstOrNull { it.id == listingId } ?: return false
+        if (listing.status !in DELETABLE_STATUSES) return false
         val hasAccepted = acceptedRequestForListing(listingId) != null
         return !hasAccepted && !rentals.containsKey(listingId)
+    }
+
+    /** True when [canDeleteListing] fails specifically because moderators hold the listing. */
+    fun deleteBlockedByReview(listingId: String): Boolean {
+        val listing = listings.firstOrNull { it.id == listingId } ?: return false
+        return listing.status == ListingStatus.UNDER_REVIEW ||
+            listing.status == ListingStatus.REMOVED_BY_ADMIN
     }
 
     fun createListingLocalOrSync(listing: Listing): Listing {
@@ -958,9 +982,15 @@ object AppRepository {
         val ctx = appContext
         if (ctx != null && isFirebaseConfigured(ctx)) {
             ioScope.launch {
-                normalized.photoUris.forEach { ref ->
-                    ImagePipeline.uploadMediaIfFirebase(ctx, ref, normalized.ownerUid)
+                // A photo that cannot be uploaded leaves the listing looking
+                // broken to everyone except its owner, so say so.
+                var allPhotosShared = true
+                for (ref in normalized.photoUris) {
+                    if (!ImagePipeline.uploadMediaIfFirebase(ctx, ref, normalized.ownerUid)) {
+                        allPhotosShared = false
+                    }
                 }
+                if (!allPhotosShared) notifySyncFailure(R.string.toast_photo_too_large)
                 runCatching {
                     FirebaseFirestore.getInstance()
                         .collection("listings")
@@ -994,15 +1024,29 @@ object AppRepository {
         val ctx = appContext
         if (ctx != null && isFirebaseConfigured(ctx)) {
             ioScope.launch {
-                normalized.photoUris.forEach { ref ->
-                    ImagePipeline.uploadMediaIfFirebase(ctx, ref, normalized.ownerUid)
+                // A photo that cannot be uploaded leaves the listing looking
+                // broken to everyone except its owner, so say so.
+                var allPhotosShared = true
+                for (ref in normalized.photoUris) {
+                    if (!ImagePipeline.uploadMediaIfFirebase(ctx, ref, normalized.ownerUid)) {
+                        allPhotosShared = false
+                    }
                 }
+                if (!allPhotosShared) notifySyncFailure(R.string.toast_photo_too_large)
+                // Write only the owner-editable fields. A full `set()` of the local
+                // model also rewrote reportCount / reportedByUids / status /
+                // dealUid from a possibly stale snapshot, which both clobbered
+                // another student's concurrent report and is now refused outright
+                // by firestore.rules.
                 runCatching {
                     FirebaseFirestore.getInstance()
                         .collection("listings")
                         .document(normalized.id)
-                        .set(listingToFirestoreMap(normalized))
+                        .update(listingEditableFieldsMap(normalized))
                         .await()
+                }.onFailure { err ->
+                    Log.w(TAG, "Listing edit write rejected for ${normalized.id}", err)
+                    notifySyncFailure(R.string.toast_listing_sync_failed)
                 }
             }
         }
@@ -1036,6 +1080,9 @@ object AppRepository {
             ioScope.launch {
                 runCatching {
                     FirebaseFirestore.getInstance().collection("listings").document(listingId).delete().await()
+                }.onFailure { err ->
+                    Log.w(TAG, "Listing delete rejected for $listingId", err)
+                    notifySyncFailure(R.string.toast_listing_sync_failed)
                 }
             }
         }
@@ -1188,6 +1235,13 @@ object AppRepository {
         )
         requests.add(req)
 
+        // A swap offers up one of MY listings. The other owner completes the swap
+        // by closing it, so record them as that listing's deal holder — I own it,
+        // so I am the one allowed to write its dealUid.
+        if (!offerId.isNullOrBlank() && Listings.byIdOrNull(offerId)?.ownerUid == activeUid) {
+            setListingDealUid(offerId, listing.ownerUid)
+        }
+
         // Ensure a per-listing chat thread exists and append system deal card
         val thread = getOrCreateThread(listing.id, listing.ownerUid)
         val detail = appContext?.let { ctx ->
@@ -1260,7 +1314,7 @@ object AppRepository {
             acceptedAtMillis = now,
         )
         replaceRequest(accepted)
-        setListingStatusInternal(listing.id, ListingStatus.RESERVED)
+        setListingStatusInternal(listing.id, ListingStatus.RESERVED, dealUid = request.requesterUid)
 
         // Withdraw conflicting swap offers if the seller had offered this listing elsewhere
         val withdrawn = mutableListOf<Listing>()
@@ -1352,7 +1406,7 @@ object AppRepository {
         }
         replaceRequest(req.copy(status = Deals.DECLINED))
         if (wasAccepted) {
-            setListingStatusInternal(listingId, ListingStatus.OPEN)
+            setListingStatusInternal(listingId, ListingStatus.OPEN, dealUid = "")
             expirePendingProposalsForListing(listingId)
         }
         appContext?.let {
@@ -1384,7 +1438,7 @@ object AppRepository {
         }
         val cancelled = req.copy(status = Deals.DECLINED)
         replaceRequest(cancelled)
-        setListingStatusInternal(listingId, ListingStatus.OPEN)
+        setListingStatusInternal(listingId, ListingStatus.OPEN, dealUid = "")
         expirePendingProposalsForListing(listingId)
         appContext?.let { ReminderScheduler.cancelForListing(it, listingId) }
 
@@ -1413,7 +1467,7 @@ object AppRepository {
             syncUserLateCancels(activeUid)
         }
         replaceRequest(req.copy(status = Deals.DECLINED))
-        setListingStatusInternal(listing.id, ListingStatus.OPEN)
+        setListingStatusInternal(listing.id, ListingStatus.OPEN, dealUid = "")
         expirePendingProposalsForListing(listing.id)
         appContext?.let { ReminderScheduler.cancelForListing(it, listing.id) }
         writeRequestFirestore(req.copy(status = Deals.DECLINED))
@@ -1427,7 +1481,7 @@ object AppRepository {
             syncUserLateCancels(activeUid)
         }
         replaceRequest(req.copy(status = Deals.DECLINED))
-        setListingStatusInternal(listing.id, ListingStatus.OPEN)
+        setListingStatusInternal(listing.id, ListingStatus.OPEN, dealUid = "")
         expirePendingProposalsForListing(listing.id)
         appContext?.let { ReminderScheduler.cancelForListing(it, listing.id) }
         writeRequestFirestore(req.copy(status = Deals.DECLINED))
@@ -1483,9 +1537,10 @@ object AppRepository {
                 days = days,
                 lenderUid = listing.ownerUid,
                 borrowerUid = accepted.requesterUid,
+                requestId = accepted.id,
             )
             rentals[listing.id] = rental
-            setListingStatusInternal(listing.id, ListingStatus.ON_LOAN)
+            setListingStatusInternal(listing.id, ListingStatus.ON_LOAN, dealUid = accepted.requesterUid)
             writeRentalFirestore(listing.id, rental)
 
             appContext?.let { ctx ->
@@ -1510,7 +1565,7 @@ object AppRepository {
             )
         } else {
             // Sell or Swap completes immediately into Completed Exchanges!
-            setListingStatusInternal(listing.id, ListingStatus.CLOSED)
+            setListingStatusInternal(listing.id, ListingStatus.CLOSED, dealUid = "")
             if (listing.isSwap && !accepted.offerId.isNullOrBlank()) {
                 setListingStatusInternal(accepted.offerId, ListingStatus.CLOSED)
                 swappedInByUid.getOrPut(accepted.requesterUid) { LinkedHashSet() }.add(listing.id)
@@ -1535,6 +1590,7 @@ object AppRepository {
                 events = baseEvents,
                 giverUid = listing.ownerUid,
                 receiverUid = accepted.requesterUid,
+                requestId = accepted.id,
             )
             exchanges.add(0, ex)
             writeExchangeFirestore(ex)
@@ -1589,10 +1645,36 @@ object AppRepository {
             listing to (activeRentalFor(listingId) ?: r)
         }
 
-    fun lendDirectly(listing: Listing, partner: Seller, days: Int) {
+    /**
+     * Starts a loan against a borrow request the student actually sent.
+     *
+     * [borrowRequest] is required: a lender must not be able to assert a loan
+     * against someone who never asked for one. The old signature took any
+     * [Seller] from the campus directory, which let an owner unilaterally record
+     * "I lent this to <any student>" — and on return that produced a completed
+     * exchange in that student's history and counted against their on-time rate.
+     * firestore.rules now binds every exchange to a backing request, which only
+     * the requester themselves can create.
+     */
+    fun lendDirectly(listing: Listing, borrowRequest: Request, days: Int): Boolean {
+        if (listing.ownerUid != activeUid) return false
+        if (borrowRequest.listingId != listing.id) return false
+        if (borrowRequest.requesterUid == activeUid) return false
+        val partner = userByUid(borrowRequest.requesterUid) ?: borrowRequest.from
         val now = System.currentTimeMillis()
         val safeDays = days.coerceIn(1, listing.maxDays.coerceAtLeast(1))
         val dueMillis = now + safeDays * Rentals.DAY_MS
+
+        // Mark the request accepted so the loan has a provable, mutually-created
+        // basis (the student sent it; the owner accepted it).
+        val accepted = borrowRequest.copy(
+            status = Deals.ACCEPTED,
+            handoverCode = borrowRequest.handoverCode.ifBlank { UcEmailValidator.generateHandoverCode() },
+            acceptedAtMillis = borrowRequest.acceptedAtMillis ?: now,
+        )
+        replaceRequest(accepted)
+        writeRequestFirestore(accepted)
+
         val rental = UserState.Rental(
             id = "rent_${now}_${UUID.randomUUID().toString().take(5)}",
             partner = partner,
@@ -1603,15 +1685,25 @@ object AppRepository {
             days = safeDays,
             lenderUid = activeUid,
             borrowerUid = partner.uid,
+            requestId = accepted.id,
         )
         rentals[listing.id] = rental
-        setListingStatusInternal(listing.id, ListingStatus.ON_LOAN)
+        setListingStatusInternal(listing.id, ListingStatus.ON_LOAN, dealUid = partner.uid)
         writeRentalFirestore(listing.id, rental)
         appContext?.let { ctx ->
             ReminderScheduler.scheduleLoanReminders(ctx, listing.id, listing.title, dueMillis, activeUid)
         }
         bumpState(action = MarketplaceBroadcasts.ACTION_DEAL_UPDATED)
+        return true
     }
+
+    /** Borrow requests this owner can start a loan from (used by the lend sheet). */
+    fun lendableRequestsFor(listingId: String): List<Request> =
+        requests.filter {
+            it.listingId == listingId &&
+                it.requesterUid != activeUid &&
+                effectiveRequestStatus(it) in setOf(Deals.PENDING, Deals.WAITLIST, Deals.ACCEPTED)
+        }
 
     fun reportReturned(listing: Listing) {
         val r = rentals[listing.id] ?: return
@@ -1662,7 +1754,7 @@ object AppRepository {
         val now = System.currentTimeMillis()
         val onTime = now <= r.dueMillis + Rentals.DAY_MS
         val nextStatus = if (keepOpen) ListingStatus.OPEN else ListingStatus.PAUSED
-        setListingStatusInternal(listing.id, nextStatus)
+        setListingStatusInternal(listing.id, nextStatus, dealUid = "")
         expirePendingProposalsForListing(listing.id)
         appContext?.let { ReminderScheduler.cancelForListing(it, listing.id) }
 
@@ -1683,6 +1775,14 @@ object AppRepository {
             events = r.events + DealEvent(R.string.ev_return_confirmed, now),
             giverUid = r.lenderUid,
             receiverUid = r.borrowerUid,
+            // Loans started before rentals carried a requestId fall back to the
+            // borrower's request for this listing. Requests are never deleted by
+            // clients, so this still resolves for an in-flight loan.
+            requestId = r.requestId.ifBlank {
+                requests.lastOrNull {
+                    it.listingId == listing.id && it.requesterUid == r.borrowerUid
+                }?.id.orEmpty()
+            },
         )
         exchanges.add(0, ex)
         writeExchangeFirestore(ex)
@@ -2051,7 +2151,12 @@ object AppRepository {
                 }
             } else if (proposal.proposalType == ProposalType.RETURN_EXTENSION) {
                 val r = rentals[listing.id]
-                if (r != null && proposal.newDueMillis != null) {
+                // Extensions are proposed by the borrower and granted by the
+                // lender, so the accepting device is always the lender's. Guard
+                // it anyway: firestore.rules lets only the lender move dueMillis,
+                // and writing it here from the borrower would leave local state
+                // ahead of a rejected server write.
+                if (r != null && proposal.newDueMillis != null && activeUid == r.lenderUid) {
                     val updatedRental = r.copy(
                         dueMillis = proposal.newDueMillis,
                         days = r.days + proposal.extraDays,
@@ -2184,14 +2289,21 @@ object AppRepository {
                 val ctx = appContext
                 if (ctx != null && isFirebaseConfigured(ctx)) {
                     ioScope.launch {
+                        // arrayUnion + increment are resolved server-side, so two
+                        // students reporting the same listing at once both land.
+                        // Computing the count locally meant the second write failed
+                        // the rules' `count + 1` check and was silently dropped.
+                        val updates = hashMapOf<String, Any>(
+                            "reportCount" to FieldValue.increment(1),
+                            "reportedByUids" to FieldValue.arrayUnion(uid),
+                        )
+                        if (escalatedToReview) updates["status"] = ListingStatus.UNDER_REVIEW
                         runCatching {
-                            val updates = hashMapOf<String, Any>(
-                                "reportCount" to nextCount,
-                                "reportedByUids" to nextReporters.toList(),
-                            )
-                            if (escalatedToReview) updates["status"] = ListingStatus.UNDER_REVIEW
                             FirebaseFirestore.getInstance().collection("listings").document(subject)
                                 .update(updates).await()
+                        }.onFailure { err ->
+                            Log.w(TAG, "Report escalation write rejected for $subject", err)
+                            notifySyncFailure(R.string.toast_report_sync_failed)
                         }
                     }
                 }
@@ -2566,14 +2678,21 @@ object AppRepository {
                 bumpState(broadcast = true, action = MarketplaceBroadcasts.ACTION_DEAL_UPDATED)
             }
 
-        // 6. Live completed exchanges
+        // 6. Live completed exchanges — scoped to the signed-in student, like
+        // rentals and chats above. Listening to the whole collection meant every
+        // device downloaded every completed transaction on the marketplace: a
+        // privacy leak (who traded what, at what price, where they met) and, on
+        // the Spark plan, N x M document reads per sync round, which exhausts the
+        // free 50k/day quota and then stops the whole app loading.
         firestoreListeners += db.collection("exchanges")
+            .whereArrayContains("participants", uid)
             .orderBy("finishedMillis", Query.Direction.DESCENDING)
             .addSnapshotListener { snaps, _ ->
                 if (snaps == null) return@addSnapshotListener
                 val mapped = snaps.documents.mapNotNull { doc -> firestoreDocToExchange(doc.id, doc.data) }
                 exchanges.clear()
                 exchanges.addAll(mapped)
+                syncUserReliability()
                 bumpState(broadcast = true)
             }
 
@@ -2710,11 +2829,64 @@ object AppRepository {
         if (idx >= 0) requests[idx] = updated else requests.add(updated)
     }
 
-    private fun setListingStatusInternal(listingId: String, status: String) {
+    /**
+     * Surfaces a rejected background write to the student.
+     *
+     * Firestore writes here are optimistic: local state is updated first and the
+     * network write runs in `ioScope`. When that write was wrapped in a bare
+     * `runCatching {}` a permission-denied or offline failure was discarded
+     * silently, so the app showed success while the server still held the old
+     * value. Anything a student would act on reports the failure instead.
+     */
+    private fun notifySyncFailure(messageRes: Int) {
+        val ctx = appContext ?: return
+        Handler(Looper.getMainLooper()).post {
+            runCatching { Toast.makeText(ctx, messageRes, Toast.LENGTH_LONG).show() }
+        }
+    }
+
+    /**
+     * Writes a listing's deal status, and optionally the `dealUid` that names the
+     * student holding the active deal.
+     *
+     * `dealUid` is what firestore.rules uses to authorize a buyer's or borrower's
+     * own status writes (cancelling a reservation, reporting a no-show, confirming
+     * receipt). Before it existed the rules had to allow *any* student to set
+     * *any* listing's status, so anyone could close or reserve a stranger's
+     * listing. Pass an empty string to clear it when a deal ends.
+     */
+    private fun setListingStatusInternal(listingId: String, status: String, dealUid: String? = null) {
         val idx = listings.indexOfFirst { it.id == listingId }
-        if (idx >= 0) {
-            listings[idx] = listings[idx].copy(status = status)
+        if (idx < 0) return
+        listings[idx] = listings[idx].copy(status = status)
+        if (dealUid == null) {
             updateFirestoreField("listings", listingId, "status", status)
+            return
+        }
+        val ctx = appContext ?: return
+        if (!isFirebaseConfigured(ctx)) return
+        ioScope.launch {
+            runCatching {
+                FirebaseFirestore.getInstance().collection("listings").document(listingId)
+                    .update(mapOf("status" to status, "dealUid" to dealUid))
+                    .await()
+            }.onFailure { err ->
+                Log.w(TAG, "Listing status/dealUid write rejected for $listingId", err)
+                notifySyncFailure(R.string.toast_listing_sync_failed)
+            }
+        }
+    }
+
+    /** Records (or clears) the student allowed to drive this listing's deal status. */
+    private fun setListingDealUid(listingId: String, dealUid: String) {
+        val ctx = appContext ?: return
+        if (!isFirebaseConfigured(ctx)) return
+        ioScope.launch {
+            runCatching {
+                FirebaseFirestore.getInstance().collection("listings").document(listingId)
+                    .update("dealUid", dealUid)
+                    .await()
+            }.onFailure { Log.w(TAG, "dealUid write rejected for $listingId", it) }
         }
     }
 
@@ -2739,6 +2911,45 @@ object AppRepository {
             }
         }
     }
+
+    /**
+     * Publishes this student's reliability summary onto their own user document.
+     *
+     * The users-directory listener reads `rating`, `onTime` and `completed` off
+     * each user doc, but nothing ever wrote them, so every seller profile showed
+     * "New / – / 0" forever and the reliability score — the app's whole trust
+     * signal — only ever worked on the viewer's own profile. [Reliability]
+     * computes these from `exchanges`, which is now scoped to the two students in
+     * each deal, so each client has to publish its own summary.
+     *
+     * Limitation worth knowing: this is self-reported. On the Spark plan there is
+     * no Cloud Function to recompute it server-side, so a modified client could
+     * publish a flattering number. firestore.rules bounds the shape (see the
+     * users update rule) but cannot verify the arithmetic. Making it tamper-proof
+     * needs either Cloud Functions or a separate public per-rating collection
+     * whose documents are each bound to one exchange.
+     */
+    private fun syncUserReliability() {
+        val uid = activeUid
+        if (uid.isEmpty()) return
+        val ctx = appContext ?: return
+        if (!isFirebaseConfigured(ctx)) return
+        val summary = mapOf(
+            "rating" to Reliability.rating(),
+            "onTime" to Reliability.onTime(),
+            "completed" to Reliability.completed(),
+        )
+        if (summary == lastPublishedReliability) return
+        lastPublishedReliability = summary
+        ioScope.launch {
+            runCatching {
+                FirebaseFirestore.getInstance().collection("users").document(uid)
+                    .update(summary).await()
+            }.onFailure { Log.w(TAG, "Reliability summary write rejected", it) }
+        }
+    }
+
+    private var lastPublishedReliability: Map<String, Any> = emptyMap()
 
     private fun syncUserLateCancels(uid: String) {
         val ctx = appContext ?: return
@@ -2800,6 +3011,7 @@ object AppRepository {
                         "reportedMillis" to (rental.reportedMillis ?: 0L),
                         "days" to rental.days,
                         "proof" to rental.proof,
+                        "requestId" to rental.requestId,
                     ),
                 ).await()
             }
@@ -2832,12 +3044,22 @@ object AppRepository {
                         "listingId" to ex.listingId.orEmpty(),
                         "giverUid" to ex.giverUid,
                         "receiverUid" to ex.receiverUid,
+                        // Scopes the client listener and the read rule to the two
+                        // students in the deal instead of the whole campus.
+                        "participants" to listOf(ex.giverUid, ex.receiverUid),
+                        "requestId" to ex.requestId,
                         "giverRating" to ex.giverRating,
                         "giverNote" to ex.giverNote,
                         "receiverRating" to ex.receiverRating,
                         "receiverNote" to ex.receiverNote,
                     ),
                 ).await()
+            }.onFailure { err ->
+                // An exchange that will not persist means a completed deal is
+                // missing from both students' history and from the reliability
+                // score, so this must not fail silently.
+                Log.w(TAG, "Exchange write rejected for ${ex.id}", err)
+                notifySyncFailure(R.string.toast_listing_sync_failed)
             }
         }
     }
@@ -2921,6 +3143,33 @@ object AppRepository {
         }
     }
 
+    /**
+     * The subset of listing fields an owner edit may change.
+     *
+     * Deliberately excludes `ownerUid`, `createdAt`, `status`, `dealUid`,
+     * `reportCount` and `reportedByUids`: those are owned by the deal lifecycle
+     * and the moderation flow, not by the edit form.
+     */
+    private fun listingEditableFieldsMap(listing: Listing): HashMap<String, Any> = hashMapOf(
+        "title" to listing.title,
+        "price" to listing.price,
+        "program" to listing.program,
+        "targetPrograms" to listing.targetPrograms,
+        "condition" to listing.condition,
+        "type" to listing.type,
+        "description" to listing.description,
+        "sellerName" to listing.seller.name,
+        "sellerProgram" to listing.seller.program,
+        "meetup" to listing.meetup,
+        "meetupNote" to listing.meetupNote,
+        "wants" to listing.wants.orEmpty(),
+        "maxDays" to listing.maxDays,
+        "photoUris" to listing.photoUris,
+        "availabilityJson" to availabilityToJson(listing.availability),
+        "aiCheckStatus" to listing.aiCheckStatus,
+        "updatedAt" to FieldValue.serverTimestamp(),
+    )
+
     private fun listingToFirestoreMap(listing: Listing): HashMap<String, Any> = hashMapOf(
         "id" to listing.id,
         "title" to listing.title,
@@ -2943,6 +3192,9 @@ object AppRepository {
         "aiCheckStatus" to listing.aiCheckStatus,
         "reportCount" to listing.reportCount,
         "reportedByUids" to listing.reportedByUids.toList(),
+        // Set by the owner when a request is accepted; authorizes that one
+        // student's own deal-status writes in firestore.rules.
+        "dealUid" to "",
         "createdAt" to listing.createdAt,
         "updatedAt" to FieldValue.serverTimestamp(),
     )
@@ -3050,6 +3302,7 @@ object AppRepository {
             days = (data["days"] as? Number)?.toInt() ?: 1,
             lenderUid = lenderUid,
             borrowerUid = borrowerUid,
+            requestId = data["requestId"]?.toString().orEmpty(),
         )
     }
 
@@ -3076,6 +3329,7 @@ object AppRepository {
             giverNote = data["giverNote"]?.toString().orEmpty(),
             receiverRating = (data["receiverRating"] as? Number)?.toInt() ?: 0,
             receiverNote = data["receiverNote"]?.toString().orEmpty(),
+            requestId = data["requestId"]?.toString().orEmpty(),
         )
     }
 

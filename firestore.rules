@@ -125,7 +125,20 @@ service cloud.firestore {
         || (isActiveStudent()
             && request.auth.uid == uid
             && !request.resource.data.diff(resource.data).affectedKeys()
-                .hasAny(['uid', 'email', 'emailVerified', 'verifiedToken', 'suspended', 'suspendedReason', 'warningCount', 'createdAt']));
+                .hasAny(['uid', 'email', 'emailVerified', 'verifiedToken', 'suspended', 'suspendedReason', 'warningCount', 'createdAt'])
+            // Reliability summary is published by the student's own client, since
+            // the Spark plan has no Cloud Function to recompute it server-side.
+            // The shape is bounded here so the public profile fields cannot be
+            // used to inject arbitrary strings; the arithmetic cannot be verified
+            // in rules, so these remain self-reported.
+            && (!('rating' in request.resource.data)
+                || (request.resource.data.rating is string && request.resource.data.rating.size() <= 8))
+            && (!('onTime' in request.resource.data)
+                || (request.resource.data.onTime is string && request.resource.data.onTime.size() <= 8))
+            && (!('completed' in request.resource.data)
+                || (request.resource.data.completed is int
+                    && request.resource.data.completed >= 0
+                    && request.resource.data.completed <= 2000)));
 
       allow delete: if isAdmin() || (isActiveStudent() && request.auth.uid == uid);
     }
@@ -146,26 +159,66 @@ service cloud.firestore {
         && request.resource.data.price <= 50000
         && request.resource.data.photoUris is list
         && request.resource.data.photoUris.size() >= 1
-        && request.resource.data.photoUris.size() <= 10;
+        && request.resource.data.photoUris.size() <= 10
+        // Moderation counters must start clean, and must exist so the report
+        // branch below can reason about them without erroring on a missing field.
+        && request.resource.data.reportCount == 0
+        && request.resource.data.reportedByUids is list
+        && request.resource.data.reportedByUids.size() == 0
+        // `dealUid` names the one student (if any) with an active accepted deal on
+        // this listing. Only the owner can set it, and it is what authorizes that
+        // student's own lifecycle status writes further down.
+        && request.resource.data.dealUid == '';
 
       allow update: if isAdmin()
+        // ---- Owner editing their own listing -------------------------------
+        // The owner may change content, price, photos, status and dealUid, but
+        // NOT their own moderation counters: clearing reportCount or emptying
+        // reportedByUids would let a reported seller dodge the 3-report review.
         || (isActiveStudent()
             && resource.data.ownerUid == request.auth.uid
             && request.resource.data.ownerUid == resource.data.ownerUid
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                .hasAny(['ownerUid', 'reportCount', 'reportedByUids', 'createdAt'])
             && request.resource.data.price >= 0
             && request.resource.data.price <= 50000
             && request.resource.data.photoUris.size() >= 1
-            && request.resource.data.photoUris.size() <= 10)
-        // Allow verified students submitting a report to atomically increment reportCount / auto-flag UNDER_REVIEW
+            && request.resource.data.photoUris.size() <= 10
+            && request.resource.data.status in ['OPEN', 'RESERVED', 'ON_LOAN', 'CLOSED', 'PAUSED', 'UNDER_REVIEW'])
+        // ---- A student filing a report -------------------------------------
+        // The reporter must add *themselves* to reportedByUids exactly once, and
+        // reportCount is pinned to the array length, so the counter cannot be
+        // inflated and the existing reporter list cannot be dropped. Clients use
+        // arrayUnion + increment so concurrent reports both land.
+        // The status test accepts "unchanged" so a listing that is RESERVED or
+        // ON_LOAN can still be reported; only OPEN auto-escalates.
         || (isActiveStudent()
             && resource.data.ownerUid != request.auth.uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportCount', 'reportedByUids', 'status'])
-            && request.resource.data.reportCount == resource.data.reportCount + 1
-            && request.resource.data.status in ['OPEN', 'UNDER_REVIEW'])
-        // Allow active deal lifecycle status updates (without letting non-owners edit listing content/price/photos)
+            && request.resource.data.reportedByUids is list
+            && request.resource.data.reportedByUids.hasAll(resource.data.reportedByUids)
+            && request.resource.data.reportedByUids.size() == resource.data.reportedByUids.size() + 1
+            && request.auth.uid in request.resource.data.reportedByUids
+            && !(request.auth.uid in resource.data.reportedByUids)
+            && request.resource.data.reportCount == request.resource.data.reportedByUids.size()
+            && (request.resource.data.status == resource.data.status
+                || (resource.data.status == 'OPEN'
+                    && request.resource.data.status == 'UNDER_REVIEW'
+                    // Auto-escalation needs 3 distinct reporters, enforced here
+                    // rather than trusted from the reporting client's own count.
+                    && request.resource.data.reportCount >= 3)))
+        // ---- The counterparty of an accepted deal ---------------------------
+        // A buyer/borrower must be able to reopen a listing when they cancel or
+        // report a no-show, and to close it when they confirm receipt. That is
+        // allowed ONLY for the student the owner recorded in dealUid, so a
+        // stranger can no longer close or reserve someone else's listing.
         || (isActiveStudent()
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
-            && request.resource.data.status in ['OPEN', 'RESERVED', 'ON_LOAN', 'CLOSED', 'PAUSED']);
+            && resource.data.ownerUid != request.auth.uid
+            && ('dealUid' in resource.data)
+            && resource.data.dealUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'dealUid'])
+            && request.resource.data.status in ['OPEN', 'ON_LOAN', 'CLOSED']
+            && request.resource.data.dealUid in ['', request.auth.uid]);
 
       allow delete: if isAdmin()
         || (isActiveStudent()
@@ -175,6 +228,17 @@ service cloud.firestore {
 
     // ---- Deal Requests (Buy / Lend / Swap) ----
     match /requests/{requestId} {
+      // Who the deal is between, and which listing it is for, can never change.
+      // Exchange records are validated against these fields, so pinning them is
+      // what makes a completed exchange provable rather than self-asserted.
+      function requestIdentityUnchanged() {
+        return request.resource.data.ownerUid == resource.data.ownerUid
+          && request.resource.data.requesterUid == resource.data.requesterUid
+          && request.resource.data.listingId == resource.data.listingId
+          && request.resource.data.participants == resource.data.participants
+          && request.resource.data.sentMillis == resource.data.sentMillis;
+      }
+
       allow read: if isAdmin()
         || (isActiveStudent()
             && (request.auth.uid in resource.data.participants
@@ -188,46 +252,151 @@ service cloud.firestore {
         && request.auth.uid in request.resource.data.participants
         && request.resource.data.status == 0;
 
+      // A request is the record of what the two students agreed to, so neither
+      // side may rewrite it wholesale. Identity fields are immutable for both.
       allow update: if isAdmin()
         || (isActiveStudent()
-            && (request.auth.uid in resource.data.participants
-                || resource.data.ownerUid == request.auth.uid
-                || resource.data.requesterUid == request.auth.uid));
+            && requestIdentityUnchanged()
+            // Owner drives the deal: accept/decline/complete, issue the handover
+            // code, and adjust the agreed terms.
+            && resource.data.ownerUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                 'status', 'handoverCode', 'acceptedAtMillis',
+                 'meetup', 'meetupNote', 'meetMillis', 'days', 'agreedPrice'
+               ])
+            && request.resource.data.status is int
+            && request.resource.data.status >= 0
+            && request.resource.data.status <= 5)
+        || (isActiveStudent()
+            && requestIdentityUnchanged()
+            // Requester may withdraw (status -> DECLINED) and accept a meetup
+            // change the owner proposed. They may NOT set themselves ACCEPTED or
+            // COMPLETED, touch the agreed price, or read/write the handover code.
+            && resource.data.requesterUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                 'status', 'meetup', 'meetupNote', 'meetMillis'
+               ])
+            && request.resource.data.agreedPrice == resource.data.agreedPrice
+            && request.resource.data.handoverCode == resource.data.handoverCode
+            // DECLINED (withdraw) or COMPLETED (the buyer confirming they received
+            // the item, which is a supported handover path). Never ACCEPTED: only
+            // the owner may accept their own listing's request.
+            && (request.resource.data.status == resource.data.status
+                || request.resource.data.status == 3
+                || request.resource.data.status == 5));
 
       allow delete: if isAdmin();
     }
 
     // ---- Active & Completed Loans ----
     match /rentals/{rentalId} {
+      function backingRequest() {
+        return get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data;
+      }
+
+      function rentalIdentityUnchanged() {
+        return request.resource.data.lenderUid == resource.data.lenderUid
+          && request.resource.data.borrowerUid == resource.data.borrowerUid
+          && request.resource.data.participants == resource.data.participants
+          && request.resource.data.listingId == resource.data.listingId
+          && request.resource.data.requestId == resource.data.requestId;
+      }
+
       allow read: if isAdmin()
         || (isActiveStudent()
             && (request.auth.uid in resource.data.participants
                 || resource.data.lenderUid == request.auth.uid
                 || resource.data.borrowerUid == request.auth.uid));
 
+      // A loan must be backed by a borrow request the borrower themselves sent,
+      // exactly like an exchange. Either party may write the record (the lender
+      // hands over, or the borrower confirms receipt), but a lender can no longer
+      // assert a loan against a student who never asked for one.
+      // Deals.ACCEPTED == 2, Deals.COMPLETED == 5.
       allow create: if isActiveStudent()
+        && request.resource.data.lenderUid != request.resource.data.borrowerUid
+        && (request.resource.data.lenderUid == request.auth.uid
+            || request.resource.data.borrowerUid == request.auth.uid)
         && request.auth.uid in request.resource.data.participants
-        && request.resource.data.lenderUid != request.resource.data.borrowerUid;
+        && request.resource.data.listingId == rentalId
+        && exists(/databases/$(database)/documents/listings/$(rentalId))
+        && get(/databases/$(database)/documents/listings/$(rentalId)).data.ownerUid
+             == request.resource.data.lenderUid
+        && request.resource.data.requestId is string
+        && request.resource.data.requestId.size() > 0
+        && exists(/databases/$(database)/documents/requests/$(request.resource.data.requestId))
+        && backingRequest().ownerUid == request.resource.data.lenderUid
+        && backingRequest().requesterUid == request.resource.data.borrowerUid
+        && backingRequest().status in [2, 5];
 
-      allow update, delete: if isAdmin()
+      allow update: if isAdmin()
         || (isActiveStudent()
-            && (request.auth.uid in resource.data.participants
-                || resource.data.lenderUid == request.auth.uid
-                || resource.data.borrowerUid == request.auth.uid));
+            && resource.data.lenderUid == request.auth.uid
+            && rentalIdentityUnchanged())
+        // The borrower may only report that they have handed the item back. They
+        // may NOT move `dueMillis`: pushing the due date out is how an overdue
+        // loan would be made to look on time, since the lender's device computes
+        // `onTime` from it. A granted extension is written by the lender, who is
+        // always the one accepting the borrower's extension request.
+        || (isActiveStudent()
+            && resource.data.borrowerUid == request.auth.uid
+            && rentalIdentityUnchanged()
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['returnPending', 'reportedMillis']));
+
+      // The borrower must never be able to erase the record of an active loan.
+      allow delete: if isAdmin()
+        || (isActiveStudent() && resource.data.lenderUid == request.auth.uid);
     }
 
     // ---- Completed Exchanges (Drives Verified Reliability Scores) ----
     match /exchanges/{exchangeId} {
-      allow read: if isActiveStudentOrAdmin();
+      function backingRequest() {
+        return get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data;
+      }
 
+      // Exchange history is private to the two students in it (and moderators).
+      // It records who traded what, for how much, and where they met.
+      allow read: if isAdmin()
+        || (isActiveStudent() && request.auth.uid in resource.data.participants);
+
+      // An exchange must be backed by a `requests` document that the OTHER
+      // student authored. Because /requests create pins `requesterUid` to the
+      // caller, a student cannot manufacture a request in someone else's name,
+      // and therefore cannot manufacture a completed deal naming them. Either
+      // side may write the record (the seller confirms the code, or the buyer
+      // confirms receipt), but only for a deal that actually exists.
+      // Deals.ACCEPTED == 2, Deals.COMPLETED == 5 — both are accepted here
+      // because the status write and the exchange write race on the client.
       allow create: if isActiveStudent()
+        && request.resource.data.giverUid != request.resource.data.receiverUid
+        && request.resource.data.participants.hasOnly([
+             request.resource.data.giverUid, request.resource.data.receiverUid
+           ])
+        && request.resource.data.participants.hasAll([
+             request.resource.data.giverUid, request.resource.data.receiverUid
+           ])
+        && request.resource.data.participants.size() == 2
         && (request.resource.data.giverUid == request.auth.uid
-            || request.resource.data.receiverUid == request.auth.uid);
+            || request.resource.data.receiverUid == request.auth.uid)
+        && request.resource.data.requestId is string
+        && request.resource.data.requestId.size() > 0
+        && exists(/databases/$(database)/documents/requests/$(request.resource.data.requestId))
+        && backingRequest().ownerUid == request.resource.data.giverUid
+        && backingRequest().requesterUid == request.resource.data.receiverUid
+        && backingRequest().status in [2, 5];
 
+      // Ratings only. Each side may set their own stars/note and nothing else,
+      // so neither can edit the price, the on-time flag or the other's review.
       allow update: if isAdmin()
         || (isActiveStudent()
-            && (resource.data.giverUid == request.auth.uid
-                || resource.data.receiverUid == request.auth.uid));
+            && resource.data.giverUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['giverRating', 'giverNote']))
+        || (isActiveStudent()
+            && resource.data.receiverUid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['receiverRating', 'receiverNote']));
 
       allow delete: if isAdmin();
     }

@@ -48,7 +48,7 @@ import {
   buildOfficialWarningEmail,
   buildVerificationButtonEmail,
   isEmailWebhookConfigured,
-  sendCampusHtmlEmail,
+  sendCampusEmail,
 } from './emailService'
 
 const UC_COLLEGES = [
@@ -780,7 +780,7 @@ export default function App() {
               listingTitle: listing.title,
               reason,
             })
-            await sendCampusHtmlEmail({ to: sellerEmail, ...emailPayload })
+            await sendCampusEmail({ to: sellerEmail, ...emailPayload })
           }
         }
 
@@ -803,7 +803,7 @@ export default function App() {
               warningMessage: reason,
               warningCount: nextCount,
             })
-            await sendCampusHtmlEmail({ to: student.email, ...emailPayload })
+            await sendCampusEmail({ to: student.email, ...emailPayload })
           }
         }
         await logAudit('WARN_STUDENT', student.id, `Warned ${student.email}: ${reason}`)
@@ -821,7 +821,7 @@ export default function App() {
               studentName: student.name,
               reason,
             })
-            await sendCampusHtmlEmail({ to: student.email, ...emailPayload })
+            await sendCampusEmail({ to: student.email, ...emailPayload })
           }
         }
         await logAudit('SUSPEND_STUDENT', student.id, `Suspended ${student.email}: ${reason}`)
@@ -848,7 +848,7 @@ export default function App() {
       )
       if (student.email) {
         const emailPayload = buildAccountReinstatedEmail({ studentName: student.name })
-        await sendCampusHtmlEmail({ to: student.email, ...emailPayload })
+        await sendCampusEmail({ to: student.email, ...emailPayload })
       }
     }
     await logAudit('REINSTATE_STUDENT', student.id, `Reinstated ${student.email}`)
@@ -919,9 +919,17 @@ export default function App() {
   async function handleSendTestEmail(e) {
     e.preventDefault()
     if (!testEmailTo.trim()) return
+    // Preview mode (?preview=1) renders this console without a Firestore
+    // `admins/{uid}` check, so it must never reach a live side effect. Every
+    // other mutating handler already branches on demoMode; this one sends real
+    // mail, so it is gated on a verified moderator session instead.
+    if (demoMode || !isAdmin) {
+      showToast('Preview mode: sign in as a moderator to send real email', 'amber')
+      return
+    }
     setSendingTestEmail(true)
     try {
-      const res = await sendCampusHtmlEmail({
+      const res = await sendCampusEmail({
         to: testEmailTo.trim(),
         ...previewEmail,
       })
@@ -2406,9 +2414,11 @@ export default function App() {
                     <StatusPill status={isEmailWebhookConfigured ? 'APPROVED' : 'PENDING_REVIEW'} />
                   </div>
                   <p className="text-xs text-[#606D64] leading-relaxed break-words">
-                    {isEmailWebhookConfigured
-                      ? 'Apps Script HTML email relay is active. Send a live test of the selected template to a @students.uc-bcf.edu.ph inbox.'
-                      : 'Deploy docs/EMAIL_RELAY_APPS_SCRIPT.gs and set VITE_EMAIL_WEBHOOK_URL in admin-web/.env.local to send live emails.'}
+                    {demoMode || !isAdmin
+                      ? 'Preview mode shows the templates only. Sign in as a moderator to send a live test email.'
+                      : isEmailWebhookConfigured
+                        ? 'Apps Script relay is active. Send a live test of the selected template to a @students.uc-bcf.edu.ph inbox.'
+                        : 'Deploy docs/EMAIL_RELAY_APPS_SCRIPT.gs and set VITE_EMAIL_WEBHOOK_URL in admin-web/.env.local to send live emails.'}
                   </p>
                   <input
                     type="email"
@@ -2419,7 +2429,13 @@ export default function App() {
                   />
                   <button
                     type="submit"
-                    disabled={!isEmailWebhookConfigured || sendingTestEmail || !testEmailTo.trim()}
+                    disabled={
+                      demoMode ||
+                      !isAdmin ||
+                      !isEmailWebhookConfigured ||
+                      sendingTestEmail ||
+                      !testEmailTo.trim()
+                    }
                     className="btn-uc-primary w-full py-2 text-xs disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />
