@@ -278,3 +278,38 @@ Two smaller notes on in-flight data, both of which self-heal and need no script:
   a loan created by the old "lend to any student" picker, which had no request
   behind it at all — that picker now only offers students who actually sent a
   borrow request.
+
+---
+
+## Step 10: Send Builds to Teammates with Firebase App Distribution (free)
+
+**What it is:** Firebase's free service for sending test builds of the app to a list of people. You upload an APK once; each teammate gets an email invite the first time, installs the **Firebase App Tester** app, and is notified of every new build with a one-tap install or update. No passing APK files around.
+
+Every build now gets a higher version number automatically (`versionCode` = number of commits, `versionName` = `1.0.<that number>`), so phones and App Tester treat each new APK as an update.
+
+> **Build every release on the same computer.** Android only installs an update signed with the same key as the installed app, and debug APKs are signed with a key unique to the computer that built them. A teammate whose copy came from a different computer must uninstall once, then install from App Tester. Their chats, listings and deals come back after signing in.
+
+### One-time setup (about 5 minutes)
+
+1. **Firebase Console → Release & Monitor → App Distribution → Get started** (pick the Android app `com.nevergrowold.holdhightheshop`).
+2. Open the **Testers & Groups** tab → **Add group** named `team` (its alias must be `team`) → add each teammate's email.
+   *(Optional: put extra tester emails, one per line, in `firebase/app-distribution-testers.txt`. It is gitignored so emails stay out of the repo.)*
+3. On the computer you build on, sign in to Firebase once:
+   ```bash
+   npx firebase-tools login
+   ```
+
+### Every time you want to send an update
+
+1. Pull `main` in Android Studio, then **Build → Build APK(s)**.
+2. From the repository folder (PowerShell works too):
+   ```bash
+   node scripts/distribute-apk.mjs "What changed in this build"
+   ```
+   Leave out the quoted text to use the last 5 commit messages as release notes. Add `--dry-run` to see the exact command without uploading.
+
+### What teammates do (first time only)
+
+1. Open the invite email from Firebase App Distribution on their Android phone and tap **Get started**.
+2. Install **Firebase App Tester** when prompted, and allow it to install apps (Settings → Install unknown apps).
+3. Tap **Download** on Hold High The Shop. From then on, App Tester notifies them of each new build; one tap updates the app.

@@ -66,6 +66,15 @@ val shareWebHost: String = run {
         ?: "hold-high-the-shop.web.app"
 }
 
+// Every build gets a higher versionCode (the number of commits), so phones and Firebase
+// App Tester treat a new APK as an update. Falls back to 1 outside a git checkout.
+val gitCommitCount: Int = runCatching {
+    providers.exec {
+        commandLine("git", "rev-list", "--count", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().toInt()
+}.getOrDefault(1).coerceAtLeast(1)
+
 android {
     namespace = "com.nevergrowold.holdhightheshop"
     compileSdk {
@@ -76,8 +85,8 @@ android {
         applicationId = "com.nevergrowold.holdhightheshop"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = gitCommitCount
+        versionName = "1.0.$gitCommitCount"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "EMAIL_WEBHOOK_URL", "\"${emailWebhookUrl.replace("\"", "\\\"")}\"")

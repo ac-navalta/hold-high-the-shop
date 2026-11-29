@@ -16,3 +16,4 @@ admin-web/.env
 admin-web/.env.local
 .firebase/
 firestore-tests/node_modules/
+firebase/app-distribution-testers.txt
