@@ -328,13 +328,18 @@ function mintPasswordResetCode(email) {
   }
 
   if (code < 200 || code > 299) {
-    const message = String((json.error && json.error.message) || '').split(' ')[0];
-    if (message === 'EMAIL_NOT_FOUND' || message === 'USER_NOT_FOUND') {
+    const err = json.error || {};
+    const message = String(err.message || '');
+    const firstWord = message.split(/[\s:]/)[0];
+    if (firstWord === 'EMAIL_NOT_FOUND' || firstWord === 'USER_NOT_FOUND') {
       return { notFound: true };
     }
-    Logger.log('Password reset mint failed: HTTP ' + code + ' ' + message);
-    // Upstream status words (e.g. PERMISSION_DENIED) help setup and contain no secrets.
-    return { error: 'reset_upstream_' + code + (message ? '_' + message.replace(/[^A-Z_]/g, '') : '') };
+    // Full upstream message for the script owner's log only (it names the missing
+    // permission or API; failed mints carry no reset code).
+    Logger.log('Password reset mint failed: HTTP ' + code + ' ' + message.slice(0, 400));
+    // Callers only get a status word such as PERMISSION_DENIED, never the upstream body.
+    const tag = /^[A-Z_]+$/.test(firstWord) ? firstWord : String(err.status || '').replace(/[^A-Z_]/g, '');
+    return { error: 'reset_upstream_' + code + (tag ? '_' + tag : '') };
   }
 
   let oobCode = String(json.oobCode || '');
