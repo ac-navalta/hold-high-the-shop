@@ -403,15 +403,60 @@ service cloud.firestore {
 
     // ---- Per-Listing Chat Threads & Messages (Includes Schedule/Extension Proposals) ----
     match /chats/{threadId} {
+      // A chat closes once its deal is complete: `closedExchangeId` then names the
+      // finished exchange, and no new messages are accepted. Closing must point at a
+      // real exchange for this listing between these two students, and reopening needs
+      // a newer live request from the same buyer, so neither side can close or reopen
+      // a chat on a whim.
+      function chatIsClosed(chat) {
+        return chat.get('closedExchangeId', '') != '';
+      }
+
+      function closeFieldUnchanged() {
+        return request.resource.data.get('closedExchangeId', '') == resource.data.get('closedExchangeId', '');
+      }
+
+      function validClose() {
+        let exId = request.resource.data.get('closedExchangeId', '');
+        let exPath = /databases/$(database)/documents/exchanges/$(exId);
+        return exId is string && exId.size() > 0
+          && exists(exPath)
+          && get(exPath).data.listingId == resource.data.listingId
+          && get(exPath).data.participants.hasAll([resource.data.ownerUid, resource.data.buyerUid]);
+      }
+
+      function validReopen() {
+        let reqId = request.resource.data.get('reopenRequestId', '');
+        let reqPath = /databases/$(database)/documents/requests/$(reqId);
+        let oldExPath = /databases/$(database)/documents/exchanges/$(resource.data.get('closedExchangeId', ''));
+        return request.resource.data.get('closedExchangeId', '') == ''
+          && reqId is string && reqId.size() > 0
+          && exists(reqPath)
+          && get(reqPath).data.listingId == resource.data.listingId
+          && get(reqPath).data.requesterUid == resource.data.buyerUid
+          && get(reqPath).data.status in [0, 1, 2]
+          && get(reqPath).data.sentMillis > get(oldExPath).data.finishedMillis;
+      }
+
       allow read: if isAdmin()
         || (isActiveStudent() && request.auth.uid in resource.data.participants);
 
       allow create: if isActiveStudent()
         && request.auth.uid in request.resource.data.participants
-        && request.resource.data.participants.size() == 2;
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.get('closedExchangeId', '') == '';
 
+      // Participants keep updating previews and read state. Who the chat is between and
+      // which listing it is about never change, and the closed flag only moves through
+      // validClose / validReopen.
       allow update: if isAdmin()
-        || (isActiveStudent() && request.auth.uid in resource.data.participants);
+        || (isActiveStudent()
+            && request.auth.uid in resource.data.participants
+            && request.resource.data.participants == resource.data.participants
+            && request.resource.data.get('listingId', '') == resource.data.get('listingId', '')
+            && request.resource.data.get('ownerUid', '') == resource.data.get('ownerUid', '')
+            && request.resource.data.get('buyerUid', '') == resource.data.get('buyerUid', '')
+            && (closeFieldUnchanged() || validClose() || validReopen()));
 
       allow delete: if isAdmin();
 
@@ -420,9 +465,11 @@ service cloud.firestore {
           || (isActiveStudent()
               && request.auth.uid in get(/databases/$(database)/documents/chats/$(threadId)).data.participants);
 
+        // No new messages once the deal is complete and the chat is closed.
         allow create: if isActiveStudent()
           && request.resource.data.senderUid == request.auth.uid
           && request.auth.uid in get(/databases/$(database)/documents/chats/$(threadId)).data.participants
+          && !chatIsClosed(get(/databases/$(database)/documents/chats/$(threadId)).data)
           && (request.resource.data.text == null || request.resource.data.text.size() <= 1000);
 
         // Allow participants to accept/decline/withdraw nested proposal cards

@@ -88,6 +88,11 @@ data class ChatThread(
     val lastMessageMillis: Long = System.currentTimeMillis(),
     val lastSenderUid: String = "",
     val unreadByUid: Map<String, Boolean> = emptyMap(),
+    /**
+     * Set once the deal is complete: the finished exchange's id. firestore.rules then
+     * refuses new messages on this chat (see `chatIsClosed`).
+     */
+    val closedExchangeId: String = "",
 ) {
     fun partnerUid(myUid: String): String = if (myUid == ownerUid) buyerUid else ownerUid
     fun partnerName(myUid: String): String = if (myUid == ownerUid) buyerName else ownerName

@@ -13,6 +13,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
 import com.nevergrowold.holdhightheshop.Availability
 import com.nevergrowold.holdhightheshop.BuildConfig
 import com.nevergrowold.holdhightheshop.DealEvent
@@ -1602,7 +1603,7 @@ object AppRepository {
                 requestId = accepted.id,
             )
             exchanges.add(0, ex)
-            writeExchangeFirestore(ex)
+            writeExchangeFirestore(ex, closeChat = true)
 
             val otherUid = if (activeUid == listing.ownerUid) accepted.requesterUid else listing.ownerUid
             addNotificationInternal(
@@ -1794,7 +1795,7 @@ object AppRepository {
             },
         )
         exchanges.add(0, ex)
-        writeExchangeFirestore(ex)
+        writeExchangeFirestore(ex, closeChat = true)
         deleteRentalFirestore(listing.id)
 
         addNotificationInternal(
@@ -3074,6 +3075,9 @@ object AppRepository {
                         "acceptedAtMillis" to (req.acceptedAtMillis ?: 0L),
                     ),
                 ).await()
+            }.onSuccess {
+                // Only a request the server accepted can reopen a closed chat (rules check it).
+                if (req.status == Deals.PENDING) reopenThreadIfClosed(req)
             }
         }
     }
@@ -3111,11 +3115,16 @@ object AppRepository {
         }
     }
 
-    private fun writeExchangeFirestore(ex: Exchange) {
+    /**
+     * @param closeChat true for the write that finishes a deal (handover, loan return):
+     * once the exchange is saved, the deal's chat is marked closed. Order matters, since
+     * firestore.rules only accepts the close when this exchange already exists.
+     */
+    private fun writeExchangeFirestore(ex: Exchange, closeChat: Boolean = false) {
         val ctx = appContext ?: return
         if (!isFirebaseConfigured(ctx)) return
         ioScope.launch {
-            runCatching {
+            val saved = runCatching {
                 FirebaseFirestore.getInstance().collection("exchanges").document(ex.id).set(
                     hashMapOf(
                         "id" to ex.id,
@@ -3145,8 +3154,62 @@ object AppRepository {
                 // score, so this must not fail silently.
                 Log.w(TAG, "Exchange write rejected for ${ex.id}", err)
                 notifySyncFailure(R.string.toast_listing_sync_failed)
-            }
+            }.isSuccess
+            if (saved && closeChat) closeThreadOnServer(ex)
         }
+    }
+
+    private fun threadIdForExchange(ex: Exchange): String? {
+        val listingId = ex.listingId?.takeIf { it.isNotBlank() } ?: return null
+        if (ex.receiverUid.isBlank()) return null
+        return ChatThread.idFor(listingId, ex.receiverUid)
+    }
+
+    /** Marks the deal's chat closed locally and on the server (no-op if the chat never existed). */
+    private suspend fun closeThreadOnServer(ex: Exchange) {
+        val threadId = threadIdForExchange(ex) ?: return
+        markThreadClosedLocally(threadId, ex.id)
+        runCatching {
+            FirebaseFirestore.getInstance().collection("chats").document(threadId)
+                .update("closedExchangeId", ex.id)
+                .await()
+        }.onFailure { Log.w(TAG, "Could not close chat $threadId", it) }
+    }
+
+    private fun markThreadClosedLocally(threadId: String, exchangeId: String) {
+        threads[threadId]?.let { threads[threadId] = it.copy(closedExchangeId = exchangeId) }
+    }
+
+    /**
+     * Self-heal for chats whose deal finished before chats could be closed on the server:
+     * the app already shows them as closed, this makes the server refuse new messages too.
+     */
+    fun ensureThreadClosedOnServer(threadId: String, exchangeId: String) {
+        val thread = threads[threadId] ?: return
+        if (thread.closedExchangeId == exchangeId) return
+        markThreadClosedLocally(threadId, exchangeId)
+        val ctx = appContext ?: return
+        if (!isFirebaseConfigured(ctx)) return
+        ioScope.launch {
+            runCatching {
+                FirebaseFirestore.getInstance().collection("chats").document(threadId)
+                    .update("closedExchangeId", exchangeId)
+                    .await()
+            }.onFailure { Log.w(TAG, "Could not close legacy chat $threadId", it) }
+        }
+    }
+
+    /** A new deal between the same two students on a listing reopens their closed chat. */
+    private suspend fun reopenThreadIfClosed(req: Request) {
+        val threadId = ChatThread.idFor(req.listingId, req.requesterUid)
+        val thread = threads[threadId] ?: return
+        if (thread.closedExchangeId.isBlank()) return
+        threads[threadId] = thread.copy(closedExchangeId = "")
+        runCatching {
+            FirebaseFirestore.getInstance().collection("chats").document(threadId)
+                .update(mapOf("closedExchangeId" to "", "reopenRequestId" to req.id))
+                .await()
+        }.onFailure { Log.w(TAG, "Could not reopen chat $threadId", it) }
     }
 
     private fun writeThreadFirestore(thread: ChatThread) {
@@ -3173,6 +3236,8 @@ object AppRepository {
                     "lastSenderUid" to thread.lastSenderUid,
                     "unreadByUid" to thread.unreadByUid,
                 ),
+                // Merge, so routine preview/read-state writes never wipe closedExchangeId.
+                SetOptions.merge(),
             ).await()
         }
     }
@@ -3436,6 +3501,7 @@ object AppRepository {
             lastMessageMillis = (data["lastMessageMillis"] as? Number)?.toLong() ?: System.currentTimeMillis(),
             lastSenderUid = data["lastSenderUid"]?.toString().orEmpty(),
             unreadByUid = unreadRaw.mapValues { it.value == true },
+            closedExchangeId = data["closedExchangeId"]?.toString().orEmpty(),
         )
     }
 
