@@ -245,12 +245,24 @@ service cloud.firestore {
                 || resource.data.ownerUid == request.auth.uid
                 || resource.data.requesterUid == request.auth.uid));
 
+      // The price a deal starts at is never above the listing's price (per day x days
+      // for loans), so a request can't be created at an inflated price.
+      function withinListedPrice() {
+        let listingPath = /databases/$(database)/documents/listings/$(request.resource.data.listingId);
+        let listed = get(listingPath).data.price;
+        let days = request.resource.data.get('days', 0);
+        return request.resource.data.agreedPrice is int
+          && request.resource.data.agreedPrice >= 0
+          && request.resource.data.agreedPrice <= (days > 0 ? listed * days : listed);
+      }
+
       // Prevent self-dealing; Deals.PENDING == 0
       allow create: if isActiveStudent()
         && request.resource.data.requesterUid == request.auth.uid
         && request.resource.data.ownerUid != request.auth.uid
         && request.auth.uid in request.resource.data.participants
-        && request.resource.data.status == 0;
+        && request.resource.data.status == 0
+        && withinListedPrice();
 
       // A request is the record of what the two students agreed to, so neither
       // side may rewrite it wholesale. Identity fields are immutable for both.
@@ -266,7 +278,11 @@ service cloud.firestore {
                ])
             && request.resource.data.status is int
             && request.resource.data.status >= 0
-            && request.resource.data.status <= 5)
+            && request.resource.data.status <= 5
+            // Price negotiation: the owner may accept a lower offer, never raise the price.
+            && request.resource.data.agreedPrice is int
+            && request.resource.data.agreedPrice >= 0
+            && request.resource.data.agreedPrice <= resource.data.agreedPrice)
         || (isActiveStudent()
             && requestIdentityUnchanged()
             // Requester may withdraw (status -> DECLINED) and accept a meetup

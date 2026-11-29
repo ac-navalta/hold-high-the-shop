@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Buyer/borrower price offer. Never above the listed price; the seller/lender confirms. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_sheet_top"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="20dp">
+
+    <View style="@style/SheetHandle" />
+
+    <TextView
+        style="@style/Kicker"
+        android:layout_marginTop="16dp"
+        android:text="@string/proposal_price_kicker" />
+
+    <TextView
+        style="@style/SheetTitle"
+        android:layout_marginTop="4dp"
+        android:text="@string/proposal_price_title" />
+
+    <TextView
+        android:id="@+id/priceCurrent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/poppins_regular"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/priceLabel"
+        style="@style/SheetLabel"
+        android:text="@string/proposal_price_label" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_input">
+
+        <TextView
+            android:layout_width="52dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_price_prefix"
+            android:gravity="center"
+            android:fontFamily="@font/poppins_bold"
+            android:text="@string/peso_sign"
+            android:textColor="@color/uc_green"
+            android:textSize="17sp" />
+
+        <EditText
+            android:id="@+id/priceInput"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingStart="12dp"
+            android:paddingEnd="16dp"
+            android:background="@android:color/transparent"
+            android:gravity="center_vertical"
+            android:fontFamily="@font/poppins_regular"
+            android:inputType="number"
+            android:digits="0123456789"
+            android:maxLength="6"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="14sp"
+            android:autofillHints="" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/pricePreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_banner_mint"
+        android:padding="12dp"
+        android:fontFamily="@font/poppins_semibold"
+        android:textColor="@color/uc_green"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/priceNote"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_input"
+        android:paddingHorizontal="14dp"
+        android:fontFamily="@font/poppins_regular"
+        android:hint="@string/proposal_note_hint"
+        android:maxLength="140"
+        android:maxLines="2"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/priceSend"
+        style="@style/PrimaryButton"
+        android:layout_marginTop="16dp"
+        android:text="@string/btn_send_offer" />
+</LinearLayout>
