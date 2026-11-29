@@ -73,7 +73,7 @@ Firebase won't let this project customise its own Auth email templates (see Step
 
    New roles can take a few minutes to apply. If your Firebase project ID is different, add the script property `FIREBASE_PROJECT_ID = <your-project-id>`.
 4. Select `testRelay` in the toolbar and click **Run** to re-authorize. Google will ask for the new permission: **Review permissions → Advanced → Go to project → Allow**.
-5. Select `testPasswordResetSetup` and click **Run**. The log should say `Password reset relay: READY`. It sends no email.
+5. Select `testPasswordResetSetup` and click **Run**. The log should say `PERMISSIONS OK`. Then add the script property `TEST_RESET_EMAIL = <your own UC email that has an account>`, select `testPasswordResetForMe` and click **Run**. It should say `Password reset relay: READY`. Neither test sends an email or logs the reset code.
    After deploying (next step), opening your `/exec` URL in a browser should show `"actions": ["send", "moderate", "passwordReset"]`. If `actions` is missing, the old version is still deployed.
 6. Publish the change: **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The `/exec` URL stays the same, so the app needs no rebuild.
 7. Test it for real: tap **Forgot password** in the app with your own UC account. The email should come from `Hold High The Shop (UC)` and open the green reset page.

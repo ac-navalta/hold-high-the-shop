@@ -52,8 +52,9 @@
  *    "Service Usage Consumer" and "Firebase Authentication Admin" roles in IAM.
  * 4. Select `testRelay` in the toolbar dropdown and click "Run" once to grant
  *    Gmail send and Firebase permissions (Review permissions -> Advanced -> Go to
- *    project -> Allow). Then run `testPasswordResetSetup` once: it checks that the
- *    relay can mint a reset code without sending any email.
+ *    project -> Allow). Then run `testPasswordResetSetup` (permissions) and, with the
+ *    script property TEST_RESET_EMAIL set to your own UC email, `testPasswordResetForMe`
+ *    (a real account). Neither sends any email or logs the reset code.
  * 5. Click "Deploy" -> "New deployment" (or "Manage deployments" -> Edit -> Version: "New version"):
  *    - Select type: "Web app"
  *    - Execute as: "Me"
@@ -348,8 +349,13 @@ function mintPasswordResetCode(email) {
     oobCode = match ? decodeURIComponent(match[1]) : '';
   }
   if (!/^[A-Za-z0-9_-]{10,400}$/.test(oobCode)) {
-    Logger.log('Password reset mint returned no usable code');
-    return { error: 'reset_link_unavailable' };
+    // Field names only (never values). With email enumeration protection on, Firebase
+    // answers an unknown address with 200 and no code, which looks like this.
+    Logger.log(
+      'Password reset mint returned no usable code (HTTP ' + code + ', response fields: ' +
+        (Object.keys(json).join(', ') || 'none') + ')'
+    );
+    return { error: 'reset_link_unavailable', accepted: true };
   }
   return { oobCode: oobCode };
 }
@@ -842,14 +848,41 @@ function testRelay() {
 function testPasswordResetSetup() {
   const probe = 'relay.setup.check' + STUDENT_DOMAIN;
   const result = mintPasswordResetCode(probe);
-  if (result.notFound || result.oobCode) {
-    Logger.log('Password reset relay: READY (Firebase project ' + firebaseProjectId() + ' accepted the request).');
-    Logger.log('Finish with a real test: Forgot password in the app with your own UC account.');
+  if (result.notFound || result.oobCode || result.accepted) {
+    Logger.log('Password reset relay: PERMISSIONS OK (Firebase project ' + firebaseProjectId() + ' accepted the request).');
+    Logger.log('The probe address has no account, so no code is expected here. Next: set the script property');
+    Logger.log('TEST_RESET_EMAIL to your own UC email and run testPasswordResetForMe (it sends no email).');
   } else {
     Logger.log('Password reset relay: NOT READY -> ' + result.error);
     Logger.log('Check: appsscript.json has the cloud-platform scope, you re-ran testRelay to');
     Logger.log('re-authorize, and this Google account is an Owner of the Firebase project or has');
     Logger.log('the Service Usage Consumer + Firebase Authentication Admin roles (allow a few');
     Logger.log('minutes after granting). The line above has the full reason from Google.');
+  }
+}
+
+/**
+ * End-to-end check with a REAL account, still WITHOUT sending email: set the script
+ * property TEST_RESET_EMAIL to a UC address that has a Hold High The Shop account, then
+ * Run. Only "code received: yes/no" is logged, never the code itself.
+ */
+function testPasswordResetForMe() {
+  const email = String(PropertiesService.getScriptProperties().getProperty('TEST_RESET_EMAIL') || '')
+    .trim()
+    .toLowerCase();
+  if (!STUDENT_EMAIL_RE.test(email)) {
+    Logger.log('Set the script property TEST_RESET_EMAIL to your own ' + STUDENT_DOMAIN + ' address first.');
+    return;
+  }
+  const result = mintPasswordResetCode(email);
+  if (result.oobCode) {
+    Logger.log('Password reset relay: READY. Firebase issued a reset code for ' + email + ' (code received: yes).');
+    Logger.log('Deploy -> Manage deployments -> New version, then try Forgot password in the app.');
+  } else if (result.notFound || result.accepted) {
+    Logger.log('Firebase returned no code for ' + email + '. Check that this exact email has an account in');
+    Logger.log('Firebase Console -> Authentication -> Users. If it does, this Google account is probably');
+    Logger.log('missing the Firebase Authentication Admin role (allow a few minutes after granting).');
+  } else {
+    Logger.log('Password reset relay: NOT READY -> ' + result.error + ' (see the line above for the full reason).');
   }
 }

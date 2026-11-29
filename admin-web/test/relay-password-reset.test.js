@@ -190,8 +190,15 @@ test('link host follows FIREBASE_PROJECT_ID and ignores junk values', () => {
 test('testPasswordResetSetup checks the setup without sending mail', () => {
   const relay = makeRelay({ reply: { code: 400, body: { error: { message: 'EMAIL_NOT_FOUND' } } } })
   relay.run('testPasswordResetSetup')
-  assert.ok(relay.logs.some((l) => l.includes(': READY')))
+  assert.ok(relay.logs.some((l) => l.includes('PERMISSIONS OK')))
   assert.equal(relay.sent.length, 0)
+
+  // Email enumeration protection: unknown address -> 200 with no code. Permissions are fine.
+  const protectedProject = makeRelay({ reply: { code: 200, body: { kind: 'identitytoolkit#GetOobConfirmationCodeResponse', email: 'x' } } })
+  protectedProject.run('testPasswordResetSetup')
+  assert.ok(protectedProject.logs.some((l) => l.includes('PERMISSIONS OK')))
+  assert.ok(protectedProject.logs.some((l) => l.includes('response fields: kind, email')))
+  assert.ok(!protectedProject.logs.some((l) => l.includes('GetOobConfirmationCodeResponse')), 'logs field names, not values')
 
   const broken = makeRelay({ reply: { code: 403, body: { error: { message: 'PERMISSION_DENIED' } } } })
   broken.run('testPasswordResetSetup')
@@ -211,4 +218,30 @@ test('prose upstream errors log in full for the owner but return only the status
   const relay = makeRelay({ reply: { code: 403, body: { error: { code: 403, message, status: 'PERMISSION_DENIED' } } } })
   assert.deepEqual(reset(relay), { ok: false, error: 'reset_upstream_403_PERMISSION_DENIED' })
   assert.ok(relay.logs.some((l) => l.includes('serviceUsageConsumer')), 'owner log must show the full reason')
+})
+
+test('testPasswordResetForMe confirms a real account without sending mail or logging the code', () => {
+  const unset = makeRelay()
+  unset.run('testPasswordResetForMe')
+  assert.ok(unset.logs.some((l) => l.includes('TEST_RESET_EMAIL')))
+  assert.equal(unset.fetched.length, 0)
+
+  const relay = makeRelay({ props: { RELAY_SHARED_SECRET: SECRET, TEST_RESET_EMAIL: TO } })
+  relay.run('testPasswordResetForMe')
+  assert.ok(relay.logs.some((l) => l.includes('Password reset relay: READY')))
+  assert.ok(!relay.logs.some((l) => l.includes(CODE)))
+  assert.equal(relay.sent.length, 0)
+
+  const noCode = makeRelay({
+    props: { RELAY_SHARED_SECRET: SECRET, TEST_RESET_EMAIL: TO },
+    reply: { code: 200, body: { kind: 'k', email: TO } },
+  })
+  noCode.run('testPasswordResetForMe')
+  assert.ok(noCode.logs.some((l) => l.includes('Firebase Authentication Admin')))
+})
+
+test('a 200 reply without a code falls back to the app, not a silent success', () => {
+  const relay = makeRelay({ reply: { code: 200, body: { kind: 'k', email: TO } } })
+  assert.deepEqual(reset(relay), { ok: false, error: 'reset_link_unavailable' })
+  assert.equal(relay.sent.length, 0)
 })
