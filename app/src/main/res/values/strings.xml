@@ -64,7 +64,7 @@
     <string name="stat_completed_label">completed</string>
 
     <string name="meetup_kicker">SAFE MEETUP POINT</string>
-    <string name="meetup_place">UC Main Gate Security Desk</string>
+    <string name="meetup_place">UC Gate 1 Security Desk</string>
 
     <string name="btn_report">Report</string>
     <string name="btn_reserve">Reserve for \u20B11,200</string>
@@ -164,7 +164,7 @@
     <string name="msg3">Yes, available pa! 1:30 PM okay?</string>
     <string name="sys_confirmed">Transaction confirmed</string>
     <string name="sys_meetup_time">Meetup set for tomorrow, 1:30 PM</string>
-    <string name="sys_meetup_place">UC Main Gate Security Desk</string>
+    <string name="sys_meetup_place">UC Gate 1 Security Desk</string>
     <string name="hint_message">Message Paolo\u2026</string>
     <string name="cd_send">Send</string>
     <string name="cd_attach">Attach</string>

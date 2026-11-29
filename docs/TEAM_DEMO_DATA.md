@@ -12,36 +12,36 @@ Each teammate registers on their own phone with their real `@students.uc-bcf.edu
 1. **Casio fx-991EX Scientific Calculator**
    - **Type:** Sell • **Price:** `₱1,150` • **Condition:** Good
    - **College Tags:** `CITCS`, `COE`, `COA`
-   - **Meetup:** `UC Main Gate Security Desk` • **Note:** `Near the ID tap gate`
+   - **Meetup:** `UC Gate 1 Security Desk` • **Note:** `Near the ID tap gate`
    - **Description:** Used for 2 terms, complete with original hard slide case and crisp LCD.
 2. **USB-C 7-in-1 Laptop Hub (HDMI + Ethernet)**
    - **Type:** Lend • **Price:** `₱40 / day` • **Longest loan:** `7 days (1 week)` • **Condition:** Like new
    - **College Tags:** *(leave unselected → **All colleges**)*
-   - **Meetup:** `CITCS Building Entrance` • **Note:** `3rd floor lobby near M304`
+   - **Meetup:** `UC Student Lounge` • **Note:** `Near the entrance`
    - **Description:** Great for thesis defense presentations and lab demos.
 
 ### Student 2 — CONAHS (2nd Year)
 3. **UC White Laboratory Gown (Medium)**
    - **Type:** Lend • **Price:** `₱35 / day` • **Longest loan:** `14 days (2 weeks)` • **Condition:** Like new
    - **College Tags:** `CONAHS`, `CAS`
-   - **Meetup:** `UC Library Lobby` • **Note:** `Beside the reading lounge bench`
+   - **Meetup:** `UC Main Library` • **Note:** `Beside the reading lounge bench`
    - **Description:** Freshly laundered, crisp UC patch, zero stains.
 4. **Anatomy & Physiology Flashcard Deck (Printed)**
    - **Type:** Sell • **Price:** `₱0` (**FREE giveaway!**) • **Condition:** Good
    - **College Tags:** `CONAHS`
-   - **Meetup:** `UC Library Lobby`
+   - **Meetup:** `UC Main Library`
    - **Description:** Passing these on for free to incoming freshmen after passing finals!
 
 ### Student 3 — COE (4th Year)
 5. **Engineering Drawing T-Square & Compass Set**
    - **Type:** Swap • **Wants:** `Arduino Uno R3 kit or Data Structures reviewer` • **Condition:** Good
    - **College Tags:** `COE`, `CAFA`
-   - **Meetup:** `UC Main Gate Security Desk`
+   - **Meetup:** `UC Gate 1 Security Desk`
    - **Description:** Complete 24-inch acrylic T-square, 30/60 & 45 triangles, and metal compass in hard tube.
 6. **Breadboard & Jumper Wire Electronics Kit**
    - **Type:** Lend • **Price:** `₱25 / day` • **Longest loan:** `5 days` • **Condition:** Good
    - **College Tags:** `COE`, `CITCS`
-   - **Meetup:** `CITCS Building Entrance`
+   - **Meetup:** `UC Student Lounge`
    - **Description:** 830-tie breadboard, resistor pack, LEDs, and male-to-male jumper wires.
 
 ### Student 4 — CBA / COA (3rd Year)
@@ -53,19 +53,19 @@ Each teammate registers on their own phone with their real `@students.uc-bcf.edu
 8. **UC PE Uniform Set (Large — Top + Jogging Pants)**
    - **Type:** Sell • **Price:** `₱350` • **Condition:** Like new
    - **College Tags:** *(leave unselected → **All colleges**)*
-   - **Meetup:** `UC Main Gate Security Desk`
+   - **Meetup:** `UC Gate 1 Security Desk`
    - **Description:** Only worn for one trimester of PATHFIT, washed and ready to wear.
 
 ### Student 5 — CAFA / CTE (2nd Year)
 9. **Rechargeable Clip-On Desk Lamp (Warm/Cool LED)**
    - **Type:** Sell • **Price:** `₱290` • **Condition:** Like new
    - **College Tags:** *(leave unselected → **All colleges**)*
-   - **Meetup:** `UC Library Lobby`
+   - **Meetup:** `UC Main Library`
    - **Description:** 3 brightness modes, holds 6 hours of charge for late-night Baguio study sessions.
 10. **Arduino Starter Kit with LCD & Ultrasonic Sensor**
     - **Type:** Swap • **Wants:** `Drafting T-Square or Scientific Calculator` • **Condition:** Like new
     - **College Tags:** `CITCS`, `COE`
-    - **Meetup:** `CITCS Building Entrance`
+    - **Meetup:** `UC Student Lounge`
     - **Description:** Working Uno clone, USB cable, 16x2 LCD, HC-SR04 sensor, and servo motor.
 
 ---
