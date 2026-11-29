@@ -430,6 +430,8 @@ class ChatThreadActivity : BaseActivity() {
         sendButton.isVisible = !closed
         findViewById<View>(R.id.threadClosedBar).isVisible = closed
         if (deal == null) return
+        // Chats finished before server-side closing existed: close them on the server too.
+        if (thread.closedExchangeId != deal.id) AppRepository.ensureThreadClosedOnServer(thread.threadId, deal.id)
 
         if (!wasClosed && input.hasFocus()) {
             hideKeyboard(input)
