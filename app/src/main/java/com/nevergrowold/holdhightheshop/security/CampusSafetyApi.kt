@@ -205,7 +205,16 @@ object CampusSafetyApi {
                 .trim()
 
             val verdictJson = JSONObject(textPart)
-            val allowed = verdictJson.optBoolean("allowed", true)
+            // Fail safe, not open. `optBoolean("allowed", true)` treated a verdict
+            // that omitted the field — a truncated or reshaped response — as an
+            // approval, so a prohibited item could pass the gate on malformed
+            // output. An incomplete verdict is now sent for human review instead,
+            // which blocks nothing legitimate but approves nothing unchecked.
+            if (!verdictJson.has("allowed")) {
+                Log.w(TAG, "Gemini verdict omitted `allowed`; routing to manual review")
+                return Verdict.PendingAiReview("AI verdict incomplete")
+            }
+            val allowed = verdictJson.optBoolean("allowed", false)
             if (allowed) {
                 Verdict.Approved
             } else {

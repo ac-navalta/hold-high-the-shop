@@ -19,8 +19,16 @@ class SellerProfileActivity : BaseActivity() {
         setContentView(R.layout.activity_seller_profile)
         BarInsets.apply(this)
 
-        seller = Listings.sellerByUid(intent.getStringExtra(EXTRA_SELLER_UID))
+        val resolved = Listings.sellerByUid(intent.getStringExtra(EXTRA_SELLER_UID))
             ?: Listings.sellerByName(intent.getStringExtra(EXTRA_SELLER))
+        if (resolved == null) {
+            // Unknown or not-yet-synced student. Say so instead of opening whoever
+            // happens to be first in the campus directory.
+            Toast.makeText(this, R.string.toast_student_unavailable, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        seller = resolved
         val firstName = seller.first
 
         Avatars.bind(findViewById(R.id.sellerInitials), findViewById(R.id.sellerAvatarPhoto), seller)

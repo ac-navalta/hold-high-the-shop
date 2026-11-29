@@ -11,9 +11,12 @@ const searchParams = new URLSearchParams(window.location.search)
 const hasAuthActionParams = Boolean(
   searchParams.get('mode') && (searchParams.get('token') || searchParams.get('oobCode'))
 )
-const isAuthActionRoute = pathname === '/auth/action' || hasAuthActionParams
 // Links shared from the Android app: /listing/<id>, /seller/<uid>, /market
-const isShareRoute = !isAuthActionRoute && /^\/(listing|seller)\/[^/]+$|^\/market(\/.*)?$/i.test(pathname)
+const isShareRoute = /^\/(listing|seller)\/[^/]+$|^\/market(\/.*)?$/i.test(pathname)
+// The parameter fallback exists because Firebase's configured action handler path
+// may not be /auth/action. It must not hijack an explicit share path, though:
+// /listing/<id>?mode=...&token=... is a shared listing, not a verification link.
+const isAuthActionRoute = pathname === '/auth/action' || (hasAuthActionParams && !isShareRoute)
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

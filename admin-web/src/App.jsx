@@ -601,6 +601,9 @@ export default function App() {
     if (demoMode || !db || !recipientUid) return
     await addDoc(collection(db, 'notifications'), {
       recipientUid,
+      // Attribution, matching the students' own notifications. MODERATION is an
+      // admin-only type in firestore.rules, so a student cannot forge this.
+      senderUid: authUser?.uid || '',
       type: 'MODERATION',
       title,
       body,
@@ -652,25 +655,33 @@ export default function App() {
       return
     }
 
-    await updateDoc(doc(db, 'listings', listing.id), {
-      status: nextStatus,
-      aiCheckStatus: 'APPROVED',
-      moderatedAt: Date.now(),
-      moderatedBy: authUser?.email || '',
-    })
+    // Called straight from onClick handlers, so nothing above awaits this.
+    // Without a catch, a permission or network error left the listing approved
+    // but its reports unresolved, with no feedback beyond an unhandled rejection
+    // in the console.
+    try {
+      await updateDoc(doc(db, 'listings', listing.id), {
+        status: nextStatus,
+        aiCheckStatus: 'APPROVED',
+        moderatedAt: Date.now(),
+        moderatedBy: authUser?.email || '',
+      })
 
-    await Promise.all(
-      relatedOpenReports.map((r) =>
-        updateDoc(doc(db, 'reports', r.id), {
-          status: 'RESOLVED',
-          resolution: 'APPROVED_RESTORED',
-          resolvedAt: Date.now(),
-        })
+      await Promise.all(
+        relatedOpenReports.map((r) =>
+          updateDoc(doc(db, 'reports', r.id), {
+            status: 'RESOLVED',
+            resolution: 'APPROVED_RESTORED',
+            resolvedAt: Date.now(),
+          })
+        )
       )
-    )
 
-    await logAudit('APPROVE_LISTING', listing.id, `Approved "${listing.title}" (${nextStatus})`)
-    showToast(`Approved "${listing.title}"`, 'success')
+      await logAudit('APPROVE_LISTING', listing.id, `Approved "${listing.title}" (${nextStatus})`)
+      showToast(`Approved "${listing.title}"`, 'success')
+    } catch (err) {
+      showToast(err?.message || `Could not approve "${listing.title}". Check permissions.`, 'danger')
+    }
   }
 
   function openRemoveModal(listing, report = null) {
@@ -835,24 +846,31 @@ export default function App() {
   }
 
   async function reinstateStudent(student) {
-    if (demoMode) {
-      setUsers((prev) =>
-        prev.map((u) => (u.id === student.id ? { ...u, suspended: false, suspendedReason: '' } : u))
-      )
-    } else {
-      await updateDoc(doc(db, 'users', student.id), { suspended: false, suspendedReason: '' })
-      await notifyStudent(
-        student.id,
-        'Account reinstated',
-        'Your Hold High The Shop student account is active again.'
-      )
-      if (student.email) {
-        const emailPayload = buildAccountReinstatedEmail({ studentName: student.name })
-        await sendCampusEmail({ to: student.email, ...emailPayload })
+    // openSuspendModal calls this without awaiting, so an uncaught rejection here
+    // would leave the moderator with no toast either way and the student possibly
+    // still suspended.
+    try {
+      if (demoMode) {
+        setUsers((prev) =>
+          prev.map((u) => (u.id === student.id ? { ...u, suspended: false, suspendedReason: '' } : u))
+        )
+      } else {
+        await updateDoc(doc(db, 'users', student.id), { suspended: false, suspendedReason: '' })
+        await notifyStudent(
+          student.id,
+          'Account reinstated',
+          'Your Hold High The Shop student account is active again.'
+        )
+        if (student.email) {
+          const emailPayload = buildAccountReinstatedEmail({ studentName: student.name })
+          await sendCampusEmail({ to: student.email, ...emailPayload })
+        }
       }
+      await logAudit('REINSTATE_STUDENT', student.id, `Reinstated ${student.email}`)
+      showToast(`Reinstated ${student.name}`, 'success')
+    } catch (err) {
+      showToast(err?.message || `Could not reinstate ${student.name}. Check permissions.`, 'danger')
     }
-    await logAudit('REINSTATE_STUDENT', student.id, `Reinstated ${student.email}`)
-    showToast(`Reinstated ${student.name}`, 'success')
   }
 
   async function publishAnnouncement(e) {
@@ -882,6 +900,10 @@ export default function App() {
       setAnnTitle('')
       setAnnBody('')
       showToast('Campus announcement broadcast live to all UC students', 'success')
+    } catch (err) {
+      // Without this the composer silently kept the text, showed no toast, and
+      // the moderator had no way to tell the broadcast never went out.
+      showToast(err?.message || 'Could not publish the announcement. Check permissions.', 'danger')
     } finally {
       setAnnSending(false)
     }

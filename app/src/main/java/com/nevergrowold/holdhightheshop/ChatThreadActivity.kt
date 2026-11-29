@@ -100,7 +100,11 @@ class ChatThreadActivity : BaseActivity() {
 
         savedInstanceState?.getString(STATE_CAMERA_URI)?.let { pendingCameraUri = Uri.parse(it) }
 
-        resolveThreadContext()
+        if (!resolveThreadContext()) {
+            Toast.makeText(this, R.string.toast_listing_unavailable, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
         UserState.markChatRead(threadId)
 
         messages = findViewById(R.id.messageList)
@@ -161,7 +165,8 @@ class ChatThreadActivity : BaseActivity() {
         pendingCameraUri?.let { outState.putString(STATE_CAMERA_URI, it.toString()) }
     }
 
-    private fun resolveThreadContext() {
+    /** Returns false when the target listing cannot be resolved, so the screen closes. */
+    private fun resolveThreadContext(): Boolean {
         val explicitThreadId = intent.getStringExtra(EXTRA_THREAD_ID)
         val existingThread = explicitThreadId?.let { AppRepository.threadById(it) }
         if (existingThread != null) {
@@ -180,18 +185,24 @@ class ChatThreadActivity : BaseActivity() {
                 online = true,
                 uid = partnerUid,
             )
-            return
+            return true
         }
 
         val listingId = intent.getStringExtra(EXTRA_LISTING_ID) ?: intent.getStringExtra(EXTRA_LISTING)
-        listing = Listings.byId(listingId)
+        // The thread id is derived from the listing, so binding a placeholder here
+        // would open (or create) a conversation against the wrong item.
+        listing = Listings.byIdOrNull(listingId) ?: return false
         val partnerUidExtra = intent.getStringExtra(EXTRA_SELLER_UID)
         val partnerNameExtra = intent.getStringExtra(EXTRA_SELLER)
+        // If neither extra resolves, fall back to this listing's owner — never to
+        // an arbitrary student, which would have opened a chat with the wrong person.
         partner = Listings.sellerByUid(partnerUidExtra)
-            ?: if (!partnerNameExtra.isNullOrBlank()) Listings.sellerByName(partnerNameExtra) else Listings.sellerOf(listing)
+            ?: Listings.sellerByName(partnerNameExtra)
+            ?: Listings.sellerOf(listing)
 
         val thread = UserState.threadFor(listing.id, partner.uid)
         threadId = thread.threadId
+        return true
     }
 
     private fun updateSendReady(ready: Boolean, animate: Boolean) {

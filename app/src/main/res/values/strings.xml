@@ -1141,4 +1141,6 @@
     <string name="toast_report_sync_failed">Couldn\'t file that report. Check your connection and try again.</string>
     <string name="toast_photo_too_large">One photo was too large to share with other students. Try a simpler or closer shot.</string>
     <string name="toast_delete_blocked_review">This listing is under moderator review and can\'t be deleted yet</string>
+    <string name="toast_student_unavailable">That student\'s profile isn\'t available on this device yet</string>
+    <string name="toast_listing_unavailable">That listing isn\'t available any more</string>
 </resources>

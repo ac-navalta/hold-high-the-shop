@@ -66,7 +66,16 @@ class ListingDetailActivity : BaseActivity() {
         )
 
         val listingId = intent.getStringExtra(EXTRA_ID) ?: intent.getStringExtra(EXTRA_LISTING)
-        listing = Listings.byId(listingId)
+        // Every action on this screen (reserve, report, pause, delete) applies to
+        // `listing`, so an id that does not resolve must stop here rather than
+        // bind some other student's listing.
+        val resolvedListing = Listings.byIdOrNull(listingId)
+        if (resolvedListing == null) {
+            Toast.makeText(this, R.string.toast_listing_unavailable, Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        listing = resolvedListing
         bind()
 
         val scroll = findViewById<android.widget.ScrollView>(R.id.detailScroll)

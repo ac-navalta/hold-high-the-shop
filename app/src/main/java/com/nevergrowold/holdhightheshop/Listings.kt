@@ -395,18 +395,54 @@ object Listings {
 
     fun byIdOrNull(id: String?): Listing? = if (id.isNullOrBlank()) null else ALL.firstOrNull { it.id == id }
 
-    fun byId(id: String?): Listing = byIdOrNull(id) ?: ALL.firstOrNull() ?: fallbackPlaceholderListing()
+    /**
+     * Resolves a listing by id, or an inert placeholder.
+     *
+     * The `ALL.firstOrNull()` fallback this used to have returned an unrelated
+     * real listing when the id did not resolve — a stale notification or a link
+     * to a deleted item opened someone else's listing, and the actions on that
+     * screen (reserve, report, delete) then applied to it. Screens that act on a
+     * listing use [byIdOrNull] and stop; only display-only call sites should rely
+     * on the placeholder.
+     */
+    fun byId(id: String?): Listing = byIdOrNull(id) ?: fallbackPlaceholderListing()
 
     fun sellerByUid(uid: String?): Seller? = if (uid.isNullOrBlank()) null else AppRepository.userByUid(uid)
 
-    fun sellerByName(name: String?): Seller {
-        if (name.isNullOrBlank()) return SELLERS.firstOrNull() ?: ME
+    /**
+     * Neutral stand-in for a student who is not in the local directory yet.
+     *
+     * Used instead of falling back to [UserState.me]: chat threads persist the
+     * other party's name, so defaulting to the signed-in user wrote *your* name
+     * into the thread as the counterparty, and both sides then saw it.
+     */
+    fun unknownStudent(uid: String): Seller = Seller(
+        name = "UC Student",
+        initials = "UC",
+        program = "UC",
+        year = "UCian",
+        rating = "New",
+        onTime = "\u2013",
+        completed = 0,
+        lastMessage = "",
+        online = false,
+        uid = uid,
+    )
+
+    /**
+     * Resolves a student by uid or exact full name, or null.
+     *
+     * Deliberately has no "first student in the directory" fallback and no
+     * first-name match. Both used to resolve an unknown or ambiguous identifier
+     * to an unrelated real student, so a crafted deep link (`holdhightheshop://seller`
+     * or `.../seller/nobody`) opened a stranger's profile presented as the person
+     * the link named — and the chat entry point would then message them.
+     */
+    fun sellerByName(name: String?): Seller? {
+        if (name.isNullOrBlank()) return null
         val needle = name.trim()
         return SELLERS.firstOrNull { it.uid.equals(needle, ignoreCase = true) }
             ?: SELLERS.firstOrNull { it.name.equals(needle, ignoreCase = true) }
-            ?: SELLERS.firstOrNull { it.first.equals(needle, ignoreCase = true) }
-            ?: SELLERS.firstOrNull()
-            ?: ME
     }
 
     fun bySeller(seller: Seller): List<Listing> = ALL.filter {

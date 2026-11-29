@@ -76,8 +76,9 @@ export default function ShareLinkPage() {
   const isAndroid = /Android/i.test(navigator.userAgent)
   const [noApp, setNoApp] = useState(() => window.location.hash === '#no-app')
 
-  const links = useMemo(() => (route ? buildLinks(route) : null), [route])
-  const openHref = links ? (isAndroid ? links.intentUrl : links.schemeUrl) : '#'
+  // An unparseable id still gets a working button, pointed at the market.
+  const links = useMemo(() => buildLinks(route || { kind: 'market', arg: '' }), [route])
+  const openHref = isAndroid ? links.intentUrl : links.schemeUrl
 
   useEffect(() => {
     document.title = 'Hold High The Shop'
@@ -95,8 +96,10 @@ export default function ShareLinkPage() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
 
-  if (!route) return null
-  const copy = COPY[route.kind]
+  // main.jsx routes here on path shape alone, but cleanSegment can strip an id
+  // down to nothing (e.g. /listing/%2F). Returning null rendered a blank white
+  // page; send those visitors somewhere useful instead.
+  const copy = COPY[route?.kind] || COPY.market
   const Icon = copy.icon
 
   return (
