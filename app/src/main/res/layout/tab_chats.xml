@@ -148,7 +148,126 @@
                 </FrameLayout>
             </LinearLayout>
 
+            <!-- ACTIVE / COMPLETED: finished deals close their chat and live only under Completed. -->
+            <LinearLayout
+                android:id="@+id/chatTabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:layout_marginTop="12dp"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin">
+
+                <LinearLayout
+                    android:id="@+id/chatTabActive"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clipChildren="false"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:id="@+id/chatTabActiveLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_semibold"
+                            android:text="@string/tab_active"
+                            android:textColor="@color/uc_green"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/chatTabActiveCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:background="@drawable/bg_count_chip"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:paddingTop="1dp"
+                            android:paddingBottom="1dp"
+                            android:fontFamily="@font/poppins_medium"
+                            android:text="0"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/chatTabActiveBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:background="@drawable/bg_tab_active" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/chatTabCompleted"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:clipChildren="false"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="10dp">
+
+                        <TextView
+                            android:id="@+id/chatTabCompletedLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/poppins_semibold"
+                            android:text="@string/tab_completed"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/chatTabCompletedCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:background="@drawable/bg_count_chip"
+                            android:paddingStart="6dp"
+                            android:paddingEnd="6dp"
+                            android:paddingTop="1dp"
+                            android:paddingBottom="1dp"
+                            android:fontFamily="@font/poppins_medium"
+                            android:text="0"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/chatTabCompletedBar"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:background="@android:color/transparent" />
+                </LinearLayout>
+
+            </LinearLayout>
+
             <HorizontalScrollView
+                android:id="@+id/chatActiveFilters"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -184,6 +303,48 @@
                         style="@style/FilterChip"
                         android:layout_marginStart="8dp"
                         android:text="@string/chat_filter_swaps" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- Completed tab's own pills. -->
+            <HorizontalScrollView
+                android:id="@+id/chatCompletedFilters"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:clipToPadding="false"
+                android:paddingStart="@dimen/screen_margin"
+                android:paddingEnd="@dimen/screen_margin"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/completedFilterAll"
+                        style="@style/FilterChip"
+                        android:text="@string/chat_filter_all" />
+
+                    <TextView
+                        android:id="@+id/completedFilterGetting"
+                        style="@style/FilterChip"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/chat_filter_getting" />
+
+                    <TextView
+                        android:id="@+id/completedFilterGiving"
+                        style="@style/FilterChip"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/chat_filter_giving" />
+
+                    <TextView
+                        android:id="@+id/completedFilterSwaps"
+                        style="@style/FilterChip"
+                        android:layout_marginStart="8dp"
+                        android:text="@string/chat_filter_swapping" />
                 </LinearLayout>
             </HorizontalScrollView>
 
