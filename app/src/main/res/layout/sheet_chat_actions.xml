@@ -82,11 +82,11 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Context-aware: ONLY shown when listing has an ACCEPTED deal -->
+    <!-- Meetup adjustments: either student suggests, the other confirms. Usable while the
+         two have a live request (pending or accepted) and the item hasn't changed hands. -->
     <LinearLayout
-        android:id="@+id/actionProposeMeetup"
-        style="@style/ActionRow"
-        android:visibility="gone">
+        android:id="@+id/actionProposePlace"
+        style="@style/ActionRow">
 
         <FrameLayout style="@style/ActionTile">
 
@@ -105,11 +105,42 @@
 
             <TextView
                 style="@style/ActionTitle"
-                android:text="@string/action_propose_meetup" />
+                android:text="@string/action_propose_place" />
 
             <TextView
+                android:id="@+id/actionProposePlaceHint"
                 style="@style/ActionHint"
-                android:text="@string/action_propose_meetup_hint" />
+                android:text="@string/action_propose_place_hint" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/actionProposeTime"
+        style="@style/ActionRow">
+
+        <FrameLayout style="@style/ActionTile">
+
+            <ImageView
+                style="@style/ActionIcon"
+                android:src="@drawable/ic_clock"
+                android:contentDescription="@null" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="14dp"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/ActionTitle"
+                android:text="@string/action_propose_time" />
+
+            <TextView
+                android:id="@+id/actionProposeTimeHint"
+                style="@style/ActionHint"
+                android:text="@string/action_propose_time_hint" />
         </LinearLayout>
     </LinearLayout>
 

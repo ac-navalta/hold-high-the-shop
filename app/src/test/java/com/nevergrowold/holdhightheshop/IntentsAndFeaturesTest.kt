@@ -382,7 +382,7 @@ class IntentsAndFeaturesTest {
     // ---------------------------------------------------------------- 5. Context-Aware Chat '+' Menu & Per-Listing Threads
 
     @Test
-    fun chatThread_contextAwarePlusMenu_hidesMeetupChangeUntilAcceptedAndShowsItOnceAccepted() {
+    fun chatThread_contextAwarePlusMenu_placeAndTimeActionsDimUntilARequestExists() {
         signInAndSeedCampusFixtures()
 
         val chatIntent = Intent(app, ChatThreadActivity::class.java)
@@ -390,17 +390,19 @@ class IntentsAndFeaturesTest {
             .putExtra(EXTRA_LISTING, peerListing.id)
         val chat = Robolectric.buildActivity(ChatThreadActivity::class.java, chatIntent).setup().get()
 
-        // 1. Before any accepted deal: '+' menu shows Photo & View Listing, HIDES Propose Meetup & Return Extension!
+        // 1. Before any request: place/time actions are listed but dimmed (nothing to adjust yet).
         chat.openChatActions(chat.findViewById(R.id.btnAttach))
         ShadowLooper.idleMainLooper()
         val actionsBefore = ShadowDialog.getLatestDialog()!!
         assertEquals(View.VISIBLE, actionsBefore.findViewById<View>(R.id.actionPhoto).visibility)
         assertEquals(View.VISIBLE, actionsBefore.findViewById<View>(R.id.actionListing).visibility)
-        assertEquals(View.GONE, actionsBefore.findViewById<View>(R.id.actionProposeMeetup).visibility)
+        assertEquals(View.VISIBLE, actionsBefore.findViewById<View>(R.id.actionProposePlace).visibility)
+        assertEquals(View.VISIBLE, actionsBefore.findViewById<View>(R.id.actionProposeTime).visibility)
+        assertEquals(0.5f, (actionsBefore.findViewById<View>(R.id.actionProposePlace) as android.view.ViewGroup).getChildAt(0).alpha)
         assertEquals(View.GONE, actionsBefore.findViewById<View>(R.id.actionProposeExtension).visibility)
         actionsBefore.dismiss()
 
-        // 2. After buyer reserves and seller accepts: '+' menu UNLOCKS Propose Meetup Change!
+        // 2. After buyer reserves and seller accepts: place/time actions are fully enabled.
         val req = UserState.submitRequest(
             listing = peerListing,
             meetup = peerListing.meetup,
@@ -411,7 +413,9 @@ class IntentsAndFeaturesTest {
         chat.openChatActions(chat.findViewById(R.id.btnAttach))
         ShadowLooper.idleMainLooper()
         val actionsAfter = ShadowDialog.getLatestDialog()!!
-        assertEquals(View.VISIBLE, actionsAfter.findViewById<View>(R.id.actionProposeMeetup).visibility)
+        assertEquals(View.VISIBLE, actionsAfter.findViewById<View>(R.id.actionProposePlace).visibility)
+        assertEquals(1f, (actionsAfter.findViewById<View>(R.id.actionProposePlace) as android.view.ViewGroup).getChildAt(0).alpha)
+        assertEquals(1f, (actionsAfter.findViewById<View>(R.id.actionProposeTime) as android.view.ViewGroup).getChildAt(0).alpha)
         assertEquals(View.GONE, actionsAfter.findViewById<View>(R.id.actionProposeExtension).visibility)
         actionsAfter.dismiss()
 

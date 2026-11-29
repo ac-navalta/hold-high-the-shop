@@ -1083,6 +1083,15 @@
 
     <!-- Context-Aware Chat '+' Actions & Interactive Proposals -->
     <string name="action_propose_meetup">Propose meetup change</string>
+    <string name="action_propose_place">Change meetup place</string>
+    <string name="action_propose_place_hint">Suggest another campus spot. They confirm it.</string>
+    <string name="action_propose_time">Change meetup time</string>
+    <string name="action_propose_time_hint">Suggest another day or time. They confirm it.</string>
+    <string name="action_meetup_needs_request_buyer">Available once you send a request for this item</string>
+    <string name="action_meetup_needs_request_owner">Available once %1$s sends a request</string>
+    <string name="proposal_place_title">Suggest a different place</string>
+    <string name="proposal_time_title">Suggest a different time</string>
+    <string name="toast_meetup_unchanged">That\'s already the agreed meetup. Change something first.</string>
     <string name="action_propose_meetup_hint">Offer a new campus spot or schedule (requires confirmation)</string>
     <string name="action_propose_extension">Propose return extension</string>
     <string name="action_propose_extension_hint">Request extra borrow days (requires lender confirmation)</string>

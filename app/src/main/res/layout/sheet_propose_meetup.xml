@@ -17,11 +17,13 @@
         android:text="@string/proposal_meetup_kicker" />
 
     <TextView
+        android:id="@+id/propTitle"
         style="@style/SheetTitle"
         android:layout_marginTop="4dp"
         android:text="@string/proposal_meetup_title" />
 
     <TextView
+        android:id="@+id/propPlaceLabel"
         style="@style/SheetLabel"
         android:text="@string/reserve_where" />
 
@@ -78,10 +80,12 @@
         android:textSize="13sp" />
 
     <TextView
+        android:id="@+id/propTimeLabel"
         style="@style/SheetLabel"
         android:text="@string/reserve_day" />
 
     <LinearLayout
+        android:id="@+id/propTimeRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"

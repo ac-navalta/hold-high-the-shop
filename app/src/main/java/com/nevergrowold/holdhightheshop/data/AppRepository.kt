@@ -2062,8 +2062,12 @@ object AppRepository {
         addNotificationInternal(
             recipientUid = partnerUid,
             type = NotificationType.MESSAGE,
-            title = "Schedule change proposed",
-            body = "${UserState.me().first} proposed a new meetup for ${listing.title}. Review in chat.",
+            title = when {
+                newMeetup == request.meetup && newMeetMillis != request.meetMillis -> "Meetup time change suggested"
+                newMeetMillis == request.meetMillis -> "Meetup place change suggested"
+                else -> "Schedule change proposed"
+            },
+            body = "${UserState.me().first} suggested a change to the meetup for ${listing.title}. Review in chat.",
             targetType = NotificationTarget.CHAT,
             targetId = threadId,
             postOs = false,
@@ -2091,6 +2095,18 @@ object AppRepository {
         if (rentals[listing.id] != null) return null
         return requests
             .filter { it.listingId == listing.id && it.requesterUid == uid && effectiveRequestStatus(it) in negotiableStatuses }
+            .maxByOrNull { it.sentMillis }
+    }
+
+    /**
+     * The live request (pending, waitlisted or accepted) between [requesterUid] and the owner
+     * of [listingId], before the item changes hands. Meetup place/time suggestions in chat
+     * apply to this request; either student may suggest, the other confirms.
+     */
+    fun liveRequestFor(listingId: String, requesterUid: String): Request? {
+        if (requesterUid.isBlank() || rentals[listingId] != null) return null
+        return requests
+            .filter { it.listingId == listingId && it.requesterUid == requesterUid && effectiveRequestStatus(it) in negotiableStatuses }
             .maxByOrNull { it.sentMillis }
     }
 
@@ -2250,7 +2266,11 @@ object AppRepository {
         val listing = Listings.byIdOrNull(proposal.listingId)
         if (nextStatus == ProposalStatus.ACCEPTED && listing != null) {
             if (proposal.proposalType == ProposalType.MEETUP_CHANGE) {
-                val req = acceptedRequestForListing(listing.id)
+                // The request the suggestion was made on (pending or accepted), if still live.
+                val req = proposal.requestId
+                    ?.let { id -> requests.firstOrNull { it.id == id } }
+                    ?.takeIf { effectiveRequestStatus(it) in negotiableStatuses && rentals[listing.id] == null }
+                    ?: acceptedRequestForListing(listing.id)
                 if (req != null) {
                     val newPlace = proposal.newMeetup ?: req.meetup
                     val newMillis = proposal.newMeetMillis ?: req.meetMillis
@@ -2261,7 +2281,8 @@ object AppRepository {
                     )
                     replaceRequest(updatedReq)
                     writeRequestFirestore(updatedReq)
-                    appContext?.let { ctx ->
+                    // Reminders only exist for a confirmed deal; a pending request just carries the new terms.
+                    if (req.status == Deals.ACCEPTED) appContext?.let { ctx ->
                         ReminderScheduler.scheduleMeetupReminders(
                             context = ctx,
                             listingId = listing.id,
