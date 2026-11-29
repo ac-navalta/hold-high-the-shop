@@ -25,9 +25,15 @@
  *   6. SERVER-SIDE API KEY. The Gemini moderation key lives ONLY in Script
  *      Properties here and is never returned to a caller, so it cannot be
  *      extracted from the APK (see `action: "moderate"`).
+ *   7. SERVER-MINTED RESET LINKS. `action: "passwordReset"` asks Firebase Auth for
+ *      the reset code itself (as the project owner) and emails it ONLY to the
+ *      account's own UC inbox. The link and code are never returned to the
+ *      caller, unknown emails get the same neutral reply, and the reset template
+ *      is not reachable through `action: "send"`.
  *
- * Do NOT add an endpoint that forwards caller-supplied HTML, and do NOT return
- * GEMINI_API_KEY to a caller. Both would undo 1 and 6.
+ * Do NOT add an endpoint that forwards caller-supplied HTML, do NOT return
+ * GEMINI_API_KEY to a caller, and do NOT return a password-reset link or code to
+ * a caller. Each would undo 1, 6 or 7.
  *
  * Setup / Update (~2 minutes):
  * 1. Open https://script.google.com and open your project (or click "New project").
@@ -36,9 +42,19 @@
  *    and add:
  *      RELAY_SHARED_SECRET = <a long random string you generate>   (REQUIRED)
  *      GEMINI_API_KEY      = <your Google AI Studio key>           (optional)
+ *      FIREBASE_PROJECT_ID = hold-high-the-shop                     (optional, this is the default)
  *    The relay refuses every send until RELAY_SHARED_SECRET is set.
+ * 3b. Branded password-reset emails: Project Settings -> tick "Show appsscript.json
+ *    manifest file in editor", then replace appsscript.json with
+ *    docs/EMAIL_RELAY_APPSSCRIPT_MANIFEST.json. It adds the cloud-platform scope
+ *    the relay needs to ask Firebase Auth for reset codes. Unless the Google account
+ *    that owns this script is an Owner of the Firebase project, grant it the
+ *    "Service Usage Consumer" and "Firebase Authentication Admin" roles in IAM.
  * 4. Select `testRelay` in the toolbar dropdown and click "Run" once to grant
- *    Gmail send permissions (Review permissions -> Advanced -> Go to project -> Allow).
+ *    Gmail send and Firebase permissions (Review permissions -> Advanced -> Go to
+ *    project -> Allow). Then run `testPasswordResetSetup` (permissions) and, with the
+ *    script property TEST_RESET_EMAIL set to your own UC email, `testPasswordResetForMe`
+ *    (a real account). Neither sends any email or logs the reset code.
  * 5. Click "Deploy" -> "New deployment" (or "Manage deployments" -> Edit -> Version: "New version"):
  *    - Select type: "Web app"
  *    - Execute as: "Me"
@@ -81,6 +97,8 @@ function doGet() {
     ok: true,
     service: 'Hold High The Shop Campus Notification Relay',
     templates: Object.keys(TEMPLATES),
+    // Lets setup confirm which relay version is deployed (passwordReset arrived in PR #15).
+    actions: ['send', 'moderate', 'passwordReset'],
     configured: Boolean(sharedSecret()),
     quotaRemaining: MailApp.getRemainingDailyQuota(),
   });
@@ -114,6 +132,9 @@ function doPost(e) {
     const action = String(body.action || 'send').trim();
     if (action === 'moderate') {
       return handleModerate(body);
+    }
+    if (action === 'passwordReset') {
+      return handlePasswordReset(body);
     }
     if (action !== 'send') {
       return jsonResponse({ ok: false, error: 'Unsupported action' });
@@ -236,6 +257,142 @@ function enforceRateLimit(recipient) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// =============================================================================
+// Branded password reset (replaces Firebase's locked email template)
+// =============================================================================
+
+/**
+ * Firebase may refuse to let this project edit its Auth email templates or action URL
+ * (EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED). Instead of Firebase's plain email, the relay
+ * asks the Identity Toolkit API for the reset code with `returnOobLink: true` (no email
+ * is sent by Firebase), then emails a branded button to our own /auth/action page.
+ *
+ * The reply is the same `{ ok: true }` whether or not the account exists, and never
+ * carries the link or code.
+ */
+function handlePasswordReset(body) {
+  const to = String(body.to || '').trim().toLowerCase();
+  if (!STUDENT_EMAIL_RE.test(to)) {
+    return jsonResponse({ ok: false, error: 'Recipient must be a ' + STUDENT_DOMAIN + ' address' });
+  }
+
+  const limited = enforceRateLimit(to);
+  if (limited) {
+    return jsonResponse({ ok: false, error: limited, rateLimited: true });
+  }
+
+  const minted = mintPasswordResetCode(to);
+  if (minted.notFound) {
+    // Same answer as a real send, so the relay cannot be used to probe accounts.
+    return jsonResponse({ ok: true });
+  }
+  if (!minted.oobCode) {
+    return jsonResponse({ ok: false, error: minted.error || 'reset_link_unavailable' });
+  }
+
+  const url = authActionBaseUrl() + '?mode=resetPassword&oobCode=' + encodeURIComponent(minted.oobCode) + '&lang=en';
+  const rendered = passwordResetEmail(url);
+  GmailApp.sendEmail(to, cleanHeader(rendered.subject), rendered.text, {
+    htmlBody: rendered.html,
+    name: SENDER_NAME,
+  });
+  return jsonResponse({ ok: true });
+}
+
+/** Returns `{ oobCode }`, `{ notFound: true }` or `{ error }`. Never logs the code. */
+function mintPasswordResetCode(email) {
+  const projectId = firebaseProjectId();
+  const res = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode', {
+    method: 'post',
+    contentType: 'application/json; charset=UTF-8',
+    headers: {
+      Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
+      'X-Goog-User-Project': projectId,
+    },
+    payload: JSON.stringify({
+      requestType: 'PASSWORD_RESET',
+      email: email,
+      returnOobLink: true,
+      targetProjectId: projectId,
+    }),
+    muteHttpExceptions: true,
+  });
+
+  const code = res.getResponseCode();
+  let json = {};
+  try {
+    json = JSON.parse(res.getContentText() || '{}');
+  } catch (parseErr) {
+    json = {};
+  }
+
+  if (code < 200 || code > 299) {
+    const err = json.error || {};
+    const message = String(err.message || '');
+    const firstWord = message.split(/[\s:]/)[0];
+    if (firstWord === 'EMAIL_NOT_FOUND' || firstWord === 'USER_NOT_FOUND') {
+      return { notFound: true };
+    }
+    // Full upstream message for the script owner's log only (it names the missing
+    // permission or API; failed mints carry no reset code).
+    Logger.log('Password reset mint failed: HTTP ' + code + ' ' + message.slice(0, 400));
+    // Callers only get a status word such as PERMISSION_DENIED, never the upstream body.
+    const tag = /^[A-Z_]+$/.test(firstWord) ? firstWord : String(err.status || '').replace(/[^A-Z_]/g, '');
+    return { error: 'reset_upstream_' + code + (tag ? '_' + tag : '') };
+  }
+
+  let oobCode = String(json.oobCode || '');
+  if (!oobCode && json.oobLink) {
+    const match = /[?&]oobCode=([^&#]+)/.exec(String(json.oobLink));
+    oobCode = match ? decodeURIComponent(match[1]) : '';
+  }
+  if (!/^[A-Za-z0-9_-]{10,400}$/.test(oobCode)) {
+    // Field names only (never values). With email enumeration protection on, Firebase
+    // answers an unknown address with 200 and no code, which looks like this.
+    Logger.log(
+      'Password reset mint returned no usable code (HTTP ' + code + ', response fields: ' +
+        (Object.keys(json).join(', ') || 'none') + ')'
+    );
+    return { error: 'reset_link_unavailable', accepted: true };
+  }
+  return { oobCode: oobCode };
+}
+
+function firebaseProjectId() {
+  const value = PropertiesService.getScriptProperties().getProperty('FIREBASE_PROJECT_ID');
+  const id = value ? String(value).trim().toLowerCase() : 'hold-high-the-shop';
+  return /^[a-z0-9-]{4,40}$/.test(id) ? id : 'hold-high-the-shop';
+}
+
+/** The project's own Firebase Hosting /auth/action page (same pin as safeVerifyUrl). */
+function authActionBaseUrl() {
+  return 'https://' + firebaseProjectId() + '.web.app/auth/action';
+}
+
+function passwordResetEmail(url) {
+  return {
+    subject: 'Reset your password — Hold High The Shop',
+    html: brandedHtml({
+      preheader: 'Tap Reset My Password to choose a new Hold High The Shop password.',
+      kicker: 'PASSWORD RESET',
+      title: 'Choose a new password',
+      greeting: 'Kumusta, UCian!',
+      paragraphs: [
+        'We received a request to reset the password for your Hold High The Shop student account. Tap the green button below to choose a new one.',
+        "If you didn't ask to reset your password, you can safely ignore this email. Your current password keeps working.",
+      ],
+      actionUrl: url,
+      actionLabel: 'Reset My Password',
+      actionCaption: 'Expires in 1 hour • One-time reset link',
+      accent: 'green',
+    }),
+    text:
+      'Kumusta, UCian!\n\nReset your Hold High The Shop password by opening this link:\n' +
+      url +
+      "\n\nThis single-use link expires in 1 hour. If you didn't ask for it, ignore this email.",
+  };
 }
 
 // =============================================================================
@@ -678,6 +835,54 @@ function jsonResponse(obj) {
 function testRelay() {
   Logger.log('Remaining daily quota: ' + MailApp.getRemainingDailyQuota());
   Logger.log('Shared secret configured: ' + Boolean(sharedSecret()));
-  Logger.log('Templates: ' + Object.keys(TEMPLATES).join(', '));
+  Logger.log('Templates: ' + Object.keys(TEMPLATES).join(', ') + ', passwordReset');
+  Logger.log('Firebase project: ' + firebaseProjectId());
   GmailApp.getAliases();
+}
+
+/**
+ * Checks the branded password-reset setup WITHOUT sending any email: asks Firebase
+ * for a reset code for an address that should not exist. "Ready" means the scope,
+ * project permissions and API all work. The real code is never logged.
+ */
+function testPasswordResetSetup() {
+  const probe = 'relay.setup.check' + STUDENT_DOMAIN;
+  const result = mintPasswordResetCode(probe);
+  if (result.notFound || result.oobCode || result.accepted) {
+    Logger.log('Password reset relay: PERMISSIONS OK (Firebase project ' + firebaseProjectId() + ' accepted the request).');
+    Logger.log('The probe address has no account, so no code is expected here. Next: set the script property');
+    Logger.log('TEST_RESET_EMAIL to your own UC email and run testPasswordResetForMe (it sends no email).');
+  } else {
+    Logger.log('Password reset relay: NOT READY -> ' + result.error);
+    Logger.log('Check: appsscript.json has the cloud-platform scope, you re-ran testRelay to');
+    Logger.log('re-authorize, and this Google account is an Owner of the Firebase project or has');
+    Logger.log('the Service Usage Consumer + Firebase Authentication Admin roles (allow a few');
+    Logger.log('minutes after granting). The line above has the full reason from Google.');
+  }
+}
+
+/**
+ * End-to-end check with a REAL account, still WITHOUT sending email: set the script
+ * property TEST_RESET_EMAIL to a UC address that has a Hold High The Shop account, then
+ * Run. Only "code received: yes/no" is logged, never the code itself.
+ */
+function testPasswordResetForMe() {
+  const email = String(PropertiesService.getScriptProperties().getProperty('TEST_RESET_EMAIL') || '')
+    .trim()
+    .toLowerCase();
+  if (!STUDENT_EMAIL_RE.test(email)) {
+    Logger.log('Set the script property TEST_RESET_EMAIL to your own ' + STUDENT_DOMAIN + ' address first.');
+    return;
+  }
+  const result = mintPasswordResetCode(email);
+  if (result.oobCode) {
+    Logger.log('Password reset relay: READY. Firebase issued a reset code for ' + email + ' (code received: yes).');
+    Logger.log('Deploy -> Manage deployments -> New version, then try Forgot password in the app.');
+  } else if (result.notFound || result.accepted) {
+    Logger.log('Firebase returned no code for ' + email + '. Check that this exact email has an account in');
+    Logger.log('Firebase Console -> Authentication -> Users. If it does, this Google account is probably');
+    Logger.log('missing the Firebase Authentication Admin role (allow a few minutes after granting).');
+  } else {
+    Logger.log('Password reset relay: NOT READY -> ' + result.error + ' (see the line above for the full reason).');
+  }
 }

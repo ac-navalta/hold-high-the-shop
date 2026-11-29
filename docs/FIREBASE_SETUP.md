@@ -21,7 +21,7 @@
 
 1. In the Firebase Console sidebar, go to **Build → Authentication → Get started**.
 2. Open the **Sign-in method** tab → click **Email/Password** → enable the first toggle (**Email/Password**) → click **Save**.
-3. *(Recommended)* Under **Templates → Password reset** (and **Email address verification**), set Sender name to `Hold High The Shop (UC)`. After deploying Firebase Hosting in Step 8, point **Customize action URL** to `https://hold-high-the-shop.web.app/auth/action` so password resets and native Firebase links also use our custom UC-branded page!
+3. *(Recommended)* Under **Templates → Password reset** (and **Email address verification**), set Sender name to `Hold High The Shop (UC)`. After deploying Firebase Hosting in Step 8 you can optionally point **Customize action URL** at `https://hold-high-the-shop.web.app/auth/action` (see Step 8.3; Firebase may refuse this for some projects, which is fine).
 
 ---
 
@@ -61,6 +61,23 @@
    VITE_EMAIL_WEBHOOK_SECRET=<the same random string>
    ```
 
+### Branded password-reset emails
+
+Firebase won't let this project customise its own Auth email templates (see Step 8.3), so the relay sends the password-reset email instead. When a student taps **Forgot password**, the app asks the relay, the relay asks Firebase Auth for a one-time reset code (as you, the project owner) and emails a green **Reset My Password** button to `https://hold-high-the-shop.web.app/auth/action`. Until this is set up, the app falls back to Firebase's plain reset email, which still works.
+
+1. In the Apps Script editor, open **Project Settings (gear)** and tick **Show "appsscript.json" manifest file in editor**.
+2. Open `appsscript.json` and replace its contents with [`docs/EMAIL_RELAY_APPSSCRIPT_MANIFEST.json`](./EMAIL_RELAY_APPSSCRIPT_MANIFEST.json). It adds the `cloud-platform` permission the relay needs to talk to Firebase Auth. Save.
+3. The Google account that owns the script (shown top right in the Apps Script editor) needs two roles on the `hold-high-the-shop` project. Grant them at [IAM](https://console.cloud.google.com/iam-admin/iam?project=hold-high-the-shop) unless that account is already an **Owner**:
+   - **Service Usage Consumer** (`roles/serviceusage.serviceUsageConsumer`). Without it the log says *"Caller does not have required permission to use project"*.
+   - **Firebase Authentication Admin** (`roles/firebaseauth.admin`). This lets the relay create reset codes.
+
+   New roles can take a few minutes to apply. If your Firebase project ID is different, add the script property `FIREBASE_PROJECT_ID = <your-project-id>`.
+4. Select `testRelay` in the toolbar and click **Run** to re-authorize. Google will ask for the new permission: **Review permissions → Advanced → Go to project → Allow**.
+5. Select `testPasswordResetSetup` and click **Run**. The log should say `PERMISSIONS OK`. Then add the script property `TEST_RESET_EMAIL = <your own UC email that has an account>`, select `testPasswordResetForMe` and click **Run**. It should say `Password reset relay: READY`. Neither test sends an email or logs the reset code.
+   After deploying (next step), opening your `/exec` URL in a browser should show `"actions": ["send", "moderate", "passwordReset"]`. If `actions` is missing, the old version is still deployed.
+6. Publish the change: **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The `/exec` URL stays the same, so the app needs no rebuild.
+7. Test it for real: tap **Forgot password** in the app with your own UC account. The email should come from `Hold High The Shop (UC)` and open the green reset page.
+
 **Verify the relay's defences locally** (no Firebase or network needed):
 
 ```bash
@@ -71,7 +88,9 @@ This runs the security regression suite in `admin-web/test/` against the real
 `docs/EMAIL_RELAY_APPS_SCRIPT.gs` with the Apps Script globals stubbed. It asserts
 that the relay fails closed without a secret, ignores any caller-supplied HTML,
 pins the recipient domain and the verification link, strips CR/LF, rate-limits per
-recipient, and never returns the Gemini key. Run it after any edit to the relay.
+recipient, never returns the Gemini key, and only ever emails a password-reset code
+to the account's own inbox (never back to the caller or into the logs). Run it after
+any edit to the relay.
 
 > **Why the "secret" is not really a secret.** Both the Android APK and the admin
 > web bundle ship this token in plain text, so treat it as public. The relay's real
@@ -158,11 +177,22 @@ recipient, and never returns the Gemini key. Run it after any edit to the relay.
    ```text
    https://hold-high-the-shop.web.app/auth/action
    ```
-3. In **Firebase Console → Authentication → Templates → Email address verification** → click the pencil (**Edit**) icon → **Customize action URL** → set:
+3. *(Optional)* In **Firebase Console → Authentication → Templates → Email address verification** → click the pencil (**Edit**) icon → **Customize action URL** → set:
    ```text
    https://hold-high-the-shop.web.app/auth/action
    ```
-   Click **Save**. Firebase automatically applies this custom Action URL across **Email address verification**, **Password reset**, and **Email address change** templates!
+   Click **Save**. The one action URL applies to the **Email address verification**, **Password reset** and **Email address change** templates.
+
+   > **"An error occurred updating the action URL"?** Firebase can block template changes for a project. Setting the same field through the API returns `EMAIL_TEMPLATE_UPDATE_NOT_ALLOWED`:
+   > ```bash
+   > curl -X PATCH \
+   >   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   >   -H "X-Goog-User-Project: hold-high-the-shop" \
+   >   -H "Content-Type: application/json" \
+   >   "https://identitytoolkit.googleapis.com/admin/v2/projects/hold-high-the-shop/config?updateMask=notification.sendEmail.callbackUri" \
+   >   -d '{"notification":{"sendEmail":{"callbackUri":"https://hold-high-the-shop.web.app/auth/action"}}}'
+   > ```
+   > Firebase does not document this error. It appears to be a project-level restriction on editing email templates, not a problem with the URL or Hosting. **You can skip this step:** the Apps Script relay (Step 4) sends both branded emails itself. Verification links already open `/auth/action`, and password resets do too once you finish **Branded password-reset emails** in Step 4.
 
 ---
 

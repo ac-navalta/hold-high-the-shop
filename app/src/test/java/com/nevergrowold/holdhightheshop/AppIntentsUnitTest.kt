@@ -57,7 +57,8 @@ class AppIntentsUnitTest {
             completed = 5,
             lastMessage = "",
             online = true,
-            uid = "uid_paolo",
+            // Same uid seedVerifiedTestSession() gives Paolo, so "Paolo signed in" really is the lender.
+            uid = "test_paolo_mendoza",
             email = "paolo.mendoza@students.uc-bcf.edu.ph",
         )
         AppRepository.registerTestStudent(peerSeller)
@@ -197,12 +198,12 @@ class AppIntentsUnitTest {
 
         val shareSeller = AppIntents.shareSellerChooser(context, peerSeller)
         val innerSeller = shareSeller.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
-        assertTrue(innerSeller.getStringExtra(Intent.EXTRA_TEXT)!!.contains("https://${AppIntents.SHARE_HOST}/seller/uid_paolo"))
+        assertTrue(innerSeller.getStringExtra(Intent.EXTRA_TEXT)!!.contains("https://${AppIntents.SHARE_HOST}/seller/test_paolo_mendoza"))
         assertEquals(
-            AppIntents.DeepLinkRoute.SellerProfile("uid_paolo"),
+            AppIntents.DeepLinkRoute.SellerProfile("test_paolo_mendoza"),
             AppIntents.parseDeepLink(Uri.parse(AppIntents.sellerUrl(peerSeller.uid))),
         )
-        assertEquals(peerSeller.uid, Listings.sellerByName("uid_paolo")?.uid)
+        assertEquals(peerSeller.uid, Listings.sellerByName("test_paolo_mendoza")?.uid)
         // An unknown identifier must resolve to nothing, not to whoever happens to
         // be first in the campus directory.
         assertNull(Listings.sellerByName("not-a-real-student"))
