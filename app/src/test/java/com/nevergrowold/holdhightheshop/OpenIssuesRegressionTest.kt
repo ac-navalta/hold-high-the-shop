@@ -12,6 +12,8 @@ import com.nevergrowold.holdhightheshop.BaseActivity.Companion.EXTRA_LISTING
 import com.nevergrowold.holdhightheshop.BaseActivity.Companion.EXTRA_SELLER
 import com.nevergrowold.holdhightheshop.BaseActivity.Companion.EXTRA_SELLER_UID
 import com.nevergrowold.holdhightheshop.data.AppRepository
+import com.nevergrowold.holdhightheshop.security.CampusEmailService
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -75,6 +77,7 @@ class OpenIssuesRegressionTest {
 
     @After
     fun tearDown() {
+        CampusEmailService.testSender = null
         Listings.reset()
     }
 
@@ -182,5 +185,38 @@ class OpenIssuesRegressionTest {
         }
         // Listings saved with retired spots still get a note on the Safe Meetup sheet.
         assertTrue(!Listings.MEETUP_LANDMARKS["UC Library Lobby"].isNullOrBlank())
+    }
+
+    // Branded templates: Forgot password goes through the relay's server-minted reset link,
+    // because Firebase refuses to let this project customise its own reset template.
+    @Test
+    fun forgotPassword_usesRelayPasswordResetAction_withOnlyTheRecipient() = runBlocking {
+        val captured = mutableListOf<CampusEmailService.EmailPayload>()
+        CampusEmailService.testSender = { payload ->
+            captured += payload
+            CampusEmailService.DeliveryResult.Sent
+        }
+
+        val result = AppRepository.sendPasswordReset(app, "  Juan.DelaCruz@Students.UC-BCF.edu.ph ")
+
+        assertTrue(result.isSuccess)
+        assertEquals(1, captured.size)
+        val payload = captured.single()
+        assertEquals(CampusEmailService.ACTION_PASSWORD_RESET, payload.action)
+        assertEquals("juan.delacruz@students.uc-bcf.edu.ph", payload.to)
+        // No link, code or template travels from the app: the relay mints and renders it.
+        assertTrue(payload.fields.isEmpty())
+        assertTrue(payload.template.isEmpty())
+    }
+
+    @Test
+    fun forgotPassword_relayFailureStillReportsNeutralSuccess() = runBlocking {
+        CampusEmailService.testSender = { CampusEmailService.DeliveryResult.Failed("Unsupported action") }
+        assertTrue(AppRepository.sendPasswordReset(app, "juan.delacruz@students.uc-bcf.edu.ph").isSuccess)
+
+        var calls = 0
+        CampusEmailService.testSender = { calls++; CampusEmailService.DeliveryResult.Sent }
+        assertTrue(AppRepository.sendPasswordReset(app, "someone@gmail.com").isFailure)
+        assertEquals(0, calls)
     }
 }

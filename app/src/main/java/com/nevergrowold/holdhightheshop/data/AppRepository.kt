@@ -628,6 +628,13 @@ object AppRepository {
         if (!UcEmailValidator.isValidUcStudentEmail(email)) {
             return@withContext Result.failure(IllegalArgumentException("Enter your @students.uc-bcf.edu.ph email."))
         }
+        // Branded reset through the relay first: Firebase refuses template/action URL edits
+        // for this project, so its own reset email can only show Firebase's plain page.
+        if (CampusEmailService.isWebhookConfigured()) {
+            val delivery = CampusEmailService.sendPasswordResetLink(email)
+            if (delivery is CampusEmailService.DeliveryResult.Sent) return@withContext Result.success(Unit)
+            Log.w(TAG, "Branded password reset unavailable, falling back to Firebase: $delivery")
+        }
         if (isFirebaseConfigured(context)) {
             return@withContext try {
                 FirebaseAuth.getInstance().sendPasswordResetEmail(email).await()

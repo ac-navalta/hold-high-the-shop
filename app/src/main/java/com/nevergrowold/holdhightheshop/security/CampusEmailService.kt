@@ -26,6 +26,10 @@ object CampusEmailService {
     const val TEMPLATE_VERIFY_LINK = "verifyLink"
     const val TEMPLATE_VERIFY_CODE = "verifyCode"
 
+    /** Relay actions. [ACTION_PASSWORD_RESET] makes the relay mint and email a branded reset link itself. */
+    const val ACTION_SEND = "send"
+    const val ACTION_PASSWORD_RESET = "passwordReset"
+
     /**
      * [template] and [fields] are the only parts that travel over the wire.
      *
@@ -42,6 +46,7 @@ object CampusEmailService {
         val text: String,
         val template: String = "",
         val fields: Map<String, String> = emptyMap(),
+        val action: String = ACTION_SEND,
     )
 
     sealed class DeliveryResult {
@@ -326,6 +331,23 @@ object CampusEmailService {
         return sendEmail(payload)
     }
 
+    /**
+     * Branded password reset. The relay asks Firebase Auth for the reset code itself and
+     * emails a button to our `/auth/action` page, so it works even though Firebase won't
+     * let this project customise its own reset template. Nothing here carries the link:
+     * only the recipient travels over the wire.
+     */
+    suspend fun sendPasswordResetLink(recipientEmail: String): DeliveryResult =
+        sendEmail(
+            EmailPayload(
+                to = UcEmailValidator.normalize(recipientEmail),
+                subject = "Reset your password — Hold High The Shop",
+                html = "",
+                text = "",
+                action = ACTION_PASSWORD_RESET,
+            ),
+        )
+
     suspend fun sendEmail(payload: EmailPayload): DeliveryResult = withContext(Dispatchers.IO) {
         testSender?.let { return@withContext it(payload) }
 
@@ -334,7 +356,7 @@ object CampusEmailService {
             return@withContext DeliveryResult.WebhookNotConfigured
         }
 
-        if (payload.template.isEmpty()) {
+        if (payload.action == ACTION_SEND && payload.template.isEmpty()) {
             Log.w(TAG, "Refusing to dispatch an email payload with no relay template")
             return@withContext DeliveryResult.Failed("This notice has no email template configured.")
         }
@@ -342,10 +364,12 @@ object CampusEmailService {
         // Only the template name and plain-text fields are sent. The locally built
         // HTML stays on the device; the relay renders and escapes its own markup.
         val bodyJson = JSONObject().apply {
-            put("action", "send")
+            put("action", payload.action)
             put("to", payload.to)
-            put("template", payload.template)
-            put("fields", JSONObject(payload.fields))
+            if (payload.action == ACTION_SEND) {
+                put("template", payload.template)
+                put("fields", JSONObject(payload.fields))
+            }
             put("secret", BuildConfig.EMAIL_RELAY_CLIENT_TOKEN.trim())
         }.toString()
 
