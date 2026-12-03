@@ -13,6 +13,5 @@ Copies in this folder:
 - `SCRIPT.md`: the pitch script.
 - `EMULATOR_SETUP.md`: the two-emulator demo setup.
 - `deck/`: the deck's source (`deck.json` for slide order, `deck.css` for styles, one HTML file per slide with speaker notes in its `<aside>`).
-- `pitch.html` and `pitch-standalone.html`: the earlier scrolling pitch page.
 
 The shared docs and these files don't sync. If the team edits the docs, they hold the latest version.
