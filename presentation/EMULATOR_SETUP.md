@@ -9,7 +9,7 @@ Do all of this the day before, on the laptop you'll present from, and do one ful
 | | Comfortable | Works, with care |
 |---|---|---|
 | Memory (RAM) | 16 GB | 8 GB: give each emulator 1.5 GB and close everything else |
-| Free disk | 20 GB | 12 GB |
+| Free disk | 20 GB | 8 GB, with internal storage set to 2 GB per emulator (step 1) |
 | CPU | Virtualization turned on (Intel VT-x or AMD-V) | |
 | Software | Latest Android Studio, and this project opening and building | |
 
@@ -28,6 +28,9 @@ In Android Studio, open **Device Manager**, click **+**, then **Create Virtual D
 3. **Name:** call the first one `Paolo` and the second one `Mika`. The name appears in each emulator's title bar, which helps on stage.
 4. Under **Additional settings**:
    - **RAM:** 2048 MB (1536 MB on an 8 GB laptop).
+   - **Internal storage:** 2048 MB. The default is much larger, and two emulators at the default can fill a laptop's disk (the "Not enough space to create userdata partition" error). 2 GB is plenty for the demo.
+   - **Expanded storage (SD card):** None.
+   - **Boot option:** Cold boot. Quick boot saves a snapshot of several GB per emulator.
    - **Graphics:** Hardware.
    - **Keyboard input:** enabled. It is by default, and it lets you type with the laptop keyboard.
 
@@ -115,6 +118,7 @@ Run the whole demo from `SCRIPT.md` once on this laptop. Afterwards, put everyth
 | The emulator won't start and mentions a hypervisor or HAXM | Turn on Windows Hypervisor Platform (see above) and virtualization in the BIOS. |
 | Both run, but everything is slow | Lower each emulator's RAM to 1536 MB, close other apps, and make sure Graphics is set to Hardware. |
 | The second emulator freezes the laptop | Run Paolo on the emulator and Mika on a real phone. Mirror the phone with [scrcpy](https://github.com/Genymobile/scrcpy) (free, over USB) and snap its window to the right. |
+| "Not enough space to create userdata partition" | Edit the device, set Internal storage to 2048 MB and SD card to None, then Wipe Data and start it again. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Uninstall the app from that emulator first, then install again. |
 | No notifications arrive | Allow notifications for the app (step 3), and check the other emulator is online. |
 | The app shows the offline banner | Check the laptop's internet. In the emulator, turn Wi-Fi off and on in the quick settings. |
