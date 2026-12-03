@@ -13,7 +13,7 @@ We present from the Slides deck. Every slide's speaker notes hold its full lines
 |---|---|---|---|
 | 0:00 – 0:40 | Hook | Speaker 1 | Mika needs a laptop hub |
 | 0:40 – 1:45 | Problem | Speaker 1 | Group chats; then "They need them for a term." |
-| 1:45 – 2:45 | Solution: the app | Speaker 2 | Hold High The Shop; Four ways to pass it on |
+| 1:45 – 2:45 | Solution: the app | Speaker 2 | Hold High The Shop; Three ways to pass it on |
 | 2:45 – 3:25 | SDG 12 | Speaker 3 | 12 |
 | 3:25 – 5:25 | Features: the four headliners | Speaker 3 | One slide each, 30 seconds each |
 | 5:25 – 9:00 | Live demo: Paolo lends Mika his hub | Speaker 2 narrates; Speaker 4 drives Paolo, Speaker 5 drives Mika | Demo slide, then the two emulators |
@@ -27,7 +27,7 @@ We present from the Slides deck. Every slide's speaker notes hold its full lines
 | Introduction (hook and why we built it) | The hook: Mika's thesis defense and Paolo's drawer. |
 | Confidence | Each speaker owns one part and hands off by name. The demo is a story the drivers can tell from memory. |
 | Graphical presentation | A minimal deck with the app on screen as the hero, then the real app on two emulators. |
-| SDG feature proposals | SDG 12, target 12.5, tied to lending, selling, swapping and giving. |
+| SDG feature proposals | SDG 12, target 12.5, tied to lending, selling and swapping. |
 | Q&A | Prepared answers below, and in the deck's backup slides. |
 | Error handling | Feature slides show a Gmail sign-in refused and a vape listing stopped. In the demo, a wrong handover code is refused live. |
 
@@ -61,7 +61,7 @@ So students buy things they need once, while perfectly good things sit in drawer
 
 **"So we built Hold High The Shop."** The trusted marketplace for UC students. It's a native Android app, and it's only for us: verified UC students, trading with each other, on campus. This is Mika's home screen. Everything on it was posted by another UC student.
 
-*[next slide]* There are four ways to pass something on. **Sell** it at your price. **Lend** it by the day, and get it back. **Swap** it, item for item, with no cash. Or **give** it away for free.
+*[next slide]* There are three ways to pass something on. **Sell** it at your price. **Lend** it by the day, and get it back. Or **swap** it, item for item, with no cash.
 
 Lending is the one group chats can't do, and it's the one that matters most.
 
@@ -71,7 +71,7 @@ Lending is the one group chats can't do, and it's the one that matters most.
 
 **"That's why our goal is SDG 12."** Responsible consumption and production. Target 12.5 asks us to substantially reduce waste through prevention, reduction, recycling and reuse.
 
-On our app, every loan is a purchase that never happened. That's prevention. Every sale and swap keeps something in use. That's reuse. And every free listing passes something on instead of throwing it out.
+On our app, every loan is a purchase that never happened. That's prevention. And every sale and swap keeps something in use instead of in a drawer or a bin. That's reuse.
 
 As it grows, we measure it from every confirmed handover: items kept in use, purchases avoided, and pesos students saved.
 
