@@ -1,0 +1,1202 @@
+<!doctype html>
+<!-- Generated from pitch.html for presenting offline from a laptop browser. Edit pitch.html, then regenerate. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hold High The Shop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#F9F6E7">
+<meta name="description" content="Final showcase pitch for Hold High The Shop, a verified marketplace where UC students sell, lend and swap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: a projected pitch that scrolls in beats. Cream ground for talk beats, full-bleed UC green for the
+   three moments that carry the thesis (SDG, demo cue, close). One authored moment: a manila item tag that gets
+   stamped each time the calculator is passed on. Phone screens are rebuilt from the app's own layouts and strings.
+   Single committed look on purpose: a projector must render the same whatever the laptop's OS theme is. */
+:root {
+  color-scheme: light;
+  /* App palette, from app/src/main/res/values/colors.xml */
+  --green: #07683B;
+  --green-deep: #05512E;
+  --cream: #F9F6E7;
+  --mint: #C1D9CE;
+  --mint-light: #E4EFEA;
+  --amber: #E4A11B;
+  --swap-bg: #FFF5DF;
+  --swap-ink: #8A5A00;
+  --ink: #1A1A1A;
+  --ink-2: #57594F;
+  --on-green: #FFFFFF;
+  --on-green-2: #C9DCD1;
+  --rule: #E2DDC9;
+  --danger: #C62828;
+  --danger-bg: #FDECEA;
+  --white: #FFFFFF;
+  /* The tag is manila card stock */
+  --manila: #EFDDAA;
+  --manila-edge: #D9C185;
+  --string: #9C8452;
+
+  --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Type scale: a perfect fourth, anchored at 18px for a projector */
+  --t-small: 0.875rem;
+  --t-body: 1.125rem;
+  --t-lead: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  --t-h3: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+  --t-h2: clamp(2.3rem, 1.6rem + 3vw, 4.25rem);
+  --t-h1: clamp(3.6rem, 2rem + 8vw, 9.5rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow: 0 18px 40px -18px rgba(5, 81, 46, 0.35), 0 4px 10px -4px rgba(5, 81, 46, 0.18);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(7, 104, 59, 0.15);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--amber); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+a { color: inherit; text-underline-offset: 0.2em; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; font-weight: 750; }
+h2 { font-size: var(--t-h2); line-height: 0.98; letter-spacing: -0.03em; font-variation-settings: "wdth" 82; }
+h3 { font-size: var(--t-h3); line-height: 1.1; letter-spacing: -0.02em; font-variation-settings: "wdth" 88; }
+p { margin: 0; }
+.lead { font-size: var(--t-lead); line-height: 1.5; max-width: 34ch; color: var(--ink-2); }
+
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 700px) {
+  .wrap { padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: max(72px, env(safe-area-inset-right, 0px)); }
+}
+section { position: relative; }
+.beat { padding-block: clamp(64px, 10vh, 120px); }
+@media (min-width: 900px) and (min-height: 600px) {
+  .beat { min-height: 100svh; display: flex; align-items: center; }
+  .beat > .wrap { flex: 1; }
+}
+.green { background: var(--green); color: var(--on-green); }
+.green .lead { color: var(--on-green-2); }
+
+/* ---------- Hero ---------- */
+.hero { padding-block: 40px 72px; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .hero { min-height: 100svh; display: flex; align-items: stretch; }
+  .hero > .wrap { flex: 1; grid-template-rows: auto 1fr; }
+}
+.hero .wrap { display: grid; gap: 32px; }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1rem; color: var(--green-deep); }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+.hero-grid { display: grid; gap: 24px; align-items: center; }
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: 48px; }
+}
+.hero h1 {
+  font-size: clamp(4.2rem, 1rem + 11vw, 13rem);
+  line-height: 0.84;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  font-variation-settings: "wdth" 78, "opsz" 96;
+  color: var(--green);
+}
+.hero .lead { margin-top: 28px; color: var(--ink); max-width: 30ch; }
+.hero .sub { margin-top: 14px; color: var(--ink-2); max-width: 44ch; }
+.hero-tag-stage { display: grid; place-items: center; min-height: 380px; }
+
+/* ---------- The tag (shared by hero and journey) ---------- */
+.tag-rig { position: relative; width: min(320px, 78vw); padding-top: 92px; }
+.tag-string { position: absolute; left: 50%; top: 0; width: 2px; height: 104px; background: var(--string); transform: translateX(-50%); }
+.tag-string::before { content: ""; position: absolute; left: 50%; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--green-deep); transform: translateX(-50%); }
+.tag {
+  position: relative;
+  background: var(--manila);
+  color: #2B2410;
+  border-radius: 14px;
+  padding: 58px 26px 24px;
+  clip-path: polygon(22% 0, 78% 0, 100% 13%, 100% 100%, 0 100%, 0 13%);
+  box-shadow: inset 0 0 0 2px var(--manila-edge);
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 22px 26px rgba(5, 81, 46, 0.22));
+}
+.tag-wrap { transform-origin: 50% 0; filter: drop-shadow(0 20px 22px rgba(5, 81, 46, 0.22)); }
+.tag-hole { position: absolute; left: 50%; top: 18px; width: 22px; height: 22px; border-radius: 50%; background: var(--cream); box-shadow: inset 0 0 0 4px #C7AE6E; transform: translateX(-50%); }
+.green .tag-hole { background: var(--green); }
+.tag-item { font-family: var(--display); font-weight: 750; font-size: 1.9rem; line-height: 1; letter-spacing: -0.02em; font-variation-settings: "wdth" 85; }
+.tag-kind { font-size: 0.95rem; margin-top: 6px; color: #5A4C22; }
+.tag-rule { height: 0; border-top: 2px dashed #C7AE6E; margin: 16px 0 12px; }
+.tag-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; }
+.tag-row b { font-weight: 600; }
+.tag-price { font-family: var(--display); font-size: 2.6rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.tag-now { margin-top: 14px; font-size: 0.9rem; color: #5A4C22; min-height: 1.6em; }
+.tag-now b { color: #2B2410; font-weight: 600; }
+
+.stamps { display: grid; gap: 10px; margin-top: 14px; }
+.stamp {
+  --r: -3deg;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 2.5px solid var(--green);
+  border-radius: 8px;
+  color: var(--green);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  transform: rotate(var(--r));
+  opacity: 0;
+  transform: scale(1.35) rotate(var(--r));
+  transition: opacity 120ms linear, transform 420ms var(--ease-out);
+}
+.slot { border-bottom: 1.5px dashed #C7AE6E; padding-bottom: 4px; min-height: 2.4rem; display: flex; align-items: end; }
+.slot .stamp { flex: 1; }
+.slot:nth-child(2) .stamp { --r: 2deg; }
+.slot:nth-child(3) .stamp { --r: -1.5deg; }
+.stamp.on { opacity: 1; transform: scale(1) rotate(var(--r)); }
+.stamp-verb { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+.stamp-code { font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+
+@keyframes swing {
+  0% { transform: rotate(0deg); }
+  22% { transform: rotate(-7deg); }
+  48% { transform: rotate(4deg); }
+  72% { transform: rotate(-1.6deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes arrive {
+  0% { transform: rotate(-14deg); }
+  35% { transform: rotate(8deg); }
+  62% { transform: rotate(-3deg); }
+  84% { transform: rotate(1deg); }
+  100% { transform: rotate(0deg); }
+}
+.tag-wrap.swing { animation: swing 900ms var(--ease-out); }
+.hero .tag-wrap { animation: arrive 1500ms var(--ease-out) 200ms both; }
+
+/* ---------- Problem ---------- */
+.problem-head { display: grid; gap: 18px; margin-bottom: 48px; }
+.fails { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+.fail { display: grid; gap: 18px 40px; padding-block: 28px; border-bottom: 1px solid var(--rule); align-items: center; }
+@media (min-width: 820px) { .fail { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.fail h3 { margin-bottom: 8px; }
+.fail p { color: var(--ink-2); max-width: 46ch; }
+.chat { display: grid; gap: 6px; justify-items: start; }
+.bubble {
+  font-family: var(--body);
+  background: var(--white);
+  border-radius: 18px 18px 18px 6px;
+  padding: 10px 16px;
+  font-size: 1rem;
+  max-width: 34ch;
+  box-shadow: 0 1px 0 var(--rule);
+}
+.bubble.me { justify-self: end; background: var(--mint-light); border-radius: 18px 18px 6px 18px; }
+.chat small { font-size: 0.8rem; color: var(--ink-2); padding-left: 6px; }
+
+/* ---------- Journey (sticky tag) ---------- */
+.journey .wrap { display: grid; gap: 0 56px; }
+@media (min-width: 900px) { .journey .wrap { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+.journey-intro, .flow-intro { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 32rem; padding-block: 48px; }
+@media (max-width: 899px) { .journey-intro, .flow-intro { min-height: 0; padding-block: 56px 8px; } }
+.journey-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+.steps { padding-bottom: 20vh; }
+.step { min-height: 78svh; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 30rem; opacity: 0.38; transition: opacity 300ms var(--ease-out); }
+.step.active { opacity: 1; }
+.step .way { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 2rem + 4vw, 5.5rem); line-height: 0.9; letter-spacing: -0.03em; font-variation-settings: "wdth" 80; color: var(--green); }
+.step h3 { font-size: var(--t-h3); }
+.step p { color: var(--ink-2); font-size: var(--t-lead); line-height: 1.5; }
+.step .fact { font-size: 1rem; color: var(--ink); background: var(--mint-light); border-radius: 12px; padding: 12px 16px; }
+.journey-end { padding-block: 8vh 14vh; grid-column: 1 / -1; display: grid; gap: 14px; }
+.journey-end h3 { font-size: var(--t-h2); line-height: 1; letter-spacing: -0.03em; font-variation-settings: "wdth" 82; color: var(--green); max-width: 16ch; }
+.note { font-size: var(--t-small); color: var(--ink-2); }
+@media (max-width: 899px) {
+  .journey-stage { height: auto; top: 0; padding-block: 12px; background: var(--cream); box-shadow: 0 12px 16px -14px rgba(5, 81, 46, 0.4); }
+  .journey-stage .tag-rig { width: min(250px, 70vw); padding-top: 40px; }
+  .journey-stage .tag-string { height: 52px; }
+  .journey-stage .tag { padding: 48px 18px 16px; }
+  .journey-stage .tag-item { font-size: 1.4rem; }
+  .journey-stage .tag-price { font-size: 1.8rem; }
+  .journey-stage .stamps { gap: 6px; }
+  .journey-stage .stamp { padding: 4px 8px; font-size: 0.75rem; }
+  .step { min-height: 60svh; }
+}
+
+/* ---------- SDG ---------- */
+.sdg .wrap { display: grid; gap: 40px; }
+@media (min-width: 960px) { .sdg .wrap { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: 64px; } }
+.goal-no {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(9rem, 6rem + 14vw, 20rem);
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+  color: var(--cream);
+}
+.goal-name { font-family: var(--display); font-size: var(--t-h3); font-weight: 700; line-height: 1.1; margin-top: 18px; max-width: 14ch; font-variation-settings: "wdth" 88; }
+.target { font-size: var(--t-lead); line-height: 1.45; max-width: 40ch; }
+.target cite { display: block; font-style: normal; font-size: var(--t-small); color: var(--on-green-2); margin-top: 10px; }
+.target q { quotes: "\201C" "\201D"; }
+.maps { margin-top: 32px; display: grid; border-top: 1px solid rgba(255,255,255,0.35); }
+.map { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 16px; padding-block: 16px; border-bottom: 1px solid rgba(255,255,255,0.2); align-items: baseline; }
+.map b { font-family: var(--display); font-weight: 750; font-size: 1.5rem; letter-spacing: -0.01em; }
+.map span { color: var(--on-green-2); }
+.map span strong { color: var(--on-green); font-weight: 600; }
+
+/* ---------- Live demo cue ---------- */
+.demo { background: var(--green-deep); color: var(--on-green); }
+.demo .wrap { display: grid; gap: 40px; }
+@media (min-width: 960px) { .demo .wrap { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 64px; align-items: start; } }
+.demo h2 { font-size: var(--t-h1); line-height: 0.86; font-weight: 800; letter-spacing: -0.035em; font-variation-settings: "wdth" 78, "opsz" 96; }
+.live-dot { display: inline-block; width: 0.22em; height: 0.22em; border-radius: 50%; background: var(--amber); vertical-align: 0.55em; margin-left: 0.12em; }
+.phones { display: grid; gap: 10px; margin-top: 28px; }
+.phones div { display: flex; gap: 12px; align-items: baseline; color: var(--on-green-2); }
+.phones b { color: var(--on-green); font-weight: 600; min-width: 5.5rem; }
+.runsheet { list-style: none; margin: 0; padding: 0; display: grid; counter-reset: run; }
+.runsheet li { counter-increment: run; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 14px; padding-block: 14px; border-bottom: 1px solid rgba(255,255,255,0.18); }
+.runsheet li::before { content: counter(run); font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; color: var(--amber); font-variant-numeric: tabular-nums; }
+.runsheet b { font-weight: 600; display: block; }
+.runsheet span { color: var(--on-green-2); font-size: 1rem; }
+
+/* ---------- Deal flow (sticky phone) ---------- */
+.flow .wrap { display: grid; gap: 0 64px; }
+@media (min-width: 900px) { .flow .wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } }
+.flow-steps { padding-bottom: 18vh; counter-reset: fs; }
+.flow-step { min-height: 72svh; display: flex; flex-direction: column; justify-content: center; gap: 12px; max-width: 30rem; opacity: 0.38; transition: opacity 300ms var(--ease-out); counter-increment: fs; }
+.flow-step.active { opacity: 1; }
+.flow-step h3::before { content: counter(fs); display: block; font-size: 1rem; font-weight: 700; color: var(--green); margin-bottom: 8px; font-family: var(--body); letter-spacing: 0; }
+.flow-step p { color: var(--ink-2); font-size: var(--t-lead); line-height: 1.5; }
+@media (max-width: 899px) {
+  .journey .wrap, .flow .wrap { display: flex; flex-direction: column; padding-bottom: 12vh; }
+  .steps, .flow-steps { display: contents; }
+  .journey-intro, .flow-intro { order: -1; }
+  .journey-stage, .flow-stage { order: 0; }
+  .step, .flow-step { order: 1; }
+  .journey-end { order: 2; }
+}
+.flow-stage { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; z-index: 2; order: 2; }
+@media (max-width: 899px) {
+  .flow-stage { order: 0; height: 430px; background: var(--cream); padding-block: 8px; box-shadow: 0 12px 16px -14px rgba(5, 81, 46, 0.4); }
+  .flow-stage .phone { transform: scale(0.66); transform-origin: 50% 0; margin-bottom: -214px; }
+  .flow-step { min-height: 56svh; }
+}
+
+/* ---------- Phone + app screens ---------- */
+.phone {
+  width: 300px;
+  height: 628px;
+  border-radius: 40px;
+  background: #121512;
+  padding: 10px;
+  box-shadow: var(--shadow), 0 40px 80px -40px rgba(5, 81, 46, 0.45);
+  flex: none;
+}
+.screen-host { position: relative; width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: var(--cream); }
+.scr {
+  position: absolute;
+  inset: 0;
+  font-family: var(--body);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--cream);
+  opacity: 0;
+  transform: translateY(14px) scale(0.985);
+  transition: opacity 260ms ease-out, transform 420ms var(--ease-out);
+  display: flex;
+  flex-direction: column;
+}
+.scr.show { opacity: 1; transform: none; }
+.sb { height: 30px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 22px 0 24px; font-size: 11px; font-weight: 600; }
+.sb.on-green { background: var(--green); color: #fff; }
+.sb svg { height: 10px; width: auto; }
+.a-head { background: var(--green); color: #fff; padding: 6px 18px 18px; border-radius: 0 0 22px 22px; flex: none; }
+.a-kick { font-size: 9px; font-weight: 600; letter-spacing: 0.08em; color: var(--on-green-2); }
+.a-kick.dark { color: var(--green); }
+.a-title { font-size: 17px; font-weight: 600; line-height: 1.25; margin-top: 2px; }
+.a-sub { color: var(--on-green-2); font-size: 11px; }
+.a-body { padding: 14px 16px; display: grid; gap: 10px; align-content: start; flex: 1; }
+.a-card { background: #fff; border-radius: 14px; padding: 12px; }
+.a-label { font-size: 10px; font-weight: 600; margin-bottom: 4px; }
+.a-input { background: #fff; border: 1.5px solid #DCD7C3; border-radius: 12px; padding: 9px 12px; font-size: 11px; color: var(--ink); }
+.a-input.err { border-color: var(--danger); background: var(--danger-bg); }
+.a-err { color: var(--danger); font-size: 10px; font-weight: 500; display: flex; gap: 6px; align-items: center; }
+.a-btn { display: block; text-align: center; border-radius: 999px; padding: 10px 14px; font-weight: 600; font-size: 11.5px; background: var(--green); color: #fff; }
+.a-btn.outline { background: transparent; color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+.a-btn.dim { opacity: 0.45; }
+.a-muted { color: #6B6B6B; }
+.a-row { display: flex; gap: 8px; align-items: center; }
+.a-chip { font-size: 9.5px; font-weight: 600; border-radius: 999px; padding: 3px 9px; background: var(--mint-light); color: var(--green-deep); }
+.a-chip.swap { background: var(--swap-bg); color: var(--swap-ink); }
+.a-photo { height: 170px; background: #E9E5D6; display: grid; place-items: center; flex: none; position: relative; }
+.a-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+.a-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.7); }
+.a-dots i:first-child { background: #fff; width: 16px; border-radius: 3px; }
+.a-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--mint); color: var(--green-deep); display: grid; place-items: center; font-weight: 700; font-size: 11px; flex: none; }
+.a-scrim { position: absolute; inset: 0; background: rgba(20, 24, 20, 0.5); display: grid; place-items: center; padding: 18px; }
+.a-dialog { background: #fff; border-radius: 22px; padding: 18px; display: grid; gap: 10px; }
+.a-dialog h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.a-code { display: flex; justify-content: center; gap: 8px; }
+.a-code span { width: 40px; height: 50px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; font-weight: 700; background: #fff; box-shadow: inset 0 0 0 1.5px #DCD7C3; font-variant-numeric: tabular-nums; }
+.a-code.big span { background: var(--green); color: #fff; box-shadow: none; width: 46px; height: 58px; font-size: 26px; }
+.a-code.err span { box-shadow: inset 0 0 0 1.5px var(--danger); color: var(--danger); }
+.a-sheet { margin-top: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 18px 22px; display: grid; gap: 10px; box-shadow: 0 -10px 24px -12px rgba(5,81,46,0.25); }
+.a-handle { width: 36px; height: 4px; border-radius: 2px; background: #DCD7C3; justify-self: center; margin-bottom: 4px; }
+.a-nav { margin-top: auto; flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; padding: 8px 6px 14px; font-size: 9px; text-align: center; color: #6B6B6B; }
+.a-nav b { color: var(--green); font-weight: 600; }
+.a-nav i { display: block; width: 18px; height: 18px; margin: 0 auto 2px; border-radius: 6px; background: #DCD7C3; }
+.a-nav b i { background: var(--green); }
+.ring { position: relative; width: 92px; height: 92px; margin: 6px auto 4px; }
+.ring::before, .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--mint); }
+.ring::after { inset: 12px; border: 0; background: #fff; }
+.ring svg { position: absolute; inset: 0; margin: auto; z-index: 1; width: 34px; height: 34px; }
+.scr.show .ring::before { animation: ring 900ms var(--ease-out) both; }
+@keyframes ring { from { transform: scale(0.5); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); } }
+.bub { max-width: 78%; padding: 8px 11px; border-radius: 14px 14px 14px 4px; background: #fff; font-size: 10.5px; }
+.bub.out { justify-self: end; background: var(--green); color: #fff; border-radius: 14px 14px 4px 14px; }
+.diff { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; font-size: 10px; }
+.diff s { color: #6B6B6B; }
+.diff b { color: var(--green-deep); }
+.stars { display: flex; gap: 6px; justify-content: center; }
+.stars svg { width: 26px; height: 26px; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; color: var(--green-deep); }
+
+/* ---------- Safety ---------- */
+.safety-head { display: grid; gap: 18px; margin-bottom: 44px; }
+.layers { display: grid; gap: 0; position: relative; }
+@media (min-width: 960px) {
+  .layers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .layers::before { content: ""; position: absolute; left: 0; right: 0; top: 23px; height: 3px; background: var(--green); }
+}
+.layer { position: relative; padding-block: 0 28px; display: grid; gap: 10px; align-content: start; }
+@media (max-width: 959px) {
+  .layer { padding-left: 64px; }
+  .layer::before { content: ""; position: absolute; left: 22px; top: 0; bottom: 0; width: 3px; background: var(--green); }
+  .layer:last-child::before { bottom: auto; height: 24px; }
+}
+.gate { width: 48px; height: 48px; border-radius: 50%; background: var(--cream); border: 3px solid var(--green); display: grid; place-items: center; position: relative; z-index: 1; color: var(--green); }
+@media (max-width: 959px) { .gate { position: absolute; left: 0; top: 0; } }
+.gate svg { width: 22px; height: 22px; }
+.layer h3 { font-size: 1.5rem; margin-top: 8px; }
+.layer p { color: var(--ink-2); font-size: 1rem; }
+.layer .when { font-weight: 600; color: var(--green); font-size: 0.95rem; }
+.gate-detail { margin-top: 44px; display: grid; gap: 24px; align-items: center; }
+@media (min-width: 900px) { .gate-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; } }
+.notice { background: var(--white); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow); display: grid; gap: 8px; max-width: 34rem; }
+.notice h4 { margin: 0; font-size: 1.15rem; font-weight: 600; }
+.notice p { font-size: 0.95rem; color: var(--ink-2); }
+.notice .policy { color: var(--ink); font-weight: 500; }
+.notice .tried { font-size: 0.85rem; color: var(--danger); font-weight: 600; }
+.pipe { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pipe li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 12px; align-items: start; }
+.pipe li::before { content: ""; width: 14px; height: 14px; margin: 6px auto 0; border-radius: 50%; background: var(--green); }
+.pipe li.fallback::before { background: var(--amber); }
+.pipe b { font-weight: 600; }
+.pipe span { color: var(--ink-2); }
+
+/* ---------- Android ---------- */
+.android .wrap { display: grid; gap: 32px; }
+.android-head { display: grid; gap: 18px; }
+.arch-grid { display: grid; gap: 32px; }
+@media (min-width: 1000px) { .arch-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 56px; align-items: start; } }
+.arch { display: grid; gap: 8px; }
+.arch-row { display: grid; gap: 12px; }
+@media (min-width: 640px) { .arch-row.two { grid-template-columns: 1fr 1fr; } .arch-row.three { grid-template-columns: repeat(3, 1fr); } }
+.node { border-radius: 14px; padding: 10px 14px; background: var(--white); display: grid; gap: 2px; }
+.node b { font-weight: 600; font-size: 1rem; }
+.node code { font-family: var(--mono); font-size: 0.78rem; color: var(--green-deep); overflow-wrap: anywhere; }
+.node span { font-size: 0.85rem; line-height: 1.45; color: var(--ink-2); }
+.node.core { background: var(--green); color: var(--on-green); }
+.node.core code { color: var(--mint); }
+.node.core span { color: var(--on-green-2); }
+.node.data { background: var(--mint-light); }
+.joint { height: 10px; position: relative; }
+.joint::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--green); }
+.group-label { font-size: 0.9rem; font-weight: 600; color: var(--green); margin-top: 4px; }
+.terminal { background: #10231A; color: #DDEBE3; border-radius: 16px; padding: 20px 22px; font-family: var(--mono); font-size: 0.85rem; line-height: 1.65; overflow-x: auto; }
+.terminal .cmd { color: var(--mint); }
+.terminal .tl { display: flex; justify-content: space-between; gap: 20px; white-space: nowrap; }
+.terminal .tl span:last-child { font-variant-numeric: tabular-nums; }
+.terminal .sum { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221, 235, 227, 0.2); color: #fff; font-weight: 600; }
+.terminal .ok { color: #8FD9AE; }
+.errs { display: grid; gap: 10px; margin-top: 24px; }
+.errs div { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: 10px; font-size: 1rem; color: var(--ink-2); }
+.errs div::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--green); margin-top: 0.55em; }
+.errs b { color: var(--ink); font-weight: 600; }
+
+/* ---------- Design ---------- */
+.design .wrap { display: grid; gap: 44px; }
+.design-head { display: grid; gap: 18px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.sw { padding: 70px 16px 14px; display: grid; gap: 2px; }
+@media (max-width: 699px) { .swatches { grid-template-columns: 1fr 1fr; } .sw { padding-top: 48px; } .sw:last-child { grid-column: 1 / -1; } }
+.sw b { font-weight: 600; font-size: 0.95rem; }
+.sw code { font-family: var(--mono); font-size: 0.8rem; }
+.design-grid { display: grid; gap: 28px; }
+@media (min-width: 900px) { .design-grid { grid-template-columns: 1.1fr 0.9fr 1fr; gap: 40px; } }
+.spec h3 { font-size: 1.45rem; margin-bottom: 8px; }
+.spec p { color: var(--ink-2); font-size: 1rem; }
+.specimen { font-family: var(--body); margin-top: 16px; background: var(--green); color: #fff; border-radius: 0 0 22px 22px; padding: 18px 20px; }
+.specimen .t { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+.specimen .s { color: var(--on-green-2); font-size: 0.95rem; }
+.target-demo { margin-top: 16px; display: flex; gap: 18px; align-items: center; }
+.tt { position: relative; width: 96px; height: 96px; border-radius: 18px; border: 2px dashed var(--green); display: grid; place-items: center; flex: none; }
+.tt i { width: 44px; height: 44px; border-radius: 50%; background: var(--green); display: grid; place-items: center; }
+.tt i svg { width: 20px; height: 20px; }
+.tt-caption { font-size: 0.9rem; color: var(--ink-2); }
+.motions { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
+.motions li { background: var(--white); border-radius: 12px; padding: 10px 14px; font-size: 0.95rem; }
+.motions b { font-weight: 600; }
+
+/* ---------- Close ---------- */
+.close .wrap { display: grid; gap: 40px; }
+@media (min-width: 960px) { .close .wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: 56px; } }
+.close h2 { font-size: var(--t-h1); line-height: 0.86; letter-spacing: -0.035em; font-weight: 800; font-variation-settings: "wdth" 78, "opsz" 96; color: var(--cream); }
+.close .lead { margin-top: 24px; max-width: 34ch; }
+.team { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; }
+.team li { display: grid; border-top: 1px solid rgba(255,255,255,0.3); padding-top: 10px; }
+.team b { font-weight: 600; }
+.team span { color: var(--on-green-2); font-size: 0.9rem; }
+.qa { font-family: var(--display); font-size: var(--t-h3); font-weight: 700; margin-top: 36px; font-variation-settings: "wdth" 88; }
+.close .tag { background: var(--manila); }
+
+/* ---------- Presenter chrome ---------- */
+.skip { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 30; background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: 10px; transform: translateY(-160%); transition: transform 200ms var(--ease-out); }
+.skip:focus-visible { transform: none; }
+.rail { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); z-index: 20; display: none; }
+@media (min-width: 900px) { .rail { display: block; } }
+.rail ol { list-style: none; margin: 0; padding: 10px 8px; display: grid; gap: 4px; background: rgba(249, 246, 231, 0.92); border-radius: 999px; box-shadow: 0 6px 18px -8px rgba(5, 81, 46, 0.45); }
+.rail button { all: unset; cursor: pointer; display: grid; place-items: center; width: 22px; height: 22px; position: relative; border-radius: 50%; }
+.rail button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #B9B39C; transition: transform 200ms var(--ease-out), background-color 200ms; }
+.rail button[aria-current="true"]::before { background: var(--green); transform: scale(1.5); }
+.rail button:hover::before { background: var(--green-deep); }
+.rail button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+.rail .lbl { position: absolute; right: 34px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; background: var(--ink); color: var(--cream); font-size: 0.8rem; font-weight: 500; padding: 4px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity 150ms, transform 200ms var(--ease-out); }
+.rail button:hover .lbl, .rail button:focus-visible .lbl { opacity: 1; transform: translate(0, -50%); }
+
+.hud { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 20; display: none; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--ink-2); background: rgba(249, 246, 231, 0.92); border-radius: 999px; padding: 6px 14px; box-shadow: 0 6px 18px -8px rgba(5, 81, 46, 0.45); }
+@media (min-width: 900px) { .hud { display: flex; } }
+.hud b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hud kbd { font-family: var(--body); font-size: 0.75rem; background: var(--white); border-radius: 5px; padding: 1px 6px; box-shadow: inset 0 -1px 0 var(--rule); color: var(--ink); }
+.clock { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 21; background: var(--ink); color: var(--cream); font-family: var(--display); font-weight: 700; font-size: 1.4rem; padding: 6px 16px; border-radius: 12px; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.clock.warn { background: var(--amber); color: var(--ink); }
+.clock.over { background: var(--danger); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tag-wrap.swing, .hero .tag-wrap { animation: none; }
+  .stamp { transform: rotate(var(--r)); transition: opacity 200ms linear; }
+  .stamp.on { transform: rotate(var(--r)); }
+  .scr { transform: none; transition: opacity 200ms linear; }
+  .scr.show .ring::before { animation: none; }
+  .step, .flow-step { transition: none; }
+}
+</style>
+</head>
+<body>
+
+
+<!-- SVG symbols reused by the app mockups -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-status" viewBox="0 0 46 12"><path d="M1 11h3V8H1zm5 0h3V5H6zm5 0h3V2h-3z" fill="currentColor"/><path d="M22 4.5a9 9 0 0 1 12 0l-1.5 1.6a6.8 6.8 0 0 0-9 0zm3 3.2a4.6 4.6 0 0 1 6 0L28 11z" fill="currentColor"/><rect x="36.5" y="2" width="8.5" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="38" y="3.5" width="5.5" height="6" rx=".6" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.4" fill="#fff"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#problem">Skip to content</a>
+<nav class="rail" aria-label="Sections"><ol id="rail"></ol></nav>
+<div class="hud" aria-hidden="true"><b id="hud-pos">1 / 10</b><span id="hud-name">Pass it on</span><span><kbd>Space</kbd> next <kbd>T</kbd> timer</span></div>
+<div class="clock" id="clock" hidden aria-live="off">10:00</div>
+
+<main>
+
+<!-- 1. Hero (Speaker 1, 0:00) -->
+<section class="hero" id="pass-it-on" data-section="Pass it on" data-stop>
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#07683B"/><path d="M14 10h12l5 6v15a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V16z" fill="#EFDDAA"/><circle cx="20" cy="16" r="2.6" fill="#07683B"/></svg>
+      Hold High The Shop
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>Pass it on.</h1>
+        <p class="lead">That calculator you bought for one subject? Someone two buildings away needs it.</p>
+        <p class="sub">A marketplace for verified UC students to sell, lend and swap the things they no longer use.</p>
+      </div>
+      <div class="hero-tag-stage">
+        <div class="tag-rig">
+          <span class="tag-string" aria-hidden="true"></span>
+          <div class="tag-wrap">
+            <div class="tag">
+              <span class="tag-hole" aria-hidden="true"></span>
+              <div class="tag-item">Casio fx-991EX</div>
+              <div class="tag-kind">Scientific calculator, good condition</div>
+              <div class="tag-rule"></div>
+              <div class="tag-row"><span>Used for</span><b>2 terms</b></div>
+              <div class="tag-row"><span>Bought for</span><b>one math subject</b></div>
+              <div class="tag-now">Now: <b>in a drawer</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Problem (Speaker 1, 1:00) -->
+<section class="beat" id="problem" data-section="The problem" data-stop>
+  <div class="wrap">
+    <div class="problem-head">
+      <h2>We already trade on campus. It just keeps going wrong.</h2>
+      <p class="lead">Group chats and Facebook groups are where it happens today, and three things break.</p>
+    </div>
+    <div class="fails">
+      <div class="fail">
+        <div>
+          <h3>You don’t know who’s on the other end.</h3>
+          <p>Anyone can join those groups. There’s no way to tell a classmate from a stranger.</p>
+        </div>
+        <div class="chat" aria-label="Example group chat message">
+          <small>Unknown account</small>
+          <div class="bubble">selling calcu fx-991, pm me. meet anywhere</div>
+        </div>
+      </div>
+      <div class="fail">
+        <div>
+          <h3>You can only buy. You can’t borrow.</h3>
+          <p>Need a lab gown for one week or a laptop hub for your thesis defense? You still pay full price.</p>
+        </div>
+        <div class="chat" aria-label="Example group chat message">
+          <small>Block chat</small>
+          <div class="bubble">may lab gown ba kayo? pahiram lang 1 week</div>
+          <div class="bubble me">wala eh, bili ka na lang</div>
+        </div>
+      </div>
+      <div class="fail">
+        <div>
+          <h3>Deals fall apart.</h3>
+          <p>No agreed place, no-shows, and no record of who handed what to whom.</p>
+        </div>
+        <div class="chat" aria-label="Example group chat message">
+          <small>Direct message</small>
+          <div class="bubble me">san ka na? 30 mins na ako sa Gate 1</div>
+          <div class="bubble me">hello?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Journey: sell, lend, swap (Speaker 2, 1:50) -->
+<section class="journey" id="journey" data-section="Sell, lend, swap" data-stop>
+  <div class="wrap">
+
+    <div class="journey-stage" aria-hidden="true">
+      <div class="tag-rig">
+        <span class="tag-string"></span>
+        <div class="tag-wrap" id="jtag">
+          <div class="tag">
+            <span class="tag-hole"></span>
+            <div class="tag-item">Casio fx-991EX</div>
+            <div class="tag-kind">Scientific calculator, good condition</div>
+            <div class="tag-rule"></div>
+            <div class="stamps">
+              <div class="slot"><div class="stamp" data-at="1"><span class="stamp-verb">Lent</span><span>COE, 3 days</span><span class="stamp-code">#4827</span></div></div>
+              <div class="slot"><div class="stamp" data-at="2"><span class="stamp-verb">Sold</span><span>COA, ₱1,150</span><span class="stamp-code">#3091</span></div></div>
+              <div class="slot"><div class="stamp" data-at="3"><span class="stamp-verb">Swapped</span><span>CITCS, Arduino kit</span><span class="stamp-code">#7714</span></div></div>
+            </div>
+            <div class="tag-now" id="jnow">With: <b>a CITCS 3rd year</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps" id="jsteps">
+      <div class="journey-intro">
+      <h2>One calculator.<br>Four students.</h2>
+      <p class="lead">Hold High The Shop gives you three ways to pass something on. Follow one calculator through all of them.</p>
+      </div>
+      <article class="step" data-step="0" data-now="a CITCS 3rd year" data-stop="center">
+        <div class="way">Post it</div>
+        <h3>It starts in a drawer.</h3>
+        <p>Bought new for one math subject and used for two terms. Posting it takes a minute: photos, condition, price, and a meetup point on campus.</p>
+      </article>
+      <article class="step" data-step="1" data-now="a COE student, for midterms" data-stop="center">
+        <div class="way">Lend</div>
+        <h3>Lend it by the day.</h3>
+        <p>A COE student borrows it for midterms week. You set the daily fee and the longest loan, and the app reminds them before it’s due back.</p>
+        <p class="fact">Example: ₱40 a day for 3 days. Returned on time, rated 5 stars.</p>
+      </article>
+      <article class="step" data-step="2" data-now="a COA freshman" data-stop="center">
+        <div class="way">Sell</div>
+        <h3>Sell it, or give it away.</h3>
+        <p>Once it’s back, a COA freshman buys it. You can also list anything for ₱0, so graduating students can hand reviewers straight to incoming freshmen.</p>
+        <p class="fact">Example: sold for ₱1,150, paid in person at UC Gate 1.</p>
+      </article>
+      <article class="step" data-step="3" data-now="a CITCS student building an Arduino project" data-stop="center">
+        <div class="way">Swap</div>
+        <h3>Swap it, item for item.</h3>
+        <p>The freshman needs an Arduino kit more than a calculator. Someone listed a kit and asked for exactly this. No money changes hands.</p>
+        <p class="fact">Every handover is confirmed with a 4-digit code, so there’s a record each time.</p>
+      </article>
+    </div>
+
+    <div class="journey-end">
+      <h3>Four students used it. Only one ever bought it new.</h3>
+      <p class="note">An illustrative story built from our team’s real demo listings in the app.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SDG 12 (Speaker 2) -->
+<section class="beat green sdg" id="sdg" data-section="SDG 12" data-stop>
+  <div class="wrap">
+    <div>
+      <div class="goal-no" aria-label="Sustainable Development Goal 12">12</div>
+      <p class="goal-name">Responsible consumption and production</p>
+    </div>
+    <div>
+      <p class="target"><q>By 2030, substantially reduce waste generation through prevention, reduction, recycling and reuse.</q><cite>UN Sustainable Development Goals, target 12.5</cite></p>
+      <div class="maps">
+        <div class="map"><b>Sell</b><span>Keeps an item in use. <strong>Reuse</strong> instead of a new purchase.</span></div>
+        <div class="map"><b>Lend</b><span>One item serves a whole block. <strong>Prevention</strong>: the purchase never happens.</span></div>
+        <div class="map"><b>Swap</b><span>Reuse with no money at all, so cost is never the barrier.</span></div>
+        <div class="map"><b>Free</b><span>Graduating students pass things down. <strong>Reduction</strong> of what gets thrown out each June.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Live demo cue (2:50) -->
+<section class="beat demo" id="demo" data-section="Live demo" data-stop>
+  <div class="wrap">
+    <div>
+      <h2>Live demo<span class="live-dot" aria-hidden="true"></span></h2>
+      <div class="phones">
+        <div><b>Phone A</b><span>Paolo, lending a USB-C laptop hub</span></div>
+        <div><b>Phone B</b><span>Mika, a CITCS student who needs it for 3 days</span></div>
+      </div>
+    </div>
+    <ol class="runsheet">
+      <li><div><b>Only UC students get in</b><span>A Gmail sign-up is refused. A UC Outlook email is verified.</span></div></li>
+      <li><div><b>The safety gate blocks a prohibited item</b><span>A vape listing is stopped with the rule it breaks.</span></div></li>
+      <li><div><b>A real item goes live</b><span>Lend, ₱40 a day, up to 7 days, tagged CITCS.</span></div></li>
+      <li><div><b>Mika finds it and borrows it</b><span>Filter by college, message first, borrow for 3 days.</span></div></li>
+      <li><div><b>Paolo accepts, a handover code appears</b><span>Only Mika can see the 4-digit code.</span></div></li>
+      <li><div><b>They move the meetup in chat</b><span>Proposal, confirm, and reminders reschedule on both phones.</span></div></li>
+      <li><div><b>Handover with the code</b><span>A wrong code is refused. The right one starts the loan.</span></div></li>
+      <li><div><b>Countdown, return, rate</b><span>Live loan timer on Home, then both rate the exchange.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 6. How a deal works: the same flow as screens, the demo fallback -->
+<section class="flow" id="deal" data-section="How a deal works" data-stop>
+  <div class="wrap">
+
+    <div class="flow-stage" aria-hidden="true">
+      <div class="phone"><div class="screen-host" id="screens">
+
+        <!-- 1 sign-up gate -->
+        <div class="scr show" data-screen="0">
+          <div class="sb on-green"><span>8:02</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head"><div class="a-kick">VERIFIED UC STUDENT ACCOUNT</div><div class="a-title">Create your account</div><div class="a-sub">Use your official University of the Cordilleras student Outlook email.</div></div>
+          <div class="a-body">
+            <div><div class="a-label">Full name *</div><div class="a-input">Mika Santos</div></div>
+            <div><div class="a-label">UC student email *</div><div class="a-input err">student@gmail.com</div></div>
+            <div class="a-err"><svg width="14" height="14"><use href="#i-alert"/></svg>Only @students.uc-bcf.edu.ph student emails are allowed</div>
+            <div><div class="a-label">Password *</div><div class="a-input a-muted">Create a password</div></div>
+            <div style="margin-top:8px" class="a-btn dim">Create UC student account</div>
+          </div>
+        </div>
+
+        <!-- 2 safety gate -->
+        <div class="scr" data-screen="1">
+          <div class="sb on-green"><span>8:05</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head"><div class="a-title">Post an item</div><div class="a-sub">Sell, lend, or swap in minutes</div></div>
+          <div class="a-body">
+            <div><div class="a-label">Title *</div><div class="a-input">Disposable Vape 5000 Puffs</div></div>
+            <div><div class="a-label">Price *</div><div class="a-input">₱350</div></div>
+          </div>
+          <div class="a-scrim">
+            <div class="a-dialog">
+              <h4>Prohibited Item Notice</h4>
+              <p>Vapes, e-cigarettes, nicotine pods, tobacco, and alcoholic beverages are not allowed on the UC campus marketplace.</p>
+              <p><b style="font-weight:600">Policy: UC Marketplace Guidelines §3.2 — Alcohol, Tobacco &amp; Vapes</b></p>
+              <p class="a-muted">Please edit or remove prohibited content before posting on Hold High The Shop.</p>
+              <div class="a-btn">Got it</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 listing posted -->
+        <div class="scr" data-screen="2">
+          <div class="sb on-green"><span>8:07</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head" style="padding-bottom:22px;text-align:center">
+            <div class="ring"><svg style="color:#07683B"><use href="#i-check"/></svg></div>
+            <div class="a-title">Listing posted</div>
+            <div class="a-sub">Your item is now live on the Campus Market. Verified UC students can see it and reserve it.</div>
+          </div>
+          <div class="a-body">
+            <div class="a-card"><div class="a-kick dark">LISTING REFERENCE</div><div style="font-size:15px;font-weight:600">HTS-24019</div><div class="a-muted">USB-C 7-in-1 Laptop Hub, Lend</div></div>
+            <div class="a-btn">View listing</div>
+            <div class="a-btn outline">Back to market</div>
+          </div>
+        </div>
+
+        <!-- 4 borrow -->
+        <div class="scr" data-screen="3">
+          <div class="sb"><span>9:14</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-photo">
+            <svg width="150" height="70" viewBox="0 0 150 70" aria-hidden="true"><rect x="10" y="18" width="112" height="34" rx="9" fill="#5B6360"/><rect x="122" y="30" width="20" height="10" rx="3" fill="#7C8581"/><rect x="22" y="30" width="12" height="10" rx="2" fill="#2E3432"/><rect x="40" y="30" width="12" height="10" rx="2" fill="#2E3432"/><rect x="58" y="30" width="16" height="10" rx="2" fill="#2E3432"/><rect x="80" y="30" width="12" height="10" rx="2" fill="#2E3432"/><rect x="98" y="31" width="14" height="8" rx="4" fill="#2E3432"/></svg>
+            <div class="a-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="a-body">
+            <div class="a-row"><span class="a-chip">Lend</span><span class="a-chip">Like new</span><span class="a-chip">CITCS</span></div>
+            <div style="font-size:15px;font-weight:600;line-height:1.3">USB-C 7-in-1 Laptop Hub (HDMI + Ethernet)</div>
+            <div style="font-size:18px;font-weight:700;color:#05512E">₱40 <span class="a-muted" style="font-size:11px;font-weight:500">/ day, up to 7 days</span></div>
+            <div class="a-card a-row"><span class="a-avatar">PM</span><div><div style="font-weight:600">Paolo Mendoza</div><div class="a-muted">CITCS • 3rd Year</div></div></div>
+            <div class="a-row a-muted"><svg width="13" height="13" style="color:#07683B"><use href="#i-pin"/></svg>UC Student Lounge, near the entrance</div>
+          </div>
+          <div class="a-sheet">
+            <div class="a-handle"></div>
+            <div class="a-row" style="justify-content:space-between"><b style="font-weight:600">For how long?</b><span class="a-chip">3 days</span></div>
+            <div class="a-row" style="gap:8px"><span class="a-btn outline" style="flex:1">Message Paolo</span><span class="a-btn" style="flex:1.2">Borrow for ₱120</span></div>
+          </div>
+        </div>
+
+        <!-- 5 handover code -->
+        <div class="scr" data-screen="4">
+          <div class="sb on-green"><span>9:20</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head"><div class="a-kick">YOU’RE BORROWING</div><div class="a-title">USB-C 7-in-1 Laptop Hub</div><div class="a-sub">Paolo accepted your request</div></div>
+          <div class="a-body">
+            <div class="a-card" style="text-align:center;display:grid;gap:10px;padding:18px 12px">
+              <div class="a-kick dark">YOUR HANDOVER CODE</div>
+              <div class="a-code big"><span>4</span><span>8</span><span>2</span><span>7</span></div>
+              <div class="a-muted">Show it to Paolo once you have the item</div>
+            </div>
+            <div class="a-card"><div class="a-row" style="justify-content:space-between"><span class="a-muted">Meetup</span><b style="font-weight:600">Tue, 1:30 PM</b></div><div class="a-row" style="justify-content:space-between;margin-top:4px"><span class="a-muted">Place</span><b style="font-weight:600">UC Student Lounge</b></div><div class="a-row" style="justify-content:space-between;margin-top:4px"><span class="a-muted">Lending fee</span><b style="font-weight:600">₱120, paid in person</b></div></div>
+          </div>
+        </div>
+
+        <!-- 6 chat proposal -->
+        <div class="scr" data-screen="5">
+          <div class="sb on-green"><span>10:41</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head a-row" style="padding-bottom:14px"><span class="a-avatar">MS</span><div><div style="font-weight:600;font-size:13px">Mika Santos</div><div class="a-sub">Active now • CITCS</div></div></div>
+          <div class="a-body" style="gap:8px">
+            <div class="bub">pwede sa library na lang? may class ako malapit dun</div>
+            <div class="a-card" style="display:grid;gap:8px;box-shadow:inset 0 0 0 1.5px #C1D9CE">
+              <div class="a-row" style="justify-content:space-between"><span class="a-kick dark">MEETUP CHANGE PROPOSAL</span></div>
+              <span class="a-chip swap" style="justify-self:start">PENDING CONFIRMATION</span>
+              <div style="font-weight:600;font-size:12.5px">Meet at UC Main Library</div>
+              <div class="diff"><s>UC Student Lounge</s><svg width="14" height="14" style="color:#07683B"><use href="#i-arrow"/></svg><b>UC Main Library</b></div>
+              <div class="a-row"><span class="a-btn outline" style="flex:1">Decline</span><span class="a-btn" style="flex:1">Confirm change</span></div>
+            </div>
+            <div class="bub out">sige, see you there</div>
+          </div>
+        </div>
+
+        <!-- 7 enter code -->
+        <div class="scr" data-screen="6">
+          <div class="sb"><span>1:31</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-body" style="opacity:.35"><div class="a-card" style="height:120px"></div><div class="a-card" style="height:60px"></div></div>
+          <div class="a-sheet">
+            <div class="a-handle"></div>
+            <div class="a-kick dark">HANDOVER</div>
+            <div style="font-size:16px;font-weight:600">Enter Mika’s code</div>
+            <div class="a-muted">Ask Mika for the 4-digit code in their app once they have the item. The loan starts today.</div>
+            <div class="a-code err"><span>4</span><span>8</span><span>1</span><span>7</span></div>
+            <div class="a-err" style="justify-content:center"><svg width="14" height="14"><use href="#i-alert"/></svg>That code doesn’t match. Check it with Mika.</div>
+            <div class="a-btn">Confirm handover</div>
+          </div>
+        </div>
+
+        <!-- 8 countdown + rating -->
+        <div class="scr" data-screen="7">
+          <div class="sb on-green"><span>1:40</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head"><div class="a-kick">HOLD HIGH THE SHOP</div><div class="a-title">Kumusta, Mika!</div><div class="a-sub">Ready to give something a second life?</div></div>
+          <div class="a-body">
+            <div class="a-card" style="background:#E4EFEA;display:grid;gap:4px">
+              <div class="a-kick dark">ACTIVE LOAN DUE</div>
+              <div style="font-weight:600">USB-C 7-in-1 Laptop Hub</div>
+              <div class="timer" id="loan-timer">2d 23:59:41</div>
+              <div class="a-muted">Return USB-C Hub to Paolo, due back Fri, 1:30 PM</div>
+            </div>
+            <div class="a-card" style="display:grid;gap:8px;text-align:center">
+              <div class="a-kick dark">RATE YOUR EXCHANGE</div>
+              <div style="font-weight:600;font-size:13px">How was Paolo?</div>
+              <div class="stars" style="color:#E4A11B"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
+              <div class="a-muted" style="font-size:9.5px">Paolo won’t see your rating until they rate you too, or the week is up. Ratings can’t be changed.</div>
+            </div>
+          </div>
+          <div class="a-nav"><b><i></i>Home</b><span><i></i>Market</span><span><i></i>Chats</span><span><i></i>Profile</span></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="flow-steps" id="fsteps">
+    <div class="flow-intro">
+      <h2>How a deal works</h2>
+      <p class="lead">The same loan, screen by screen, from the app’s own layouts.</p>
+    </div>
+      <article class="flow-step" data-screen="0" data-stop="center"><h3>Only UC students get in.</h3><p>Sign-up refuses any email outside @students.uc-bcf.edu.ph, then the student confirms through UC Outlook.</p></article>
+      <article class="flow-step" data-screen="1" data-stop="center"><h3>Every listing is checked first.</h3><p>Prohibited items are stopped before they go live, with the exact campus rule they break.</p></article>
+      <article class="flow-step" data-screen="2" data-stop="center"><h3>A real item goes live in minutes.</h3><p>Photos, condition, daily fee, longest loan and the colleges it’s for.</p></article>
+      <article class="flow-step" data-screen="3" data-stop="center"><h3>Message first, then borrow.</h3><p>Mika picks 3 days and sees the full fee, ₱120, before asking.</p></article>
+      <article class="flow-step" data-screen="4" data-stop="center"><h3>Accepted, and a code appears.</h3><p>Paolo accepts. Only Mika’s phone shows the random 4-digit handover code.</p></article>
+      <article class="flow-step" data-screen="5" data-stop="center"><h3>Plans change in chat.</h3><p>A meetup change is a card both sides confirm. Reminders move with it.</p></article>
+      <article class="flow-step" data-screen="6" data-stop="center"><h3>Meet, then enter the code.</h3><p>A wrong code is refused. The right one starts the loan, so a handover can’t be faked.</p></article>
+      <article class="flow-step" data-screen="7" data-stop="center"><h3>Count down, return, rate.</h3><p>A live countdown on Home, a reminder before it’s due, then both rate the exchange blind.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Trust and safety (Speaker 4, 6:50) -->
+<section class="beat" id="safety" data-section="Trust and safety" data-stop>
+  <div class="wrap">
+    <div class="safety-head">
+      <h2>Four layers keep it safe.</h2>
+      <p class="lead">On a campus, trust is the product. Each layer catches what the one before it can’t.</p>
+    </div>
+    <div class="layers">
+      <div class="layer">
+        <span class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></span>
+        <span class="when">Before you join</span>
+        <h3>Verified UC email</h3>
+        <p>Only @students.uc-bcf.edu.ph addresses, confirmed through a link sent to UC Outlook.</p>
+      </div>
+      <div class="layer">
+        <span class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/></svg></span>
+        <span class="when">Before it’s listed</span>
+        <h3>Prohibited-item gate</h3>
+        <p>Text and photos are checked against UC marketplace rules before anyone sees the listing.</p>
+      </div>
+      <div class="layer">
+        <span class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>
+        <span class="when">After it’s listed</span>
+        <h3>Community reports</h3>
+        <p>Three reports from different students hide a listing and send it to review. Reporters stay anonymous.</p>
+      </div>
+      <div class="layer">
+        <span class="gate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+        <span class="when">Always</span>
+        <h3>Admin web portal</h3>
+        <p>Moderators approve or remove listings, post campus announcements, and every action is kept in an audit trail.</p>
+      </div>
+    </div>
+
+    <div class="gate-detail">
+      <div class="notice" role="img" aria-label="Example of the Prohibited Item Notice shown in the app">
+        <span class="tried">Tried to post: “Disposable Vape 5000 Puffs”</span>
+        <h4>Prohibited Item Notice</h4>
+        <p>Vapes, e-cigarettes, nicotine pods, tobacco, and alcoholic beverages are not allowed on the UC campus marketplace.</p>
+        <p class="policy">Policy: UC Marketplace Guidelines §3.2 — Alcohol, Tobacco &amp; Vapes</p>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px">How the gate decides</h3>
+        <ul class="pipe">
+          <li><div><b>A local rule filter</b> <span>checks the title and description instantly, even offline.</span></div></li>
+          <li><div><b>Gemini Flash-Lite</b> <span>reads the text and up to 3 photos, so a vape labelled “pencil case” is still caught.</span></div></li>
+          <li class="fallback"><div><b>If the AI check can’t run,</b> <span>the listing is flagged for an admin. It is never approved silently.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Built for Android (Speaker 5, 7:50) -->
+<section class="beat android" id="android" data-section="Under the hood" data-stop>
+  <div class="wrap">
+    <div class="android-head">
+      <h2>Native Android, built on what we learned.</h2>
+      <p class="lead">Kotlin, Android 7 (API 24) and up. Each piece below is a real class in the app.</p>
+    </div>
+    <div class="arch-grid">
+      <div class="arch" aria-label="App architecture">
+        <div class="arch-row">
+          <div class="node core"><b>Screens</b><span>An Activity per screen, plus Home, Market, Chats and Profile tabs</span><code>MainActivity, ListingDetailActivity, ChatThreadActivity</code></div>
+        </div>
+        <div class="joint" aria-hidden="true"></div>
+        <div class="arch-row">
+          <div class="node core"><b>One repository</b><span>Every read and write goes through it</span><code>AppRepository</code></div>
+        </div>
+        <div class="joint" aria-hidden="true"></div>
+        <div class="arch-row two">
+          <div class="node data"><b>Room</b><span>Local cache, so the app opens offline</span><code>AppDatabase</code></div>
+          <div class="node data"><b>Firebase Auth and Firestore</b><span>Accounts, listings, chats, guarded by security rules</span><code>firestore.rules</code></div>
+        </div>
+        <p class="group-label">Running in the background</p>
+        <div class="arch-row two">
+          <div class="node"><b>Bound Service</b><span>Live meetup and loan countdown</span><code>MeetupCountdownService</code></div>
+          <div class="node"><b>Broadcast Receivers</b><span>Deal alerts with inline reply, network state, reboot</span><code>DealAlertReceiver, BootAndTimeReceiver</code></div>
+          <div class="node"><b>WorkManager</b><span>Background sync</span><code>MarketplaceSyncWorker</code></div>
+          <div class="node"><b>AlarmManager</b><span>Meetup and due-date reminders</span><code>ReminderScheduler</code></div>
+        </div>
+      </div>
+      <div>
+        <div class="terminal" role="img" aria-label="Unit test results: 62 tests across 14 test classes, all passed">
+          <div class="cmd">$ ./gradlew :app:testDebugUnitTest</div>
+          <div class="tl"><span>SafetyGateTest</span><span>6</span></div>
+          <div class="tl"><span>UcEmailValidatorTest</span><span>6</span></div>
+          <div class="tl"><span>ServicesAndBroadcastsTest</span><span>6</span></div>
+          <div class="tl"><span>IntentsAndFeaturesTest</span><span>7</span></div>
+          <div class="tl"><span>OpenIssuesRegressionTest</span><span>7</span></div>
+          <div class="tl"><span>AppIntentsUnitTest</span><span>5</span></div>
+          <div class="tl"><span>SecurityAuditTest</span><span>4</span></div>
+          <div class="tl"><span>PriceNegotiationTest</span><span>4</span></div>
+          <div class="tl"><span>CompletedChatsTest</span><span>4</span></div>
+          <div class="tl"><span>MeetupAdjustmentTest</span><span>3</span></div>
+          <div class="tl"><span>5 more classes</span><span>10</span></div>
+          <div class="sum tl" id="test-sum"><span>62 tests in 14 classes</span><span class="ok">62 passed</span></div>
+        </div>
+        <div class="errs">
+          <div><span><b>Errors name the fix.</b> “Enter all 4 digits”, “Choose a meetup point”, “Passwords do not match”.</span></div>
+          <div><span><b>Offline is handled.</b> A banner appears, and the app syncs when you reconnect.</span></div>
+          <div><span><b>The server has the last word.</b> Rules stop a client editing its own report count or posting into a closed chat, with their own rules tests.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Design (Speaker 3, 8:40) -->
+<section class="beat design" id="design" data-section="Designed for students" data-stop>
+  <div class="wrap">
+    <div class="design-head">
+      <h2>Designed to feel like UC.</h2>
+      <p class="lead">One palette, one typeface, and targets sized for a thumb between classes.</p>
+    </div>
+    <div class="swatches" role="list" aria-label="App colour palette">
+      <div class="sw" role="listitem" style="background:#07683B;color:#fff"><b>UC green</b><code>#07683B</code></div>
+      <div class="sw" role="listitem" style="background:#05512E;color:#fff"><b>Deep green</b><code>#05512E</code></div>
+      <div class="sw" role="listitem" style="background:#F9F6E7;color:#1A1A1A;box-shadow:inset 0 0 0 1px #E2DDC9"><b>Cream</b><code>#F9F6E7</code></div>
+      <div class="sw" role="listitem" style="background:#C1D9CE;color:#1A1A1A"><b>Mint</b><code>#C1D9CE</code></div>
+      <div class="sw" role="listitem" style="background:#E4A11B;color:#1A1A1A"><b>Alert amber</b><code>#E4A11B</code></div>
+    </div>
+    <div class="design-grid">
+      <div class="spec">
+        <h3>Poppins, everywhere</h3>
+        <p>Four weights carry the whole hierarchy. Headers sit on a green band with a rounded base.</p>
+        <div class="specimen"><div class="t">Kumusta, Mika!</div><div class="s">Ready to give something a second life?</div></div>
+      </div>
+      <div class="spec">
+        <h3>48dp touch targets</h3>
+        <p>Even small icons get a full-size tap area, so nothing is missed one-handed.</p>
+        <div class="target-demo"><div class="tt"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i></div><span class="tt-caption">The dashed square is the 48dp area. The icon can be smaller.</span></div>
+      </div>
+      <div class="spec">
+        <h3>Motion that confirms</h3>
+        <p>Animation shows that something happened, and stays out of the way otherwise.</p>
+        <ul class="motions">
+          <li><b>Celebration stamp</b> when a listing goes live</li>
+          <li><b>Spring photo carousel</b> on every listing</li>
+          <li><b>Pull to refresh</b> on Home, Market, Chats and Profile</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Close (Speaker 1, 9:20) -->
+<section class="beat green close" id="close" data-section="Thank you" data-stop>
+  <div class="wrap">
+    <div>
+      <h2>Pass it on.</h2>
+      <p class="lead">Verified students, safe meetups on campus, and a record of every handover. Less waste and lower costs: SDG 12 at UC.</p>
+      <!-- Team: replace these with your names, alphabetical by last name. -->
+      <ul class="team" aria-label="Team">
+        <li><b>Speaker 1</b><span>Opening and close</span></li>
+        <li><b>Speaker 2</b><span>Product and SDG 12</span></li>
+        <li><b>Speaker 3</b><span>Live demo and design</span></li>
+        <li><b>Speaker 4</b><span>Live demo and safety</span></li>
+        <li><b>Speaker 5</b><span>Android and testing</span></li>
+      </ul>
+      <p class="qa">Thank you. We’re ready for your questions.</p>
+    </div>
+    <div class="hero-tag-stage">
+      <div class="tag-rig">
+        <span class="tag-string" aria-hidden="true"></span>
+        <div class="tag-wrap">
+          <div class="tag">
+            <span class="tag-hole" aria-hidden="true"></span>
+            <div class="tag-item">Hold High The Shop</div>
+            <div class="tag-kind">CC17 final showcase</div>
+            <div class="tag-rule"></div>
+            <div class="tag-row"><span>Goal</span><b>SDG 12, target 12.5</b></div>
+            <div class="tag-row"><span>For</span><b>Verified UC students</b></div>
+            <div class="tag-now">Next: <b>your campus</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sections = [...document.querySelectorAll('[data-section]')];
+  const rail = document.getElementById('rail');
+  const hudPos = document.getElementById('hud-pos');
+  const hudName = document.getElementById('hud-name');
+
+  // Section rail
+  const railButtons = sections.map((s, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', (i + 1) + '. ' + s.dataset.section);
+    const lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = s.dataset.section;
+    b.appendChild(lbl);
+    b.addEventListener('click', () => go(top(s)));
+    li.appendChild(b);
+    rail.appendChild(li);
+    return b;
+  });
+
+  const top = (el) => el.getBoundingClientRect().top + scrollY;
+  const stopY = (el) => {
+    const r = el.getBoundingClientRect();
+    const y = r.top + scrollY;
+    return el.dataset.stop === 'center' ? Math.max(0, y + r.height / 2 - innerHeight / 2) : y;
+  };
+  const go = (y) => scrollTo({ top: Math.round(y), behavior: reduce ? 'auto' : 'smooth' });
+  const stops = () => [...document.querySelectorAll('[data-stop]')].map(stopY).sort((a, b) => a - b);
+
+  // Keyboard: next / previous stop, so a presenter can click through like slides
+  addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const ys = stops();
+    const now = scrollY;
+    const fwd = ['ArrowDown', 'PageDown', 'ArrowRight'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
+    const back = ['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+    if (fwd) { e.preventDefault(); const y = ys.find((v) => v > now + 12); go(y ?? document.documentElement.scrollHeight); }
+    else if (back) { e.preventDefault(); const y = [...ys].reverse().find((v) => v < now - 12); go(y ?? 0); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(document.documentElement.scrollHeight); }
+    else if (e.key === 't' || e.key === 'T') { toggleClock(); }
+  });
+
+  // Sticky stories: the tag and the phone follow the step under the reading line
+  const jtag = document.getElementById('jtag');
+  const jnow = document.getElementById('jnow');
+  const stamps = [...document.querySelectorAll('.stamp')];
+  const jsteps = [...document.querySelectorAll('#jsteps .step')];
+  const fsteps = [...document.querySelectorAll('#fsteps .flow-step')];
+  const screens = [...document.querySelectorAll('#screens .scr')];
+  let jActive = -1, fActive = -1, secActive = -1;
+
+  const pick = (list) => {
+    const line = innerHeight * (innerWidth < 900 ? 0.82 : 0.58);
+    let idx = 0;
+    list.forEach((el, i) => { if (el.getBoundingClientRect().top <= line) idx = i; });
+    return idx;
+  };
+
+  function setJourney(i) {
+    if (i === jActive) return;
+    const forward = i > jActive;
+    jActive = i;
+    jsteps.forEach((s, k) => s.classList.toggle('active', k === i));
+    stamps.forEach((s) => s.classList.toggle('on', Number(s.dataset.at) <= i));
+    jnow.innerHTML = 'With: <b></b>';
+    jnow.querySelector('b').textContent = jsteps[i].dataset.now;
+    if (!reduce && forward && i > 0) {
+      jtag.classList.remove('swing');
+      void jtag.offsetWidth;
+      jtag.classList.add('swing');
+    }
+  }
+  function setFlow(i) {
+    if (i === fActive) return;
+    fActive = i;
+    fsteps.forEach((s, k) => s.classList.toggle('active', k === i));
+    const n = Number(fsteps[i].dataset.screen);
+    screens.forEach((s) => s.classList.toggle('show', Number(s.dataset.screen) === n));
+  }
+  function setSection() {
+    const mid = innerHeight / 2;
+    let idx = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) idx = i; });
+    if (idx === secActive) return;
+    secActive = idx;
+    railButtons.forEach((b, k) => b.setAttribute('aria-current', k === idx ? 'true' : 'false'));
+    hudPos.textContent = (idx + 1) + ' / ' + sections.length;
+    hudName.textContent = sections[idx].dataset.section;
+  }
+
+  let queued = false;
+  function update() {
+    queued = false;
+    setJourney(pick(jsteps));
+    setFlow(pick(fsteps));
+    setSection();
+  }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  // The loan countdown ticks, like MeetupCountdownService does on Home
+  const timer = document.getElementById('loan-timer');
+  let remain = 2 * 86400 + 23 * 3600 + 59 * 60 + 41;
+  setInterval(() => {
+    if (document.hidden || fActive !== fsteps.length - 1) return;
+    remain = Math.max(0, remain - 1);
+    const d = Math.floor(remain / 86400), h = Math.floor(remain % 86400 / 3600), m = Math.floor(remain % 3600 / 60), s = remain % 60;
+    timer.textContent = d + 'd ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }, 1000);
+
+  // Presenter timer: T starts a 10 minute countdown, T again hides and resets it
+  const clock = document.getElementById('clock');
+  let clockStart = 0, clockId = 0;
+  function renderClock() {
+    const left = 600 - Math.floor((Date.now() - clockStart) / 1000);
+    const a = Math.abs(left);
+    clock.textContent = (left < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+    clock.classList.toggle('warn', left <= 60 && left >= 0);
+    clock.classList.toggle('over', left < 0);
+  }
+  function toggleClock() {
+    if (clock.hidden) { clock.hidden = false; clockStart = Date.now(); renderClock(); clockId = setInterval(renderClock, 250); }
+    else { clock.hidden = true; clearInterval(clockId); }
+  }
+})();
+</script>
+
+</body>
+</html>
