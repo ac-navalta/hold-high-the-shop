@@ -12,7 +12,7 @@ We present from the Slides deck. Every slide's speaker notes hold its full lines
 | Time | Part | Speaker | Slides |
 |---|---|---|---|
 | 0:00 – 0:40 | Hook | Speaker 1 | Mika needs a laptop hub |
-| 0:40 – 1:45 | Problem | Speaker 1 | Group chats; then "Need it for a week? Borrow it. Got one in your drawer? Pass it on." |
+| 0:40 – 1:45 | Problem | Speaker 1 | Group chats; then "Need it for a week? Borrow it. Got one in your drawer? Lend it out." |
 | 1:45 – 2:45 | Solution: the app | Speaker 2 | Hold High The Shop; Three ways to pass it on |
 | 2:45 – 3:25 | SDG 12 | Speaker 3 | 12 |
 | 3:25 – 5:25 | Features: the four headliners | Speaker 3 | One slide each, 30 seconds each |
@@ -55,7 +55,7 @@ So students buy things they need once, while perfectly good things sit in drawer
 
 *[next slide]* What if Mika could just ask? **Need it for a week? Borrow it.**
 
-*[click]* And what if Paolo could just offer? **Got one in your drawer?** *[click]* **Pass it on.**
+*[click]* And what if Paolo could just offer? **Got one in your drawer?** *[click]* **Lend it out.**
 
 > Hand off: "[Speaker 2] will show you what we built."
 
