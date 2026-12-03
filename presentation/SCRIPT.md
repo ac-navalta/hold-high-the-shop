@@ -1,185 +1,233 @@
-# Hold High The Shop: final showcase plan and script
+# Hold High The Shop: pitch script
 
-CC17 Mobile Application Development and Design, final exam showcase.
-Team of 5, hard limit 10 minutes plus Q&A. Speakers are placeholders (Speaker 1 to 5, alphabetical by last name on the scoresheet). Swap in names when you rehearse.
+CC17 Mobile Application Development and Design, final showcase.
+Team of 5, hard limit 10 minutes, then Q&A. Speakers are placeholders (Speaker 1 to 5). Put your names in before you rehearse.
 
-The rubric takes a presenter's Confidence score to 0 if anyone reads from a kodigo, so this script is for rehearsal. On the day, speak from the cue lines (the bold first line of each beat) and the deck on screen. Don't hold paper.
+This is a business pitch, not a feature tour. It follows two students, Mika and Paolo, from a problem to a loan to a bigger vision. Every section answers one question an investor would ask: *what's broken, who has the problem, what did you build, does it work, why you, why it matters, where it goes.*
 
-## What the panel scores, and where we earn it
+The rubric gives 0 for Confidence if anyone reads from a kodigo, so this script is for rehearsal only. On the day, each speaker works from the **cue line** (the bold first line of each beat) and the screen.
+
+## The story in one paragraph
+
+Mika needs a laptop hub for one afternoon, her thesis defense. Buying one makes no sense. Paolo, two buildings away, has one in a drawer. Today they'd never find each other, and if they did, a Facebook group gives them no reason to trust each other. Hold High The Shop connects them: a marketplace only for verified UC students, where you can sell, lend or swap what you no longer use. In the demo, Paolo lends Mika his hub, and the panel watches the whole deal happen, from posting to handover to rating. We close on the vision: a campus, then a university town, that passes things on.
+
+## Rubric map
 
 | Rubric line | Where we earn it |
 |---|---|
-| Presentation introduction (hook and why we built it) | Beat 1: the one-term calculator. Beat 2: why existing options fail on campus. |
-| Confidence | Five clear owners, no dead air at handoffs (each speaker says the next speaker's topic), a rehearsed demo with a fallback. |
-| Graphical presentation (colour, effects, front end) | Beat 7: the design system, shown during the live demo where the panel sees the real UI. |
-| SDG feature proposals | Beat 3: SDG 12, target 12.5, with each feature mapped to it. |
-| Q&A | The prepared answers at the end of this file. Every speaker reads all of them. |
-| Error handling | Live demo shows errors handled on purpose (blocked email, blocked item, wrong code). Beat 6: tests and fallbacks. |
+| Introduction (hook and why we built it) | Cold open: Mika's thesis defense and Paolo's drawer. |
+| Confidence | Each speaker owns one chapter and hands off by name. The demo is a story the drivers can tell from memory. |
+| Graphical presentation | The demo shows the real app on two emulators, side by side. The pitch on screen uses the app's own colours and type. |
+| SDG feature proposals | Impact chapter: SDG 12, target 12.5, and what we'd measure. |
+| Q&A | Prepared answers at the end. Everyone reads all of them. |
+| Error handling | The demo shows the app refusing three things on purpose: a Gmail sign-up, a prohibited item, a wrong handover code. |
 
-## Timing at a glance (10:00 max)
+## Run of show (10:00)
 
-| Time | Beat | Speaker | Screen |
+| Time | Chapter | Speaker | On screen |
 |---|---|---|---|
-| 0:00 – 1:00 | 1. Hook: one calculator, one term | Speaker 1 | Deck: hero |
-| 1:00 – 1:50 | 2. The problem on campus | Speaker 1 | Deck: problem |
-| 1:50 – 2:50 | 3. Our answer and SDG 12 | Speaker 2 | Deck: sell, lend, swap; SDG 12 |
-| 2:50 – 6:50 | 4. Live demo | Speaker 3 drives phone A, Speaker 4 drives phone B, Speaker 2 narrates | Phones mirrored |
-| 6:50 – 7:50 | 5. Trust and safety | Speaker 4 | Deck: safety |
-| 7:50 – 8:40 | 6. Built for Android, tested | Speaker 5 | Deck: under the hood |
-| 8:40 – 9:20 | 7. Designed for students | Speaker 3 | Deck: design |
-| 9:20 – 10:00 | 8. Close | Speaker 1 | Deck: close |
+| 0:00 – 0:50 | 1. Cold open: Mika and Paolo | Speaker 1 | Pitch: opening |
+| 0:50 – 1:40 | 2. The problem | Speaker 1 | Pitch: problem |
+| 1:40 – 2:20 | 3. The opportunity | Speaker 2 | Pitch: opportunity |
+| 2:20 – 3:10 | 4. Our solution | Speaker 2 | Pitch: solution, then one calculator |
+| 3:10 – 6:50 | 5. Demo: a loan in three acts | Speakers 3 and 4 on the emulators, Speaker 2 tells the story | Two emulators |
+| 6:50 – 7:40 | 6. Why it wins | Speaker 5 | Pitch: comparison |
+| 7:40 – 8:40 | 7. Impact | Speaker 5 | Pitch: SDG 12 |
+| 8:40 – 9:40 | 8. Vision close | Speaker 1 | Pitch: vision, then close |
+| 9:40 – 10:00 | Buffer | | |
 
-Keep a 20-second buffer: if the demo runs long, Speaker 3 cuts beat 7 to one sentence ("and the whole app runs on one UC green palette, Poppins type and 48dp touch targets").
+---
 
-## Beat 1. Hook: one calculator, one term (Speaker 1, 0:00 – 1:00)
+## 1. Cold open: Mika and Paolo (Speaker 1, 0:00 – 0:50)
 
-**Cue: "Raise your hand if you bought something for one subject and never used it again."**
+**Cue: "This is Mika."**
 
-> Raise your hand if you bought something for one subject and never used it again. A lab gown. A T-square. A Casio fx-991EX.
+> This is Mika. She's a CITCS student, and next week is her thesis defense. Her laptop only has USB-C, and the projector in the defense room needs HDMI. So she needs a laptop hub. For one afternoon.
 >
-> That calculator costs over a thousand pesos. Most of us need it for one or two terms. Then it sits in a drawer, while a freshman two buildings away buys a brand-new one.
+> She could buy one. But it's a thousand pesos or more for something she'll use once, and then it goes in a drawer.
 >
-> Multiply that by every uniform, reviewer, breadboard and textbook on this campus. That's a lot of money and a lot of stuff that never gets a second life.
+> Now meet Paolo. Two buildings away. He bought that exact hub for his own defense last year. It's been in his drawer ever since.
 >
-> We're [team name], and we built **Hold High The Shop**: a marketplace only for verified UC students, where you can sell, lend or swap what you no longer need. Our tagline is the whole idea: *pass it on.*
-
-## Beat 2. The problem on campus (Speaker 1, 1:00 – 1:50)
-
-**Cue: "So why don't students already do this?"**
-
-> We already try. We post in Facebook groups and group chats. But three things go wrong.
+> Mika needs it. Paolo doesn't. And on this campus, right now, they will never find each other.
 >
-> One: you don't know who's on the other end. Anyone can join those groups.
-> Two: there's no way to lend. If you only need a laptop hub for your thesis defense, you have to buy it.
-> Three: deals fall apart. No one agrees on a place, people don't show up, and there's no record of who handed what to whom.
+> That's why we built **Hold High The Shop**.
+
+*Delivery: slow down on "for one afternoon" and "in his drawer". Pause after "never find each other".*
+
+## 2. The problem (Speaker 1, 0:50 – 1:40)
+
+**Cue: "Students already try to trade. It keeps going wrong."**
+
+> Students already try. We post in Facebook groups and block chats. But those were built for strangers, not classmates. Three things break.
 >
-> [Speaker 2] will show you how we fixed each one.
-
-## Beat 3. Our answer and SDG 12 (Speaker 2, 1:50 – 2:50)
-
-**Cue: "Three ways to pass something on: sell, lend, swap."**
-
-> Hold High The Shop gives you three ways to pass something on.
+> **Trust.** Anyone can join. You don't know if the other person is a student, or who they are.
 >
-> **Sell** it at your price, or list it for free. **Lend** it by the day, with a longest-loan limit you choose, so one calculator can serve a whole block. **Swap** it, item for item, with no money at all.
+> **Access.** You can only buy. There's no way to borrow something for a week, so people buy things they need once.
 >
-> This is our answer to **UN Sustainable Development Goal 12, responsible consumption and production**, and specifically **target 12.5: substantially reduce waste generation through prevention, reduction, recycling and reuse.**
+> **Follow-through.** No agreed place, no-shows, and no record of who handed what to whom.
 >
-> Every sale, loan and swap is reuse. Every loan is one less purchase. And free listings let graduating students hand their reviewers straight to incoming freshmen.
+> The result: students spend money on things they need for one term, and perfectly good items sit in drawers.
 >
-> Now let's show you the real app. [Speaker 3] and [Speaker 4] are on two phones, signed in as two different students.
+> [Speaker 2] will show you how big that gap is.
 
-## Beat 4. Live demo (2:50 – 6:50)
+## 3. The opportunity (Speaker 2, 1:40 – 2:20)
 
-Phone A = Speaker 3 (the seller or lender). Phone B = Speaker 4 (the buyer or borrower). Speaker 2 narrates so the drivers can focus on their screens. Before you start, both phones are signed in, mirrored, on Wi-Fi, with Do Not Disturb on, and the demo listings from `docs/TEAM_DEMO_DATA.md` are posted.
+**Cue: "Every term, the same things change hands."**
 
-| Time | Phone | Do this | Narrator says |
-|---|---|---|---|
-| 2:50 | A | Sign-up screen. Type `student@gmail.com`. | "First, only UC students get in. A Gmail address is refused on the spot." |
-| 3:10 | A | Show signed-in Home. | "With a `@students.uc-bcf.edu.ph` email, you verify through UC Outlook and land on Home." |
-| 3:20 | A | Post an item. Add a photo, title it "Disposable Vape 5000 Puffs". Tap Post. | "Every listing passes a safety gate before it goes live. Vapes, alcohol, leaked exams are blocked, with the rule it breaks." |
-| 3:45 | A | Change it to a real item, e.g. the USB-C hub, Lend, ₱40 a day, 7 days, tag CITCS. Post. | "A real item goes through. You can tag the colleges it's for." Point at the posted celebration. |
-| 4:15 | B | Market tab. Filter CITCS, then search "hub". | "On another phone, a CITCS student filters for their college. Tagged items rank first." |
-| 4:35 | B | Open the hub. Tap Message, then Borrow for 3 days. | "They can chat first, then borrow it for three days. Their handover code stays locked until the lender accepts." |
-| 5:00 | A | Open the notification. Review request, Accept. | "The lender accepts, and the borrower immediately gets a random 4-digit handover code." |
-| 5:15 | B | Show the code. In chat, tap +, Propose meetup change, pick UC Main Library. | "Need a different spot? Propose it in chat." |
-| 5:35 | A | Tap Confirm change on the proposal card. | "Confirmed. The schedule and the reminders update on both phones." |
-| 5:50 | A | Enter code. Type a wrong code first, then the right one. | "At the meetup the lender types the borrower's code. A wrong code is refused. The right one starts the loan." |
-| 6:15 | B | Home: show the live countdown for the loan. | "The borrower sees the loan counting down on Home, and gets a reminder before it's due." |
-| 6:30 | B then A | I've returned it, then Confirm returned, then rate. | "Return, confirm, and both rate each other. That rating builds a reliability score no one can edit." |
-
-**If the demo breaks:** don't troubleshoot on stage. Speaker 2 says "Let me show you that step on screen" and scrolls the HTML pitch to the "How a deal works" section, which shows the same flow as phone screens. Then carry on.
-
-**If you're running long at 6:30:** skip the return and ratings and say "returning and rating works the same way."
-
-## Beat 5. Trust and safety (Speaker 4, 6:50 – 7:50)
-
-**Cue: "Safety isn't a feature we added. It's the reason the app works."**
-
-> Safety is the reason this works on a campus. Four layers:
+> Every term, the same things change hands. Uniforms. Lab gowns. Calculators. Drafting tools. Textbooks and reviewers. Students need them for a term or a subject, then they're done with them.
 >
-> 1. **Only verified UC students.** Sign-up checks the university email domain, then email verification through UC Outlook.
-> 2. **A prohibited-item gate.** A local filter checks the title and description against UC marketplace rules, and a Gemini Flash-Lite check looks at the photo too, so a vape photographed and labelled "pencil case" is still caught. If that check is offline, the listing is flagged for an admin instead of slipping through.
-> 3. **Community reports.** When three different students report a listing, it's hidden from the market and goes to review automatically. Reporters stay anonymous.
-> 4. **An admin web portal.** Moderators see the AI safety log, approve or remove listings, post campus announcements, and every action lands in an audit trail.
+> UC alone has well over ten thousand students. And Baguio is a university town, with more than twenty colleges and universities.
 >
-> And the handover code means no one can claim an item changed hands when it didn't.
+> Here's the insight we built on: **students don't need to own these things. They need them for a term.**
 
-## Beat 6. Built for Android, and tested (Speaker 5, 7:50 – 8:40)
+*Sources, if asked: UC is listed with 10,000 to 15,000 students by uniRank, and around 21,000 across all levels on Wikipedia. Inquirer (2018) counted 22 tertiary institutions in Baguio. Say "well over ten thousand", never a precise number.*
 
-**Cue: "Under the hood, it's a native Android app in Kotlin."**
+## 4. Our solution (Speaker 2, 2:20 – 3:10)
 
-> It's native Android, written in Kotlin, from Android 7 (API 24) up.
+**Cue: "Hold High The Shop is the trusted marketplace for UC students."**
+
+> Hold High The Shop is the trusted marketplace for UC students. It makes three promises.
 >
-> It uses the Android components we learned this term: Activities for each screen; a bound Service that drives the live meetup and loan countdown; Broadcast Receivers for deal alerts, network changes, and rescheduling reminders after a reboot; WorkManager to sync in the background; AlarmManager for due-date reminders; and Room, so the app still opens offline. Firebase Auth and Firestore handle accounts and data.
+> **Only UC students.** You sign up with your UC email and verify it. No strangers.
 >
-> For error handling: every form names the problem and the fix. If you go offline, a banner tells you, and the app syncs when you're back. Firestore security rules stop tampering on the server, so a client can't edit its own report count or post into a closed chat.
+> **Lend, not just sell.** Lend by the day, sell, swap item for item, or give it away for free.
 >
-> We back this with **62 automated unit tests** plus Firestore rules tests, covering the safety gate, email validation, handover codes, price negotiation and meetup changes.
-
-## Beat 7. Designed for students (Speaker 3, 8:40 – 9:20)
-
-**Cue: "We designed it to feel like UC."**
-
-> We built the look around UC green, with a cream background and mint accents, and Poppins type throughout. Tap targets are at least 48dp, so it's easy to use one-handed between classes.
+> **Every handover confirmed.** Meetups happen at places on campus, and each exchange is sealed with a code, so there's a record.
 >
-> Motion has a job: a spring photo carousel, pull to refresh, and a celebration stamp when you post an item, so you know it worked. Empty screens always tell you what to do next.
-
-## Beat 8. Close (Speaker 1, 9:20 – 10:00)
-
-**Cue: "That calculator doesn't have to sit in a drawer."**
-
-> So, back to that calculator. With Hold High The Shop, it doesn't sit in a drawer. It gets lent to a classmate, sold to a freshman, swapped for an Arduino kit. Verified students, safe meetups on campus, and a record of every handover.
+> *(Scroll to the calculator.)* Here's what that looks like over time. One calculator: lent for midterms, sold to a freshman, then swapped for an Arduino kit. Four students used it. Only one ever bought it new.
 >
-> Less waste, lower costs, and a campus that passes things on. That's SDG 12 at UC.
+> Let's show you. [Speaker 3] is Paolo. [Speaker 4] is Mika.
+
+## 5. Demo: a loan in three acts (3:10 – 6:50)
+
+Two emulators side by side on the projector: **Paolo** on the left (Speaker 3 drives), **Mika** on the right (Speaker 4 drives). Speaker 2 tells the story, so the drivers can watch their screens. Drivers may say their character's lines ("I'll accept that") to keep it lively.
+
+Before you start: Paolo's emulator is signed out on the sign-in screen; Mika's is signed in to a verified UC account and sitting on Home. Setup and preparation are in [`EMULATOR_SETUP.md`](EMULATOR_SETUP.md).
+
+### Act one: Paolo clears his drawer (3:10 – 4:20)
+
+**Narrator cue: "Act one. Paolo clears his drawer."**
+
+| Who | What happens on screen | What the narrator says |
+|---|---|---|
+| Paolo | Sign-in screen (his emulator starts signed out). Type `paolo@gmail.com` and his password, tap Sign in. The app refuses it. | "First, Paolo has to prove he's a UC student. A Gmail address doesn't get in." |
+| Paolo | Change the email to his UC address and sign in. Home opens. | "With his verified UC Outlook email, he's in." |
+| Paolo | Post an item. Title it "Disposable Vape 5000 Puffs". Post. The Prohibited Item Notice appears. | "And the market protects itself. Try to post something that doesn't belong on campus, and it's stopped before anyone sees it, with the exact rule it breaks." |
+| Paolo | Post the real hub: Lend, ₱40 a day, up to 7 days, tag CITCS, meetup UC Student Lounge. The posted celebration plays. | "Now the real thing. Paolo lends his hub: forty pesos a day, up to a week, for CITCS students. Posted in under a minute." |
+
+### Act two: Mika finds what she needs (4:20 – 5:40)
+
+**Narrator cue: "Act two. Mika finds what she needs."**
+
+| Who | What happens on screen | What the narrator says |
+|---|---|---|
+| Mika | Market. Filter CITCS, search "hub". Open Paolo's listing. | "Mika filters for CITCS. Paolo's hub is right there, from a verified student, with photos and a meetup spot." |
+| Mika | Tap Message. Send "hi! pwede ko hiramin for my defense?" | "She asks first." |
+| Paolo | Notification arrives. Reply inline from the notification: "sure!" | "Paolo answers straight from the notification." |
+| Mika | Tap Borrow, pick 3 days. The total shows ₱120. Send. Her code is still locked. | "She borrows it for three days. A hundred and twenty pesos, paid in person. Her handover code stays locked until Paolo says yes." |
+| Paolo | Review request, Accept. | "Paolo accepts." |
+| Mika | Her 4-digit handover code appears. | "And now Mika's phone, and only Mika's phone, shows a handover code." |
+| Mika | In chat, tap +, Propose meetup change, UC Main Library. | "One problem: Mika has class near the library. So she proposes a new spot, right in the chat." |
+| Paolo | Confirm change. | "Paolo confirms. The meetup and both reminders move automatically." |
+
+### Act three: the handover (5:40 – 6:50)
+
+**Narrator cue: "Act three. The handover."**
+
+| Who | What happens on screen | What the narrator says |
+|---|---|---|
+| Paolo | Enter code. Type a wrong code first. It's refused. | "They meet at the library. Paolo asks for Mika's code. Get it wrong, and the app won't accept it." |
+| Paolo | Type the right code. The loan starts. | "The right code, and the loan begins. Now there's a record that the hub changed hands." |
+| Mika | Home: the live loan countdown. | "Mika sees exactly when it's due back, and the app will remind her." |
+| Mika, then Paolo | "I've returned it", then "Confirm returned". Paolo keeps the listing open. Both rate 5 stars. | "Defense done, hub returned, and they rate each other. Paolo keeps it listed for the next student." |
+
+**Narrator closes the demo:** "Mika didn't buy a hub she'd use once. Paolo earned a hundred and twenty pesos from his drawer. And one less hub was bought. [Speaker 5]."
+
+**If the demo stalls:** don't troubleshoot on stage. The narrator says "Let me show you the rest of the story on screen", switches to the pitch, and scrolls to "The same story, frame by frame". Carry on from the same act.
+
+**If you're running long at 6:30:** skip the return and ratings. Say "and when it comes back, they rate each other."
+
+## 6. Why it wins (Speaker 5, 6:50 – 7:40)
+
+**Cue: "So why would students switch from the group chats they already use?"**
+
+> So why would students switch from the group chats they already use? Because group chats were never built for this.
 >
-> We're [team name]. Thank you, and we're happy to take your questions.
+> In a group chat you don't know who you're dealing with. Here, everyone is a verified UC student. There, you can only buy. Here, you can lend, swap or give away. There, anything gets posted. Here, prohibited items are stopped, and if three students report a listing, it's pulled for review. There, deals vanish. Here, every handover is confirmed and every student builds a rating.
+>
+> And it's real. It's a working Android app with 62 automated tests passing, and a web portal where moderators review reports.
 
-## Handoffs (say the next topic, never "uh, next")
+## 7. Impact (Speaker 5, 7:40 – 8:40)
 
-- 1 to 2: "[Speaker 2] will show you how we fixed each one."
-- 2 to demo: "[Speaker 3] and [Speaker 4] are on two phones…"
-- Demo to 4: Speaker 2 says "So how do we keep this safe? [Speaker 4]."
-- 4 to 5: "And that's all built natively. [Speaker 5]."
-- 5 to 3: "Finally, how it looks and feels. [Speaker 3]."
-- 3 to 1: "[Speaker 1] to wrap up."
+**Cue: "Every loan is a purchase that never happened."**
+
+> Every loan is a purchase that never happened. Every sale and every swap keeps an item in use.
+>
+> That's UN Sustainable Development Goal 12, responsible consumption and production. Specifically target 12.5: *substantially reduce waste generation through prevention, reduction, recycling and reuse.* Lending is prevention. Selling and swapping are reuse. Free listings, like graduating students handing reviewers to freshmen, are reduction.
+>
+> Because every exchange is confirmed with a code, we can measure this honestly: items kept in use, purchases avoided, and pesos students saved.
+>
+> [Speaker 1] will tell you where this goes next.
+
+## 8. Vision close (Speaker 1, 8:40 – 9:40)
+
+**Cue: "We're starting at UC."**
+
+> We're starting at UC, because trust starts with a community you already belong to.
+>
+> But Baguio is a university town. More than twenty campuses, the same uniforms, the same calculators, the same drawers. Any school with a student email can have its own verified market.
+>
+> Next term, Mika will be the one lending. Her calculator, her lab gown, her hub. That's the whole idea.
+>
+> We're [team name]. This is **Hold High The Shop**. Pass it on.
+>
+> Thank you. We're happy to take your questions.
+
+---
+
+## Handoffs (always say the next person's name and topic)
+
+- 1 to 2: "[Speaker 2] will show you how big that gap is."
+- 2 to demo: "[Speaker 3] is Paolo. [Speaker 4] is Mika."
+- Demo to 5: "…and one less hub was bought. [Speaker 5]."
+- 5 to 1: "[Speaker 1] will tell you where this goes next."
 
 ## Q&A prep
 
-Answer in one or two sentences, then stop. Whoever owns the topic answers: Speaker 4 for safety, Speaker 5 for technical, Speaker 2 for SDG and product, Speaker 3 for design.
+Answer in one or two sentences, then stop. Topic owners: Speaker 2 for product and market, Speaker 4 for safety, Speaker 5 for technical and impact, Speaker 3 for design, Speaker 1 for vision.
 
-**Why only UC students?** Trust. On a closed, verified campus, you know the other person is a fellow student, and meetups happen at places you already go.
+**Product and market**
 
-**How do you check someone is a UC student?** Two steps: the email has to end in `@students.uc-bcf.edu.ph`, and you have to click the verification link we send to that inbox. Until you do, the market stays locked.
+- **Why would students use this instead of Facebook Marketplace?** Verification, lending, campus meetup spots, handover codes and moderation tied to school rules. Facebook has none of those for a campus.
+- **How will you get students to use it?** Start where the need is sharpest: the start of term, when everyone needs uniforms, gowns and tools, and graduation, when everyone has things to pass on. Begin with one college, CITCS, then grow.
+- **How big is the market?** UC alone has well over ten thousand students, and Baguio has more than twenty colleges and universities. Don't give a precise number.
+- **How would it sustain itself?** (Only if asked; it's not in the pitch.) It's free for students. Our focus is adoption and impact first; a campus partnership is the natural way to sustain it.
+- **Did you test it with real users?** It's a working prototype tested by our team with real UC accounts. Measuring real reuse is the next step. Don't quote numbers we didn't measure.
 
-**Which SDG, and how exactly?** SDG 12, target 12.5: reduce waste through prevention and reuse. Selling, lending and swapping extend an item's life. Lending prevents purchases entirely.
+**Trust and safety**
 
-**Why not just use Facebook Marketplace?** It has no verification, no lending, no campus meetup points, no handover confirmation, and no moderation tied to school rules.
+- **How do you know someone is a UC student?** Their email has to end in `@students.uc-bcf.edu.ph`, and they have to click the verification link sent to that inbox. Until then, the market stays locked.
+- **How are prohibited items stopped?** A rule filter checks the text instantly, even offline, and a Gemini Flash-Lite check reviews the text and the photos. If that check can't run, the listing is flagged for an admin, never approved silently.
+- **What if a borrowed item isn't returned?** Reminders before it's due, a "report a problem" option, and the rating stays on both profiles. A low reliability score warns future lenders.
+- **Why a 4-digit code?** It proves both students met and the item changed hands. Only the receiver sees it, and it's generated randomly (SecureRandom).
+- **How do payments work?** In person at the meetup. We don't hold money, which keeps it simple and keeps students' payment details out of the app.
+- **What does an admin see?** A web portal: reported listings with photos, the AI safety log, approve or remove (which notifies both sides), campus announcements, and an audit trail.
 
-**How does the prohibited-item check work?** Two stages. A local rule filter checks the text instantly, even offline. Then Gemini Flash-Lite reviews the text and the photo. If Gemini can't be reached, the listing isn't silently approved: it's flagged for an admin.
+**Technical** (expect at least one; this is a mobile development class)
 
-**Is the Gemini API key in the APK?** No. The app calls a relay we control, so the key isn't shipped in the app.
+- **What did you build it with?** Native Android in Kotlin, Android 7 (API 24) and up, with Firebase Auth and Firestore.
+- **Which Android components did you use?** Activities for each screen; a bound Service for the live countdown; Broadcast Receivers for deal alerts with inline reply, network changes and rescheduling after reboot; WorkManager for background sync; AlarmManager for reminders; Room for the offline cache; notifications with direct reply.
+- **How do you handle errors?** Messages that name the fix ("Enter all 4 digits"), an offline banner with automatic resync, server-side Firestore rules as the last line of defence, and 62 unit tests plus Firestore rules tests, all passing.
+- **Is the Gemini key inside the app?** No. The app calls a relay we control, which holds the key.
 
-**What happens if someone doesn't return a borrowed item?** The borrower gets reminders before it's due, the lender can report a problem, and the completed deal and the rating stay on both profiles. A low reliability score warns future lenders.
+**Design**
 
-**Why a 4-digit handover code?** It proves both students met and the item changed hands. Only the receiving student can see it, and it's made with SecureRandom, so it can't be guessed from the listing.
-
-**How do payments work?** In person at the meetup. We deliberately don't hold money, which keeps the app simple and avoids handling students' payment details.
-
-**What Android components did you use?** Activities, a bound Service for the countdown, Broadcast Receivers (deal alerts with inline reply, network state, boot and time changes), WorkManager, AlarmManager, Room, and Notifications with direct reply.
-
-**How do you handle errors?** Validation messages that name the fix, an offline banner with automatic resync, server-side Firestore rules as the last line of defence, and 62 unit tests plus rules tests.
-
-**What does the admin see?** A web portal: reported listings with their photos, the AI safety log, approve or remove (which notifies both seller and reporter), campus announcements, and an audit trail.
-
-**What would you build next?** Opening it to other universities with their own domains, and showing each student how many items they've kept in use.
-
-**Did you collect real usage data?** Be honest: say it's a prototype tested by our team with real UC accounts, and that measuring reuse is the next step. Don't quote numbers we didn't measure.
+- **Why these colours?** UC green, cream and mint, so it feels like a UC service. Poppins throughout, and touch targets of at least 48dp so it's easy to use one-handed.
 
 ## Day-before checklist
 
-- Both demo phones charged, signed in, notifications on, Do Not Disturb on, mirroring tested on the venue projector.
-- Demo listings posted from `docs/TEAM_DEMO_DATA.md`. One "vape" title ready to type.
-- The HTML pitch open in a full-screen browser tab; the backup Slides deck open in a second tab.
-- Rehearse the full run twice with a timer. Cut lines, not speed.
-- Every speaker reads the Q&A prep.
+- Run the emulator setup in [`EMULATOR_SETUP.md`](EMULATOR_SETUP.md) on the presenting laptop, and do one full demo run on it.
+- Both demo accounts verified the day before. Mika signed in and on Home; Paolo signed out on the sign-in screen. Paolo has no hub listing yet, so he can post it live.
+- The pitch open in a full-screen browser tab, and the backup Slides deck in a second tab.
+- Rehearse the full 10 minutes twice with the timer (press T in the pitch). Cut lines, not speed.
+- Everyone reads the Q&A prep.
