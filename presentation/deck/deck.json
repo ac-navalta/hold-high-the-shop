@@ -7,12 +7,12 @@
   "cover": "hook",
   "order": ["hook", "problem", "term", "product", "ways", "sdg", "f-verified", "f-lend", "f-safe", "f-handover", "demo", "close", "frames-1", "frames-2", "qa-market", "qa-safety", "qa-build"],
   "sections": {
-    "s1": {"description": "Hook: Mika needs a laptop hub for one afternoon, and Paolo has one in his drawer.", "start": "hook"},
+    "s1": {"description": "Hook: Alexis needs a laptop hub for one afternoon, and Lesly has one in her drawer.", "start": "hook"},
     "s2": {"description": "Problem: group chats can't be trusted, can't lend, and don't follow through, yet students only need things for a term.", "start": "problem"},
     "s3": {"description": "Solution: Hold High The Shop, the trusted marketplace for UC students, with four ways to pass things on.", "start": "product"},
     "s4": {"description": "SDG 12: every loan is a purchase that never happened.", "start": "sdg"},
     "s5": {"description": "Features: UC-only access, borrowing by the day, safety before posting, and confirmed handovers.", "start": "f-verified"},
-    "s6": {"description": "Live demo: Paolo lends Mika his hub, on two screens.", "start": "demo"},
+    "s6": {"description": "Live demo: Lesly lends Alexis her hub, on two screens.", "start": "demo"},
     "s7": {"description": "Close: Pass it on.", "start": "close"},
     "s8": {"description": "Backup: the demo frame by frame, and answers to likely questions.", "start": "frames-1"}
   },

@@ -1,6 +1,6 @@
 # Two emulators, one laptop: demo setup
 
-Yes, one laptop can run two Android emulators side by side. In the demo, Paolo (the lender) is on the left and Mika (the borrower) is on the right. They're two separate phones signed in to two different UC accounts, so the panel watches a real exchange between them.
+Yes, one laptop can run two Android emulators side by side. In the demo, Lesly (the lender) is on the left and Alexis (the borrower) is on the right. They're two separate phones signed in to two different UC accounts, so the panel watches a real exchange between them.
 
 Do all of this the day before, on the laptop you'll present from, and do one full rehearsal on it.
 
@@ -25,7 +25,7 @@ In Android Studio, open **Device Manager**, click **+**, then **Create Virtual D
 
 1. **Phone:** Pixel 7, or Pixel 6a if the laptop has 8 GB.
 2. **System image:** API 35, the "Google Play" image (x86_64 on Windows and Intel, arm64 on Apple silicon). Download it the first time.
-3. **Name:** call the first one `Paolo` and the second one `Mika`. The name appears in each emulator's title bar, which helps on stage.
+3. **Name:** call the first one `Lesly` and the second one `Alexis`. The name appears in each emulator's title bar, which helps on stage.
 4. Under **Additional settings**:
    - **RAM:** 2048 MB (1536 MB on an 8 GB laptop).
    - **Internal storage:** 2048 MB. The default is much larger, and two emulators at the default can fill a laptop's disk (the "Not enough space to create userdata partition" error). 2 GB is plenty for the demo.
@@ -36,7 +36,7 @@ In Android Studio, open **Device Manager**, click **+**, then **Create Virtual D
 
 ## 2. Start both and install the app
 
-1. In Device Manager, press **▶** on Paolo, wait for the home screen, then press **▶** on Mika.
+1. In Device Manager, press **▶** on Lesly, wait for the home screen, then press **▶** on Alexis.
 2. In the toolbar's device menu, choose **Select Multiple Devices…**, tick both emulators, and press **Run**. Android Studio builds the app and installs it on both.
 
 To install from a terminal instead, first find each emulator's ID:
@@ -67,13 +67,13 @@ Build on the laptop that has the team's `local.properties` (see `docs/FIREBASE_S
 
 You need two real UC student accounts, for example two teammates' `@students.uc-bcf.edu.ph` emails.
 
-1. On **Mika's** emulator, sign up with one account, using CITCS as the college. Open UC Outlook in the laptop's browser, click the verification link, then go back to the app. The market unlocks. Leave Mika **signed in, on Home**.
-2. On **Paolo's** emulator, sign up and verify the other account the same way. Leave Paolo **signed in, on Home**.
-3. So the market doesn't look empty, post a few of the other listings from `docs/TEAM_DEMO_DATA.md` from other teammates' phones or accounts. Don't post Paolo's hub; he posts it live.
+1. On **Alexis's** emulator, sign up with one account, using CITCS as the college. Open UC Outlook in the laptop's browser, click the verification link, then go back to the app. The market unlocks. Leave Alexis **signed in, on Home**.
+2. On **Lesly's** emulator, sign up and verify the other account the same way. Leave Lesly **signed in, on Home**.
+3. So the market doesn't look empty, post a few of the other listings from `docs/TEAM_DEMO_DATA.md` from other teammates' phones or accounts. Don't post Lesly's hub; she posts it live.
 
 ## 5. Put the photos and text in place
 
-**Photos.** Drag an image file onto an emulator window and it's saved to that emulator's Downloads. Drop onto **Paolo's** emulator:
+**Photos.** Drag an image file onto an emulator window and it's saved to that emulator's Downloads. Drop onto **Lesly's** emulator:
 
 - a photo of a USB-C hub (the real one, if a teammate has one);
 - any second photo, in case you have time to show the vape block live.
@@ -91,7 +91,7 @@ sure!
 ## 6. Arrange the screen
 
 1. Plug the laptop into the projector and press **Win + P** → **Duplicate**, so the room sees exactly what you see. On a Mac: System Settings → Displays → Mirror.
-2. Snap Paolo's window to the left half (**Win + ←**) and Mika's to the right (**Win + →**). Each emulator scales to fit.
+2. Snap Lesly's window to the left half (**Win + ←**) and Alexis's to the right (**Win + →**). Each emulator scales to fit.
 3. Turn on Do Not Disturb (Windows: Focus) so no laptop pop-ups appear mid-demo.
 4. Plug in the charger and close other apps, especially browsers with many tabs. Keep only the deck open.
 5. Switch between the deck and the emulators with **Alt + Tab**.
@@ -102,7 +102,7 @@ sure!
 
 Run the whole demo from `SCRIPT.md` once on this laptop. Afterwards, put everything back the way the demo expects it:
 
-- **Listing:** when Paolo confirms the return, choose **Pause listing** rather than **Keep listed**, so the rehearsal hub leaves the market. Then on the day, Paolo posts a fresh one live.
+- **Listing:** when Lesly confirms the return, choose **Pause listing** rather than **Keep listed**, so the rehearsal hub leaves the market. Then on the day, Lesly posts a fresh one live.
 - **Chats:** finished chats close and move to Completed by themselves.
 
 ## On the day
@@ -117,7 +117,7 @@ Run the whole demo from `SCRIPT.md` once on this laptop. Afterwards, put everyth
 |---|---|
 | The emulator won't start and mentions a hypervisor or HAXM | Turn on Windows Hypervisor Platform (see above) and virtualization in the BIOS. |
 | Both run, but everything is slow | Lower each emulator's RAM to 1536 MB, close other apps, and make sure Graphics is set to Hardware. |
-| The second emulator freezes the laptop | Run Paolo on the emulator and Mika on a real phone. Mirror the phone with [scrcpy](https://github.com/Genymobile/scrcpy) (free, over USB) and snap its window to the right. |
+| The second emulator freezes the laptop | Run Lesly on the emulator and Alexis on a real phone. Mirror the phone with [scrcpy](https://github.com/Genymobile/scrcpy) (free, over USB) and snap its window to the right. |
 | "Not enough space to create userdata partition" | Edit the device, set Internal storage to 2048 MB and SD card to None, then Wipe Data and start it again. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | Uninstall the app from that emulator first, then install again. |
 | No notifications arrive | Allow notifications for the app (step 3), and check the other emulator is online. |
