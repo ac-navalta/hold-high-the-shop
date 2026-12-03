@@ -1,0 +1,29 @@
+<section id="qa-build" class="appendix">
+<h2 class="title">Questions on the technical side</h2>
+<div class="qa-build">
+<div class="qa-left">
+<div class="qa-item"><p class="sub t-green">What did you build it with?</p><p class="qa-a">Native Android in Kotlin, Android 7 (API 24) and up, with Firebase Auth and Firestore.</p></div>
+<div class="qa-item"><p class="sub t-green">How do you handle errors?</p><p class="qa-a">Messages that name the fix, an offline banner with resync, Firestore rules on the server, and 62 unit tests plus rules tests, all passing.</p></div>
+<div class="qa-item"><p class="sub t-green">Is the Gemini key in the app?</p><p class="qa-a">No. The app calls a relay we control, which holds the key.</p></div>
+</div>
+<table class="comp" style="width:888px">
+<tr class="comp-head"><th style="width:42%">Component</th><th>What it does here</th></tr>
+<tr><td>Activities</td><td>One for each screen</td></tr>
+<tr><td>Bound Service</td><td>Live loan countdown</td></tr>
+<tr><td>Broadcast Receivers</td><td>Deal alerts, network, reboot</td></tr>
+<tr><td>WorkManager</td><td>Background sync</td></tr>
+<tr><td>AlarmManager</td><td>Reminders</td></tr>
+<tr><td>Room</td><td>Offline cache</td></tr>
+<tr><td>Notifications</td><td>Direct reply</td></tr>
+</table>
+</div>
+<aside>Appendix. Owner: Speaker 5 for technical.
+
+What did you build it with? Native Android in Kotlin, Android 7 (API 24) and up, with Firebase Auth and Firestore.
+
+Which Android components did you use? Activities for each screen; a bound Service for the live countdown; Broadcast Receivers for deal alerts with inline reply, network changes and rescheduling after reboot; WorkManager for background sync; AlarmManager for reminders; Room for the offline cache; notifications with direct reply.
+
+How do you handle errors? Messages that name the fix (“Enter all 4 digits”), an offline banner with automatic resync, server-side Firestore rules as the last line of defence, and 62 unit tests plus Firestore rules tests, all passing.
+
+Is the Gemini key inside the app? No. The app calls a relay we control, which holds the key.</aside>
+</section>

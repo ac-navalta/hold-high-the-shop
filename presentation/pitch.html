@@ -1,0 +1,1087 @@
+<title>Hold High The Shop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#F9F6E7">
+<meta name="description" content="Pitch for Hold High The Shop, the trusted marketplace where UC students sell, lend and swap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Layout concept: a business pitch told as a story. Two students, Mika and Paolo, carry it from the problem to a loan
+   to a vision. Cream ground for argument, full-bleed UC green for the moments that carry the thesis (demo, impact,
+   close). One authored moment: a manila item tag that is stamped each time something is passed on.
+   Phone screens are rebuilt from the app's own layouts and strings.
+   Single committed look on purpose: a projector must render the same whatever the laptop's OS theme is. */
+:root {
+  color-scheme: light;
+  /* App palette, from app/src/main/res/values/colors.xml */
+  --green: #07683B;
+  --green-deep: #05512E;
+  --cream: #F9F6E7;
+  --mint: #C1D9CE;
+  --mint-light: #E4EFEA;
+  --amber: #E4A11B;
+  --swap-bg: #FFF5DF;
+  --swap-ink: #8A5A00;
+  --ink: #1A1A1A;
+  --ink-2: #57594F;
+  --on-green: #FFFFFF;
+  --on-green-2: #C9DCD1;
+  --rule: #E2DDC9;
+  --danger: #C62828;
+  --danger-bg: #FDECEA;
+  --white: #FFFFFF;
+  /* The tag is manila card stock */
+  --manila: #EFDDAA;
+  --manila-edge: #D9C185;
+  --manila-ink: #2B2410;
+  --manila-ink-2: #5A4C22;
+  --string: #9C8452;
+
+  --display: "Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+  --body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --t-small: 0.875rem;
+  --t-body: 1.125rem;
+  --t-lead: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem);
+  --t-h3: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+  --t-h2: clamp(2.3rem, 1.6rem + 3vw, 4.25rem);
+  --t-h1: clamp(3.6rem, 2rem + 8vw, 9.5rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow: 0 18px 40px -18px rgba(5, 81, 46, 0.35), 0 4px 10px -4px rgba(5, 81, 46, 0.18);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(7, 104, 59, 0.15);
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--amber); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+a { color: inherit; text-underline-offset: 0.2em; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; font-weight: 750; }
+h2 { font-size: var(--t-h2); line-height: 0.98; letter-spacing: -0.03em; font-variation-settings: "wdth" 82; }
+h3 { font-size: var(--t-h3); line-height: 1.1; letter-spacing: -0.02em; font-variation-settings: "wdth" 88; }
+p { margin: 0; }
+.lead { font-size: var(--t-lead); line-height: 1.5; max-width: 34ch; color: var(--ink-2); }
+.note { font-size: var(--t-small); color: var(--ink-2); }
+
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 700px) {
+  .wrap { padding-left: max(48px, env(safe-area-inset-left, 0px)); padding-right: max(72px, env(safe-area-inset-right, 0px)); }
+}
+section { position: relative; }
+.beat { padding-block: clamp(64px, 10vh, 120px); }
+@media (min-width: 900px) and (min-height: 600px) {
+  .beat { min-height: 100svh; display: flex; align-items: center; }
+  .beat > .wrap { flex: 1; }
+}
+.green { background: var(--green); color: var(--on-green); }
+.green .lead, .green .note { color: var(--on-green-2); }
+
+/* ---------- Tag (shared) ---------- */
+.tag-rig { position: relative; width: min(320px, 78vw); padding-top: 92px; }
+.tag-string { position: absolute; left: 50%; top: 0; width: 2px; height: 104px; background: var(--string); transform: translateX(-50%); }
+.tag-string::before { content: ""; position: absolute; left: 50%; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--green-deep); transform: translateX(-50%); }
+.green .tag-string::before { background: var(--cream); }
+.tag-wrap { transform-origin: 50% 0; filter: drop-shadow(0 20px 22px rgba(5, 81, 46, 0.22)); }
+.tag {
+  position: relative;
+  background: var(--manila);
+  color: var(--manila-ink);
+  border-radius: 14px;
+  padding: 58px 26px 24px;
+  clip-path: polygon(22% 0, 78% 0, 100% 13%, 100% 100%, 0 100%, 0 13%);
+  box-shadow: inset 0 0 0 2px var(--manila-edge);
+}
+.tag-hole { position: absolute; left: 50%; top: 18px; width: 22px; height: 22px; border-radius: 50%; background: var(--cream); box-shadow: inset 0 0 0 4px #C7AE6E; transform: translateX(-50%); }
+.green .tag-hole { background: var(--green); }
+.tag-item { font-family: var(--display); font-weight: 750; font-size: 1.9rem; line-height: 1; letter-spacing: -0.02em; font-variation-settings: "wdth" 85; }
+.tag-kind { font-size: 0.95rem; margin-top: 6px; color: var(--manila-ink-2); }
+.tag-rule { height: 0; border-top: 2px dashed #C7AE6E; margin: 16px 0 12px; }
+.tag-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; }
+.tag-row b { font-weight: 600; text-align: right; }
+.tag-now { margin-top: 14px; font-size: 0.9rem; color: var(--manila-ink-2); min-height: 1.6em; }
+.tag-now b { color: var(--manila-ink); font-weight: 600; }
+.stamps { display: grid; gap: 10px; margin-top: 14px; }
+.slot { border-bottom: 1.5px dashed #C7AE6E; padding-bottom: 4px; min-height: 2.4rem; display: flex; align-items: end; }
+.stamp {
+  --r: -3deg;
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 2.5px solid var(--green);
+  border-radius: 8px;
+  color: var(--green);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  opacity: 0;
+  transform: scale(1.35) rotate(var(--r));
+  transition: opacity 120ms linear, transform 420ms var(--ease-out);
+}
+.slot:nth-child(2) .stamp { --r: 2deg; }
+.slot:nth-child(3) .stamp { --r: -1.5deg; }
+.stamp.on { opacity: 1; transform: scale(1) rotate(var(--r)); }
+.stamp-verb { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: -0.01em; }
+.stamp-code { font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+@keyframes swing { 0% { transform: rotate(0); } 22% { transform: rotate(-7deg); } 48% { transform: rotate(4deg); } 72% { transform: rotate(-1.6deg); } 100% { transform: rotate(0); } }
+@keyframes arrive { 0% { transform: rotate(-14deg); } 35% { transform: rotate(8deg); } 62% { transform: rotate(-3deg); } 84% { transform: rotate(1deg); } 100% { transform: rotate(0); } }
+.tag-wrap.swing { animation: swing 900ms var(--ease-out); }
+.arrive .tag-wrap { animation: arrive 1500ms var(--ease-out) 300ms both; }
+
+/* ---------- People ---------- */
+.person { display: flex; gap: 14px; align-items: center; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex: none; font-family: var(--body); font-weight: 700; font-size: 1.3rem; }
+.avatar.mika { background: var(--mint); color: var(--green-deep); }
+.avatar.paolo { background: var(--green); color: var(--on-green); }
+.person > div b { display: block; font-weight: 600; font-size: 1.15rem; line-height: 1.3; }
+.person > div span { color: var(--ink-2); font-size: 0.95rem; line-height: 1.4; display: block; }
+
+/* ---------- 1. Cold open ---------- */
+.open { padding-block: 40px 72px; }
+.open .wrap { display: grid; gap: 32px; }
+@media (min-width: 900px) and (min-height: 600px) {
+  .open { min-height: 100svh; display: flex; align-items: stretch; }
+  .open > .wrap { flex: 1; grid-template-rows: auto 1fr; }
+}
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1rem; color: var(--green-deep); }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+.open-grid { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 960px) { .open-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; } }
+.open h1 {
+  font-size: clamp(3.4rem, 1rem + 7.4vw, 8.6rem);
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  font-variation-settings: "wdth" 78, "opsz" 96;
+  color: var(--green);
+}
+.open h1 span { display: block; color: var(--ink); }
+.open .lead { margin-top: 28px; color: var(--ink); max-width: 32ch; }
+.meet { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.meet .person { flex-direction: column; text-align: center; gap: 10px; }
+.meet .tag-rig { width: min(230px, 56vw); padding-top: 64px; }
+.meet .tag-string { height: 76px; }
+.meet .tag { padding: 50px 18px 18px; }
+.meet .tag-item { font-size: 1.45rem; }
+.meet .tag-row { flex-direction: column; gap: 0; }
+.meet .tag-row b { text-align: left; }
+.gap-line { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; color: var(--ink-2); font-size: 0.95rem; justify-content: center; text-align: center; }
+.gap-line::before, .gap-line::after { content: ""; flex: 1; border-top: 2px dashed #C9C2A6; }
+@media (max-width: 520px) {
+  .meet { grid-template-columns: 1fr 1fr; }
+  .meet .tag-center { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+}
+
+/* ---------- 2. Problem ---------- */
+.problem-head { display: grid; gap: 18px; margin-bottom: 40px; }
+.fails { display: grid; border-top: 2px solid var(--ink); }
+.fail { display: grid; gap: 14px 40px; padding-block: 24px; border-bottom: 1px solid var(--rule); align-items: center; }
+@media (min-width: 820px) { .fail { grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1fr); } }
+.fail-name { font-family: var(--display); font-weight: 800; font-size: 2rem; line-height: 1; letter-spacing: -0.02em; color: var(--green); font-variation-settings: "wdth" 82; }
+.fail p { color: var(--ink-2); max-width: 40ch; }
+.fail p b { color: var(--ink); font-weight: 600; }
+.chat { display: grid; gap: 6px; justify-items: start; }
+.bubble { background: var(--white); border-radius: 18px 18px 18px 6px; padding: 9px 16px; font-size: 1rem; max-width: 34ch; box-shadow: 0 1px 0 var(--rule); }
+.bubble.me { justify-self: end; background: var(--mint-light); border-radius: 18px 18px 6px 18px; }
+.chat small { font-size: 0.8rem; color: var(--ink-2); padding-left: 6px; }
+.cost { margin-top: 32px; font-family: var(--display); font-weight: 700; font-size: var(--t-h3); line-height: 1.15; letter-spacing: -0.015em; max-width: 30ch; font-variation-settings: "wdth" 88; }
+
+/* ---------- 3. Opportunity ---------- */
+.opp .wrap { display: grid; gap: 44px; }
+.cycle { display: flex; flex-wrap: wrap; gap: 14px 12px; }
+.mini-tag {
+  position: relative;
+  background: var(--manila);
+  color: var(--manila-ink);
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 10px 18px 10px 34px;
+  border-radius: 8px;
+  clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  box-shadow: inset 0 0 0 2px var(--manila-edge);
+}
+.mini-tag::before { content: ""; position: absolute; left: 14px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--cream); box-shadow: inset 0 0 0 2px #C7AE6E; }
+.scale { display: grid; gap: 10px; }
+.scale p { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 1.1rem + 2.2vw, 3.1rem); line-height: 1.08; letter-spacing: -0.025em; font-variation-settings: "wdth" 84; max-width: 24ch; }
+.scale strong { color: var(--green); font-weight: 800; }
+.insight { background: var(--green); color: var(--on-green); border-radius: 24px; padding: clamp(24px, 4vw, 48px); display: grid; gap: 12px; }
+.insight p { font-family: var(--display); font-weight: 800; font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.6rem); line-height: 1.02; letter-spacing: -0.03em; font-variation-settings: "wdth" 80; max-width: 22ch; }
+.insight span { color: var(--on-green-2); font-size: var(--t-small); }
+
+/* ---------- 4. Solution ---------- */
+.sol .wrap { display: grid; gap: 40px; }
+.sol-head { display: grid; gap: 18px; }
+.promises { display: grid; border-top: 2px solid var(--ink); }
+.promise { display: grid; gap: 6px 40px; padding-block: 22px; border-bottom: 1px solid var(--rule); align-items: baseline; }
+@media (min-width: 820px) { .promise { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.promise h3 { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 3rem); color: var(--green); font-variation-settings: "wdth" 80; letter-spacing: -0.025em; }
+.promise p { color: var(--ink-2); font-size: var(--t-lead); line-height: 1.45; max-width: 36ch; }
+
+/* ---------- 5. One calculator (sticky tag) ---------- */
+.journey .wrap { display: grid; gap: 0 56px; }
+@media (min-width: 900px) { .journey .wrap { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); } }
+.journey-intro, .flow-intro { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 18px; max-width: 32rem; padding-block: 48px; }
+.journey-stage, .flow-stage { position: sticky; top: 0; height: 100svh; display: grid; place-items: center; z-index: 2; }
+.steps, .flow-steps { padding-bottom: 20vh; }
+.step { min-height: 78svh; display: flex; flex-direction: column; justify-content: center; gap: 14px; max-width: 30rem; opacity: 0.38; transition: opacity 300ms var(--ease-out); }
+.step.active { opacity: 1; }
+.step .way { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 2rem + 4vw, 5.5rem); line-height: 0.9; letter-spacing: -0.03em; font-variation-settings: "wdth" 80; color: var(--green); }
+.step p { color: var(--ink-2); font-size: var(--t-lead); line-height: 1.5; }
+.journey-end { padding-block: 8vh 14vh; grid-column: 1 / -1; display: grid; gap: 14px; }
+.journey-end h3 { font-size: var(--t-h2); line-height: 1; letter-spacing: -0.03em; font-variation-settings: "wdth" 82; color: var(--green); max-width: 16ch; }
+
+/* ---------- 6. Demo storyboard ---------- */
+.demo .wrap { display: grid; gap: 36px; }
+.demo-head { display: grid; gap: 16px; }
+@media (min-width: 960px) { .demo-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px; } }
+.demo h2 { font-size: clamp(2.6rem, 1.6rem + 4vw, 5.6rem); line-height: 0.92; font-weight: 800; letter-spacing: -0.035em; font-variation-settings: "wdth" 78, "opsz" 96; }
+.screens-key { display: flex; gap: 22px; flex-wrap: wrap; }
+.screens-key .person > div b { color: var(--on-green); }
+.screens-key .person > div span { color: var(--on-green-2); }
+.screens-key .avatar { width: 48px; height: 48px; font-size: 1rem; }
+.avatar.paolo.on-g { background: var(--cream); color: var(--green-deep); }
+.board { display: grid; gap: 14px; }
+@media (min-width: 960px) {
+  .board { grid-template-columns: 6.5rem repeat(3, minmax(0, 1fr)); column-gap: 14px; row-gap: 10px; }
+}
+.lane-name { display: none; }
+@media (min-width: 960px) {
+  .lane-name { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .lane-name .avatar { width: 40px; height: 40px; font-size: 0.85rem; }
+}
+.act-title { font-family: var(--display); font-weight: 750; font-size: clamp(1.3rem, 1rem + 0.9vw, 1.75rem); line-height: 1.1; letter-spacing: -0.015em; font-variation-settings: "wdth" 86; padding-bottom: 6px; border-bottom: 2px solid rgba(255,255,255,0.35); }
+.act-title small { display: block; font-family: var(--body); font-weight: 500; font-size: 0.9rem; letter-spacing: 0; color: #F7CF6B; margin-bottom: 2px; }
+.cell { border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; font-size: 0.95rem; line-height: 1.4; }
+.cell.paolo { background: rgba(249, 246, 231, 0.12); }
+.cell.mika { background: rgba(193, 217, 206, 0.2); }
+.cell.quiet { background: transparent; border: 1.5px dashed rgba(255,255,255,0.3); color: var(--on-green-2); }
+.cell p { display: grid; grid-template-columns: 0.8rem minmax(0, 1fr); gap: 8px; }
+.cell p::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--on-green-2); margin-top: 0.55em; }
+.cell p.refused::before { background: #FF8A80; }
+.cell p.win::before { background: var(--amber); }
+.cell .who { font-size: 0.8rem; font-weight: 600; color: var(--on-green); }
+@media (min-width: 960px) { .cell .who { display: none; } }
+.pass { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--on-green-2); padding: 2px 4px; }
+.pass svg { flex: none; width: 34px; height: 24px; }
+.pass b { color: var(--on-green); font-weight: 600; }
+.act { display: grid; gap: 10px; padding-block: 8px 18px; }
+@media (min-width: 960px) { .act { display: contents; } }
+.payoff { font-family: var(--display); font-weight: 700; font-size: var(--t-h3); line-height: 1.2; max-width: 46ch; font-variation-settings: "wdth" 88; }
+.payoff span { color: #F7CF6B; }
+
+/* ---------- 7. Frame by frame (sticky phone) ---------- */
+.flow .wrap { display: grid; gap: 0 64px; }
+@media (min-width: 900px) { .flow .wrap { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); } .flow-stage { order: 2; } }
+.flow-step { min-height: 64svh; display: flex; flex-direction: column; justify-content: center; gap: 10px; max-width: 30rem; opacity: 0.38; transition: opacity 300ms var(--ease-out); }
+.flow-step.active { opacity: 1; }
+.flow-step p { color: var(--ink-2); font-size: var(--t-lead); line-height: 1.5; }
+.act-break { padding-top: 14vh; display: flex; align-items: center; gap: 14px; max-width: 30rem; }
+.act-break span { font-family: var(--display); font-weight: 800; font-size: 1.35rem; color: var(--green); letter-spacing: -0.01em; white-space: nowrap; }
+.act-break::after { content: ""; flex: 1; border-top: 2px solid var(--green); }
+@media (max-width: 899px) {
+  .journey .wrap, .flow .wrap { display: flex; flex-direction: column; padding-bottom: 12vh; }
+  .steps, .flow-steps { display: contents; }
+  .journey-intro, .flow-intro { order: -1; min-height: 0; padding-block: 56px 8px; }
+  .journey-stage, .flow-stage { order: 0; }
+  .step, .flow-step, .act-break { order: 1; }
+  .journey-end { order: 2; }
+  .journey-stage { height: auto; padding-block: 12px; background: var(--cream); box-shadow: 0 12px 16px -14px rgba(5, 81, 46, 0.4); }
+  .journey-stage .tag-rig { width: min(250px, 70vw); padding-top: 40px; }
+  .journey-stage .tag-string { height: 52px; }
+  .journey-stage .tag { padding: 48px 18px 16px; }
+  .journey-stage .tag-item { font-size: 1.4rem; }
+  .journey-stage .stamps { gap: 6px; }
+  .journey-stage .stamp { padding: 4px 8px; font-size: 0.75rem; }
+  .flow-stage { height: 430px; background: var(--cream); padding-block: 8px; box-shadow: 0 12px 16px -14px rgba(5, 81, 46, 0.4); }
+  .flow-stage .phone { transform: scale(0.66); transform-origin: 50% 0; margin-bottom: -214px; }
+  .step { min-height: 60svh; }
+  .flow-step { min-height: 52svh; }
+  .act-break { padding-top: 8vh; }
+}
+
+/* ---------- Phone + app screens ---------- */
+.phone { width: 300px; height: 628px; border-radius: 40px; background: #121512; padding: 10px; box-shadow: var(--shadow), 0 40px 80px -40px rgba(5, 81, 46, 0.45); flex: none; }
+.screen-host { position: relative; width: 100%; height: 100%; border-radius: 31px; overflow: hidden; background: var(--cream); }
+.scr { position: absolute; inset: 0; font-family: var(--body); font-size: 11px; line-height: 1.45; color: var(--ink); background: var(--cream); opacity: 0; transform: translateY(14px) scale(0.985); transition: opacity 260ms ease-out, transform 420ms var(--ease-out); display: flex; flex-direction: column; }
+.scr.show { opacity: 1; transform: none; }
+.sb { height: 30px; flex: none; display: flex; justify-content: space-between; align-items: center; padding: 0 22px 0 24px; font-size: 11px; font-weight: 600; }
+.sb.on-green { background: var(--green); color: #fff; }
+.sb svg { height: 10px; width: 46px; }
+.a-head { background: var(--green); color: #fff; padding: 6px 18px 18px; border-radius: 0 0 22px 22px; flex: none; }
+.a-kick { font-size: 9px; font-weight: 600; letter-spacing: 0.08em; color: var(--on-green-2); }
+.a-kick.dark { color: var(--green); }
+.a-title { font-size: 17px; font-weight: 600; line-height: 1.25; margin-top: 2px; }
+.a-sub { color: var(--on-green-2); font-size: 11px; }
+.a-body { padding: 14px 16px; display: grid; gap: 10px; align-content: start; flex: 1; }
+.a-card { background: #fff; border-radius: 14px; padding: 12px; }
+.a-label { font-size: 10px; font-weight: 600; margin-bottom: 4px; }
+.a-input { background: #fff; border: 1.5px solid #DCD7C3; border-radius: 12px; padding: 9px 12px; font-size: 11px; color: var(--ink); }
+.a-input.err { border-color: var(--danger); background: var(--danger-bg); }
+.a-err { color: var(--danger); font-size: 10px; font-weight: 500; display: flex; gap: 6px; align-items: center; }
+.a-btn { display: block; text-align: center; border-radius: 999px; padding: 10px 14px; font-weight: 600; font-size: 11.5px; background: var(--green); color: #fff; }
+.a-btn.outline { background: transparent; color: var(--green); box-shadow: inset 0 0 0 1.5px var(--green); }
+.a-muted { color: #6B6B6B; }
+.a-row { display: flex; gap: 8px; align-items: center; }
+.a-chip { font-size: 9.5px; font-weight: 600; border-radius: 999px; padding: 3px 9px; background: var(--mint-light); color: var(--green-deep); }
+.a-chip.swap { background: var(--swap-bg); color: var(--swap-ink); }
+.a-photo { height: 170px; background: #E9E5D6; display: grid; place-items: center; flex: none; position: relative; }
+.a-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+.a-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.7); }
+.a-dots i:first-child { background: #fff; width: 16px; border-radius: 3px; }
+.a-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--mint); color: var(--green-deep); display: grid; place-items: center; font-weight: 700; font-size: 11px; flex: none; }
+.a-scrim { position: absolute; inset: 0; background: rgba(20, 24, 20, 0.5); display: grid; place-items: center; padding: 18px; }
+.a-dialog { background: #fff; border-radius: 22px; padding: 18px; display: grid; gap: 10px; }
+.a-dialog h4 { margin: 0; font-size: 15px; font-weight: 600; }
+.a-code { display: flex; justify-content: center; gap: 8px; }
+.a-code span { width: 40px; height: 50px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; font-weight: 700; background: #fff; box-shadow: inset 0 0 0 1.5px #DCD7C3; font-variant-numeric: tabular-nums; }
+.a-code.big span { background: var(--green); color: #fff; box-shadow: none; width: 46px; height: 58px; font-size: 26px; }
+.a-code.err span { box-shadow: inset 0 0 0 1.5px var(--danger); color: var(--danger); }
+.a-sheet { margin-top: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 18px 22px; display: grid; gap: 10px; box-shadow: 0 -10px 24px -12px rgba(5,81,46,0.25); }
+.a-handle { width: 36px; height: 4px; border-radius: 2px; background: #DCD7C3; justify-self: center; margin-bottom: 4px; }
+.a-nav { margin-top: auto; flex: none; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; padding: 8px 6px 14px; font-size: 9px; text-align: center; color: #6B6B6B; }
+.a-nav b { color: var(--green); font-weight: 600; }
+.a-nav i { display: block; width: 18px; height: 18px; margin: 0 auto 2px; border-radius: 6px; background: #DCD7C3; }
+.a-nav b i { background: var(--green); }
+.a-logo { width: 46px; height: 46px; border-radius: 14px; background: #fff; color: var(--green); display: grid; place-items: center; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+.ring { position: relative; width: 92px; height: 92px; margin: 6px auto 4px; }
+.ring::before, .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--mint); }
+.ring::after { inset: 12px; border: 0; background: #fff; }
+.ring svg { position: absolute; inset: 0; margin: auto; z-index: 1; width: 34px; height: 34px; }
+.scr.show .ring::before { animation: ring 900ms var(--ease-out) both; }
+@keyframes ring { from { transform: scale(0.5); opacity: 0; } 60% { opacity: 1; } to { transform: scale(1); } }
+.notif { margin: 8px 10px 0; background: #fff; border-radius: 18px; padding: 10px 12px; box-shadow: 0 10px 24px -12px rgba(0,0,0,0.35); display: grid; gap: 6px; }
+.notif .reply { border-radius: 999px; background: #F1EEE2; padding: 7px 12px; display: flex; justify-content: space-between; align-items: center; }
+.bub { max-width: 78%; padding: 8px 11px; border-radius: 14px 14px 14px 4px; background: #fff; font-size: 10.5px; }
+.bub.out { justify-self: end; background: var(--green); color: #fff; border-radius: 14px 14px 4px 14px; }
+.diff { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; font-size: 10px; }
+.diff s { color: #6B6B6B; }
+.diff b { color: var(--green-deep); }
+.stars { display: flex; gap: 6px; justify-content: center; }
+.stars svg { width: 26px; height: 26px; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; color: var(--green-deep); }
+
+/* ---------- 8. Why it wins ---------- */
+.wins .wrap { display: grid; gap: 36px; }
+.versus { display: grid; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); }
+.vs-row { display: grid; grid-template-columns: 1fr; }
+@media (min-width: 820px) { .vs-row { grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.1fr); } }
+.vs-row > div { padding: 16px 20px; }
+.vs-row .q { font-weight: 600; background: var(--white); color: var(--ink); border-bottom: 1px solid var(--rule); }
+.vs-row .them { background: var(--white); color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+.vs-row .us { background: var(--green); color: var(--on-green); border-bottom: 1px solid rgba(255,255,255,0.18); font-weight: 500; }
+.vs-row.head > div { font-family: var(--display); font-weight: 750; font-size: 1.35rem; padding-block: 18px 12px; letter-spacing: -0.01em; }
+.vs-row.head .them { color: var(--ink); }
+@media (max-width: 819px) {
+  .vs-row.head { display: none; }
+  .vs-row .q { background: var(--mint-light); padding-block: 12px; }
+  .vs-row .them::before, .vs-row .us::before { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 2px; }
+  .vs-row .them::before { content: "Group chats today"; color: var(--ink-2); }
+  .vs-row .us::before { content: "Hold High The Shop"; color: var(--on-green-2); }
+}
+.proof { font-size: var(--t-lead); line-height: 1.5; max-width: 54ch; }
+.proof b { font-weight: 600; color: var(--green-deep); }
+
+/* ---------- 9. Impact ---------- */
+.sdg .wrap { display: grid; gap: 40px; }
+@media (min-width: 960px) { .sdg .wrap { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); align-items: center; gap: 64px; } }
+.goal-no { font-family: var(--display); font-weight: 800; font-size: clamp(9rem, 6rem + 14vw, 20rem); line-height: 0.78; letter-spacing: -0.04em; font-variation-settings: "wdth" 75, "opsz" 96; color: var(--cream); }
+.goal-name { font-family: var(--display); font-size: var(--t-h3); font-weight: 700; line-height: 1.1; margin-top: 18px; max-width: 14ch; font-variation-settings: "wdth" 88; }
+.target { font-size: var(--t-lead); line-height: 1.45; max-width: 42ch; }
+.target cite { display: block; font-style: normal; font-size: var(--t-small); color: var(--on-green-2); margin-top: 10px; }
+.maps { margin-top: 28px; display: grid; border-top: 1px solid rgba(255,255,255,0.35); }
+.map { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 16px; padding-block: 13px; border-bottom: 1px solid rgba(255,255,255,0.2); align-items: baseline; }
+.map b { font-family: var(--display); font-weight: 750; font-size: 1.4rem; letter-spacing: -0.01em; }
+.map span { color: var(--on-green-2); }
+@media (max-width: 520px) { .map { grid-template-columns: 1fr; gap: 2px; } }
+.measure { margin-top: 28px; display: grid; gap: 12px; }
+.measure h3 { font-size: 1.35rem; }
+.measure ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.measure li { background: var(--cream); color: var(--green-deep); font-weight: 600; border-radius: 999px; padding: 8px 18px; font-size: 1rem; }
+
+/* ---------- 10. Vision ---------- */
+.vision .wrap { display: grid; gap: 40px; align-items: center; }
+@media (min-width: 960px) { .vision .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; } }
+.vision-copy { display: grid; gap: 20px; }
+.rings { position: relative; width: min(520px, 100%); aspect-ratio: 1; margin-inline: auto; }
+.ring-l { position: absolute; border-radius: 50%; display: flex; justify-content: center; text-align: center; }
+.ring-l span { font-weight: 600; line-height: 1.25; font-size: clamp(0.85rem, 0.7rem + 0.5vw, 1.05rem); max-width: 16ch; }
+.ring-l span small { display: block; font-weight: 400; font-size: 0.85em; }
+.ring-3 { inset: 0; background: var(--mint-light); color: var(--green-deep); align-items: flex-start; padding-top: 7%; }
+.ring-2 { inset: 17%; background: var(--mint); color: var(--green-deep); align-items: flex-start; padding-top: 8%; }
+.ring-1 { inset: 37%; background: var(--green); color: var(--on-green); align-items: center; }
+.ring-1 span { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 1rem + 2vw, 2.6rem); letter-spacing: -0.02em; }
+.callback { font-family: var(--display); font-weight: 750; font-size: clamp(1.8rem, 1.2rem + 2vw, 3rem); line-height: 1.05; letter-spacing: -0.025em; color: var(--green); max-width: 18ch; font-variation-settings: "wdth" 84; }
+
+/* ---------- 11. Close ---------- */
+.close .wrap { display: grid; gap: 40px; }
+@media (min-width: 960px) { .close .wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: 56px; } }
+.close h2 { font-size: var(--t-h1); line-height: 0.86; letter-spacing: -0.035em; font-weight: 800; font-variation-settings: "wdth" 78, "opsz" 96; color: var(--cream); }
+.close .lead { margin-top: 24px; max-width: 34ch; }
+.team { list-style: none; padding: 0; margin: 32px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 24px; }
+.team li { display: grid; border-top: 1px solid rgba(255,255,255,0.3); padding-top: 10px; }
+.team b { font-weight: 600; }
+.team span { color: var(--on-green-2); font-size: 0.9rem; }
+.qa { font-family: var(--display); font-size: var(--t-h3); font-weight: 700; margin-top: 36px; font-variation-settings: "wdth" 88; }
+.tag-stage { display: grid; place-items: center; min-height: 360px; }
+
+/* ---------- Presenter chrome ---------- */
+.skip { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 30; background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: 10px; transform: translateY(-160%); transition: transform 200ms var(--ease-out); }
+.skip:focus-visible { transform: none; }
+.rail { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); z-index: 20; display: none; }
+@media (min-width: 900px) { .rail { display: block; } }
+.rail ol { list-style: none; margin: 0; padding: 10px 8px; display: grid; gap: 4px; background: rgba(249, 246, 231, 0.92); border-radius: 999px; box-shadow: 0 6px 18px -8px rgba(5, 81, 46, 0.45); }
+.rail button { all: unset; cursor: pointer; display: grid; place-items: center; width: 22px; height: 22px; position: relative; border-radius: 50%; }
+.rail button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #B9B39C; transition: transform 200ms var(--ease-out), background-color 200ms; }
+.rail button[aria-current="true"]::before { background: var(--green); transform: scale(1.5); }
+.rail button:hover::before { background: var(--green-deep); }
+.rail button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+.rail .lbl { position: absolute; right: 34px; top: 50%; transform: translate(6px, -50%); white-space: nowrap; background: var(--ink); color: var(--cream); font-size: 0.8rem; font-weight: 500; padding: 4px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity 150ms, transform 200ms var(--ease-out); }
+.rail button:hover .lbl, .rail button:focus-visible .lbl { opacity: 1; transform: translate(0, -50%); }
+.hud { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 20; display: none; align-items: center; gap: 12px; font-size: 0.8rem; color: var(--ink-2); background: rgba(249, 246, 231, 0.92); border-radius: 999px; padding: 6px 14px; box-shadow: 0 6px 18px -8px rgba(5, 81, 46, 0.45); }
+@media (min-width: 900px) { .hud { display: flex; } }
+.hud b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hud kbd { font-family: var(--body); font-size: 0.75rem; background: var(--white); border-radius: 5px; padding: 1px 6px; box-shadow: inset 0 -1px 0 var(--rule); color: var(--ink); }
+.clock { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 21; background: var(--ink); color: var(--cream); font-family: var(--display); font-weight: 700; font-size: 1.4rem; padding: 6px 16px; border-radius: 12px; font-variant-numeric: tabular-nums; }
+.clock.warn { background: var(--amber); color: var(--ink); }
+.clock.over { background: var(--danger); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tag-wrap.swing, .arrive .tag-wrap { animation: none; }
+  .stamp, .stamp.on { transform: rotate(var(--r)); transition: opacity 200ms linear; }
+  .scr { transform: none; transition: opacity 200ms linear; }
+  .scr.show .ring::before { animation: none; }
+  .step, .flow-step { transition: none; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-status" viewBox="0 0 46 12"><path d="M1 11h3V8H1zm5 0h3V5H6zm5 0h3V2h-3z" fill="currentColor"/><path d="M22 4.5a9 9 0 0 1 12 0l-1.5 1.6a6.8 6.8 0 0 0-9 0zm3 3.2a4.6 4.6 0 0 1 6 0L28 11z" fill="currentColor"/><rect x="36.5" y="2" width="8.5" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="38" y="3.5" width="5.5" height="6" rx=".6" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.4" fill="#fff"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" fill="currentColor"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></symbol>
+    <symbol id="i-hub" viewBox="0 0 34 24"><path d="M7 1h20l6 6v15a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7z" fill="#EFDDAA"/><circle cx="17" cy="7" r="2" fill="#05512E"/><rect x="7" y="13" width="20" height="6" rx="2" fill="#5B6360"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#problem">Skip to content</a>
+<nav class="rail" aria-label="Chapters"><ol id="rail"></ol></nav>
+<div class="hud" aria-hidden="true"><b id="hud-pos">1 / 11</b><span id="hud-name">Mika and Paolo</span><span><kbd>Space</kbd> next <kbd>T</kbd> timer</span></div>
+<div class="clock" id="clock" hidden>10:00</div>
+
+<main>
+
+<!-- Cold open (Speaker 1, 0:00) -->
+<section class="open" id="open" data-section="Mika and Paolo" data-stop>
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#07683B"/><path d="M14 10h12l5 6v15a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V16z" fill="#EFDDAA"/><circle cx="20" cy="16" r="2.6" fill="#07683B"/></svg>
+      Hold High The Shop
+    </div>
+    <div class="open-grid">
+      <div>
+        <h1>Mika needs it. <span>Paolo doesn’t.</span></h1>
+        <p class="lead">A laptop hub, for one afternoon: her thesis defense. His has sat in a drawer since his own. Today, they’d never find each other.</p>
+      </div>
+      <div class="meet arrive" role="img" aria-label="Mika and Paolo, with the hub between them and no way to find each other">
+        <div class="person"><span class="avatar mika">MS</span><div><b>Mika</b><span>CITCS, defense next week</span></div></div>
+        <div class="tag-center">
+          <div class="tag-rig">
+            <span class="tag-string"></span>
+            <div class="tag-wrap">
+              <div class="tag">
+                <span class="tag-hole"></span>
+                <div class="tag-item">USB-C laptop hub</div>
+                <div class="tag-rule"></div>
+                <div class="tag-row"><span>Needed for</span><b>one afternoon</b></div>
+                <div class="tag-now">Now: <b>in Paolo’s drawer</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="person"><span class="avatar paolo">PM</span><div><b>Paolo</b><span>Two buildings away</span></div></div>
+        <p class="gap-line">no way to find each other</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Problem (Speaker 1, 0:50) -->
+<section class="beat" id="problem" data-section="The problem" data-stop>
+  <div class="wrap">
+    <div class="problem-head">
+      <h2>Group chats were built for strangers, not classmates.</h2>
+      <p class="lead">Students already trade in Facebook groups and block chats. Three things break.</p>
+    </div>
+    <div class="fails">
+      <div class="fail">
+        <div class="fail-name">Trust</div>
+        <p><b>You don’t know who’s on the other end.</b> Anyone can join, so a classmate and a stranger look the same.</p>
+        <div class="chat"><small>Unknown account</small><div class="bubble">selling calcu fx-991, pm me. meet anywhere</div></div>
+      </div>
+      <div class="fail">
+        <div class="fail-name">Access</div>
+        <p><b>You can only buy.</b> There’s no way to borrow something for a week, so people buy what they need once.</p>
+        <div class="chat"><small>Block chat</small><div class="bubble">may lab gown ba kayo? pahiram lang 1 week</div><div class="bubble me">wala eh, bili ka na lang</div></div>
+      </div>
+      <div class="fail">
+        <div class="fail-name">Follow-through</div>
+        <p><b>Deals fall apart.</b> No agreed place, no-shows, and no record of who handed what to whom.</p>
+        <div class="chat"><small>Direct message</small><div class="bubble me">san ka na? 30 mins na ako sa Gate 1</div><div class="bubble me">hello?</div></div>
+      </div>
+    </div>
+    <p class="cost">So students pay for things they need once, while good things sit in drawers.</p>
+  </div>
+</section>
+
+<!-- Opportunity (Speaker 2, 1:40) -->
+<section class="beat opp" id="opportunity" data-section="The opportunity" data-stop>
+  <div class="wrap">
+    <h2>Every term, the same things change hands.</h2>
+    <div class="cycle" role="list" aria-label="Things students need for a term">
+      <span class="mini-tag" role="listitem">Uniforms</span><span class="mini-tag" role="listitem">Lab gowns</span><span class="mini-tag" role="listitem">Calculators</span><span class="mini-tag" role="listitem">Drafting tools</span><span class="mini-tag" role="listitem">Textbooks</span><span class="mini-tag" role="listitem">Reviewers</span><span class="mini-tag" role="listitem">Laptop hubs</span><span class="mini-tag" role="listitem">Electronics kits</span>
+    </div>
+    <div class="scale">
+      <p><strong>Well over 10,000</strong> students at UC alone.</p>
+      <p><strong>More than 20</strong> colleges and universities across Baguio, a university town.</p>
+      <span class="note">UC enrolment as listed by uniRank and Wikipedia. Baguio’s 22 tertiary institutions as reported by the Philippine Daily Inquirer in 2018.</span>
+    </div>
+    <div class="insight" data-stop="center">
+      <p>Students don’t need to own these. They need them for a term.</p>
+      <span>The insight we built on</span>
+    </div>
+  </div>
+</section>
+
+<!-- Solution (Speaker 2, 2:20) -->
+<section class="beat sol" id="solution" data-section="Our solution" data-stop>
+  <div class="wrap">
+    <div class="sol-head">
+      <h2>The trusted marketplace for UC students.</h2>
+      <p class="lead">Sell, lend, swap or give away what you no longer use. Built on three promises.</p>
+    </div>
+    <div class="promises">
+      <div class="promise"><h3>Only UC students</h3><p>Sign up with your UC email and verify it. No strangers.</p></div>
+      <div class="promise"><h3>Lend, not just sell</h3><p>Lend by the day, sell, swap item for item, or list it free.</p></div>
+      <div class="promise"><h3>Every handover confirmed</h3><p>Meet at places on campus. Each exchange is sealed with a code, so there’s a record.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- One calculator (Speaker 2) -->
+<section class="journey" id="journey" data-section="One calculator" data-stop>
+  <div class="wrap">
+    <div class="journey-stage" aria-hidden="true">
+      <div class="tag-rig">
+        <span class="tag-string"></span>
+        <div class="tag-wrap" id="jtag">
+          <div class="tag">
+            <span class="tag-hole"></span>
+            <div class="tag-item">Casio fx-991EX</div>
+            <div class="tag-kind">Scientific calculator, good condition</div>
+            <div class="tag-rule"></div>
+            <div class="stamps">
+              <div class="slot"><div class="stamp" data-at="1"><span class="stamp-verb">Lent</span><span>COE, 3 days</span><span class="stamp-code">#4827</span></div></div>
+              <div class="slot"><div class="stamp" data-at="2"><span class="stamp-verb">Sold</span><span>COA, ₱1,150</span><span class="stamp-code">#3091</span></div></div>
+              <div class="slot"><div class="stamp" data-at="3"><span class="stamp-verb">Swapped</span><span>CITCS, Arduino kit</span><span class="stamp-code">#7714</span></div></div>
+            </div>
+            <div class="tag-now" id="jnow">With: <b>a CITCS 3rd year</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="steps" id="jsteps">
+      <div class="journey-intro">
+        <h2>One calculator. Four students.</h2>
+        <p class="lead">What those promises add up to over time. Follow one calculator around campus.</p>
+      </div>
+      <article class="step" data-now="a CITCS 3rd year" data-stop="center">
+        <div class="way">Post it</div>
+        <p>Bought new for one math subject, used for two terms, then posted in a minute.</p>
+      </article>
+      <article class="step" data-now="a COE student, for midterms" data-stop="center">
+        <div class="way">Lend</div>
+        <p>A COE student borrows it for midterms week, at ₱40 a day, and returns it on time.</p>
+      </article>
+      <article class="step" data-now="a COA freshman" data-stop="center">
+        <div class="way">Sell</div>
+        <p>A COA freshman buys it for ₱1,150. Anything can also be listed free.</p>
+      </article>
+      <article class="step" data-now="a CITCS student building an Arduino project" data-stop="center">
+        <div class="way">Swap</div>
+        <p>The freshman swaps it for an Arduino kit. No money changes hands.</p>
+      </article>
+    </div>
+    <div class="journey-end">
+      <h3>Four students used it. Only one ever bought it new.</h3>
+      <p class="note">An illustrative story, built from our team’s demo listings in the app.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Demo storyboard (3:10) -->
+<section class="beat green demo" id="demo" data-section="Live demo" data-stop>
+  <div class="wrap">
+    <div class="demo-head">
+      <h2>A loan in three acts</h2>
+      <div class="screens-key">
+        <div class="person"><span class="avatar paolo on-g">PM</span><div><b>Paolo, left screen</b><span>Lending his hub</span></div></div>
+        <div class="person"><span class="avatar mika">MS</span><div><b>Mika, right screen</b><span>Borrowing it for her defense</span></div></div>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="lane-name" style="grid-column:1;grid-row:2"><span class="avatar paolo on-g">PM</span>Paolo</div>
+      <div class="lane-name" style="grid-column:1;grid-row:4"><span class="avatar mika">MS</span>Mika</div>
+
+      <div class="act">
+        <h3 class="act-title" style="grid-column:2;grid-row:1"><small>Act one</small>Paolo clears his drawer</h3>
+        <div class="cell paolo" style="grid-column:2;grid-row:2"><span class="who">Paolo</span>
+          <p class="refused">Tries a Gmail address. Refused.</p>
+          <p>Gets in with his verified UC email.</p>
+          <p class="refused">A vape listing is stopped, with the rule it breaks.</p>
+          <p class="win">Posts his hub: ₱40 a day, up to a week.</p>
+        </div>
+        <div class="pass" style="grid-column:2;grid-row:3"><svg aria-hidden="true"><use href="#i-hub"/></svg><span>The hub goes live on the <b>Campus Market</b></span></div>
+        <div class="cell quiet" style="grid-column:2;grid-row:4"><span class="who">Mika</span><p>Still looking for a hub.</p></div>
+      </div>
+
+      <div class="act">
+        <h3 class="act-title" style="grid-column:3;grid-row:1"><small>Act two</small>Mika finds what she needs</h3>
+        <div class="cell paolo" style="grid-column:3;grid-row:2"><span class="who">Paolo</span>
+          <p>Replies straight from the notification.</p>
+          <p>Accepts her request.</p>
+          <p>Confirms the new meetup spot.</p>
+        </div>
+        <div class="pass" style="grid-column:3;grid-row:3"><svg aria-hidden="true"><use href="#i-hub"/></svg><span>Request, accept, and a <b>handover code</b> for Mika</span></div>
+        <div class="cell mika" style="grid-column:3;grid-row:4"><span class="who">Mika</span>
+          <p>Finds it under CITCS.</p>
+          <p>Messages Paolo first.</p>
+          <p>Borrows it for 3 days, ₱120 in total.</p>
+          <p class="win">Moves the meetup to UC Main Library.</p>
+        </div>
+      </div>
+
+      <div class="act">
+        <h3 class="act-title" style="grid-column:4;grid-row:1"><small>Act three</small>The handover</h3>
+        <div class="cell paolo" style="grid-column:4;grid-row:2"><span class="who">Paolo</span>
+          <p class="refused">Enters a wrong code. Refused.</p>
+          <p class="win">The right code starts the loan.</p>
+          <p>Confirms it came back, and keeps it listed.</p>
+        </div>
+        <div class="pass" style="grid-column:4;grid-row:3"><svg aria-hidden="true"><use href="#i-hub"/></svg><span>The hub changes hands, <b>and comes back</b></span></div>
+        <div class="cell mika" style="grid-column:4;grid-row:4"><span class="who">Mika</span>
+          <p>Watches the loan count down on Home.</p>
+          <p>Returns it after her defense.</p>
+          <p class="win">Both rate each other 5 stars.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="payoff">Mika didn’t buy a hub she’d use once. Paolo earned ₱120 from his drawer. <span>One less hub was bought.</span></p>
+  </div>
+</section>
+
+<!-- Frame by frame: the demo fallback -->
+<section class="flow" id="frames" data-section="Frame by frame" data-stop>
+  <div class="wrap">
+    <div class="flow-stage" aria-hidden="true">
+      <div class="phone"><div class="screen-host" id="screens">
+
+        <div class="scr show" data-screen="0">
+          <div class="sb on-green"><span>8:02</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head" style="padding-top:14px;padding-bottom:22px">
+            <div class="a-logo">UC</div>
+            <div class="a-kick">FOR UC STUDENTS ONLY</div>
+            <div class="a-title">Welcome, UCian</div>
+            <div class="a-sub">Sign in with your university email to join the verified campus marketplace.</div>
+          </div>
+          <div class="a-body">
+            <div><div class="a-label">UC student email</div><div class="a-input err">paolo@gmail.com</div></div>
+            <div class="a-err"><svg width="14" height="14"><use href="#i-alert"/></svg>Only @students.uc-bcf.edu.ph student emails are allowed</div>
+            <div><div class="a-label">Password</div><div class="a-input">••••••••••</div></div>
+            <div class="a-btn" style="margin-top:6px">Sign in</div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="1">
+          <div class="sb on-green"><span>8:05</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head"><div class="a-title">Post an item</div><div class="a-sub">Sell, lend, or swap in minutes</div></div>
+          <div class="a-body">
+            <div><div class="a-label">Title *</div><div class="a-input">Disposable Vape 5000 Puffs</div></div>
+            <div><div class="a-label">Price *</div><div class="a-input">₱350</div></div>
+          </div>
+          <div class="a-scrim">
+            <div class="a-dialog">
+              <h4>Prohibited Item Notice</h4>
+              <p>Vapes, e-cigarettes, nicotine pods, tobacco, and alcoholic beverages are not allowed on the UC campus marketplace.</p>
+              <p><b style="font-weight:600">Policy: UC Marketplace Guidelines §3.2 — Alcohol, Tobacco &amp; Vapes</b></p>
+              <div class="a-btn">Got it</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="2">
+          <div class="sb on-green"><span>8:07</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head" style="padding-bottom:22px;text-align:center">
+            <div class="ring"><svg style="color:#07683B"><use href="#i-check"/></svg></div>
+            <div class="a-title">Listing posted</div>
+            <div class="a-sub">Your item is now live on the Campus Market. Verified UC students can see it and reserve it.</div>
+          </div>
+          <div class="a-body">
+            <div class="a-card"><div class="a-kick dark">LISTING REFERENCE</div><div style="font-size:15px;font-weight:600">HTS-24019</div><div class="a-muted">USB-C 7-in-1 Laptop Hub, Lend</div></div>
+            <div class="a-btn">View listing</div>
+            <div class="a-btn outline">Back to market</div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="3">
+          <div class="sb"><span>9:14</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-photo">
+            <svg width="150" height="70" viewBox="0 0 150 70" aria-hidden="true"><rect x="10" y="18" width="112" height="34" rx="9" fill="#5B6360"/><rect x="122" y="30" width="20" height="10" rx="3" fill="#7C8581"/><rect x="22" y="30" width="12" height="10" rx="2" fill="#2E3432"/><rect x="40" y="30" width="12" height="10" rx="2" fill="#2E3432"/><rect x="58" y="30" width="16" height="10" rx="2" fill="#2E3432"/><rect x="80" y="30" width="12" height="10" rx="2" fill="#2E3432"/><rect x="98" y="31" width="14" height="8" rx="4" fill="#2E3432"/></svg>
+            <div class="a-dots"><i></i><i></i><i></i></div>
+          </div>
+          <div class="a-body">
+            <div class="a-row"><span class="a-chip">Lend</span><span class="a-chip">Like new</span><span class="a-chip">CITCS</span></div>
+            <div style="font-size:15px;font-weight:600;line-height:1.3">USB-C 7-in-1 Laptop Hub (HDMI + Ethernet)</div>
+            <div style="font-size:18px;font-weight:700;color:#05512E">₱40 <span class="a-muted" style="font-size:11px;font-weight:500">/ day, up to 7 days</span></div>
+            <div class="a-card a-row"><span class="a-avatar">PM</span><div><div style="font-weight:600">Paolo Mendoza</div><div class="a-muted">CITCS, 3rd Year</div></div></div>
+            <div class="a-row a-muted"><svg width="13" height="13" style="color:#07683B"><use href="#i-pin"/></svg>UC Student Lounge</div>
+          </div>
+          <div class="a-sheet">
+            <div class="a-handle"></div>
+            <div class="a-row" style="justify-content:space-between"><b style="font-weight:600">For how long?</b><span class="a-chip">3 days</span></div>
+            <div class="a-row"><span class="a-btn outline" style="flex:1">Message Paolo</span><span class="a-btn" style="flex:1.2">Borrow for ₱120</span></div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="4" style="background:#2A3A33">
+          <div class="sb" style="color:#fff"><span>9:16</span><svg><use href="#i-status"/></svg></div>
+          <div class="notif">
+            <div class="a-row"><span class="a-avatar" style="width:24px;height:24px;font-size:9px">MS</span><div><div style="font-weight:600">Mika Santos</div><div class="a-muted" style="font-size:10px">Hold High The Shop, now</div></div></div>
+            <div>hi! pwede ko hiramin for my defense?</div>
+            <div class="reply"><span>sure!</span><svg width="14" height="14" style="color:#07683B"><use href="#i-arrow"/></svg></div>
+          </div>
+          <div class="notif">
+            <div style="font-weight:600">Borrow request</div>
+            <div class="a-muted">Mika wants to borrow USB-C 7-in-1 Laptop Hub for 3 days</div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="5">
+          <div class="sb on-green"><span>9:20</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head"><div class="a-kick">YOU’RE BORROWING</div><div class="a-title">USB-C 7-in-1 Laptop Hub</div><div class="a-sub">Paolo accepted your request</div></div>
+          <div class="a-body">
+            <div class="a-card" style="text-align:center;display:grid;gap:10px;padding:18px 12px">
+              <div class="a-kick dark">YOUR HANDOVER CODE</div>
+              <div class="a-code big"><span>4</span><span>8</span><span>2</span><span>7</span></div>
+              <div class="a-muted">Show it to Paolo once you have the item</div>
+            </div>
+            <div class="a-card"><div class="a-row" style="justify-content:space-between"><span class="a-muted">Meetup</span><b style="font-weight:600">Tue, 1:30 PM</b></div><div class="a-row" style="justify-content:space-between;margin-top:4px"><span class="a-muted">Lending fee</span><b style="font-weight:600">₱120, paid in person</b></div></div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="6">
+          <div class="sb on-green"><span>10:41</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head a-row" style="padding-bottom:14px"><span class="a-avatar">MS</span><div><div style="font-weight:600;font-size:13px">Mika Santos</div><div class="a-sub">Active now, CITCS</div></div></div>
+          <div class="a-body" style="gap:8px">
+            <div class="bub">pwede sa library na lang? may class ako malapit dun</div>
+            <div class="a-card" style="display:grid;gap:8px;box-shadow:inset 0 0 0 1.5px #C1D9CE">
+              <span class="a-kick dark">MEETUP CHANGE PROPOSAL</span>
+              <span class="a-chip swap" style="justify-self:start">PENDING CONFIRMATION</span>
+              <div style="font-weight:600;font-size:12.5px">Meet at UC Main Library</div>
+              <div class="diff"><s>UC Student Lounge</s><svg width="14" height="14" style="color:#07683B"><use href="#i-arrow"/></svg><b>UC Main Library</b></div>
+              <div class="a-row"><span class="a-btn outline" style="flex:1">Decline</span><span class="a-btn" style="flex:1">Confirm change</span></div>
+            </div>
+            <div class="bub out">sige, see you there</div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="7">
+          <div class="sb"><span>1:31</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-body" style="opacity:.35"><div class="a-card" style="height:120px"></div><div class="a-card" style="height:60px"></div></div>
+          <div class="a-sheet">
+            <div class="a-handle"></div>
+            <div class="a-kick dark">HANDOVER</div>
+            <div style="font-size:16px;font-weight:600">Enter Mika’s code</div>
+            <div class="a-muted">Ask Mika for the 4-digit code in their app once they have the item. The loan starts today.</div>
+            <div class="a-code err"><span>4</span><span>8</span><span>1</span><span>7</span></div>
+            <div class="a-err" style="justify-content:center"><svg width="14" height="14"><use href="#i-alert"/></svg>That code doesn’t match. Check it with Mika.</div>
+            <div class="a-btn">Confirm handover</div>
+          </div>
+        </div>
+
+        <div class="scr" data-screen="8">
+          <div class="sb on-green"><span>1:40</span><svg><use href="#i-status"/></svg></div>
+          <div class="a-head"><div class="a-kick">HOLD HIGH THE SHOP</div><div class="a-title">Kumusta, Mika!</div><div class="a-sub">Ready to give something a second life?</div></div>
+          <div class="a-body">
+            <div class="a-card" style="background:#E4EFEA;display:grid;gap:4px">
+              <div class="a-kick dark">ACTIVE LOAN DUE</div>
+              <div style="font-weight:600">USB-C 7-in-1 Laptop Hub</div>
+              <div class="timer" id="loan-timer">2d 23:59:41</div>
+              <div class="a-muted">Due back to Paolo, Fri, 1:30 PM</div>
+            </div>
+            <div class="a-card" style="display:grid;gap:8px;text-align:center">
+              <div class="a-kick dark">RATE YOUR EXCHANGE</div>
+              <div style="font-weight:600;font-size:13px">How was Paolo?</div>
+              <div class="stars" style="color:#E4A11B"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
+            </div>
+          </div>
+          <div class="a-nav"><b><i></i>Home</b><span><i></i>Market</span><span><i></i>Chats</span><span><i></i>Profile</span></div>
+        </div>
+
+      </div></div>
+    </div>
+
+    <div class="flow-steps" id="fsteps">
+      <div class="flow-intro">
+        <h2>The same story, frame by frame</h2>
+        <p class="lead">Paolo’s hub, from his drawer to Mika’s defense and back, on the app’s real screens.</p>
+      </div>
+      <div class="act-break"><span>Paolo clears his drawer</span></div>
+      <article class="flow-step" data-screen="0" data-stop="center"><h3>Paolo has to prove he’s a UC student.</h3><p>A Gmail address is refused. Only verified UC emails get in.</p></article>
+      <article class="flow-step" data-screen="1" data-stop="center"><h3>The market keeps out what doesn’t belong.</h3><p>A vape listing is stopped before anyone sees it, with the campus rule it breaks.</p></article>
+      <article class="flow-step" data-screen="2" data-stop="center"><h3>His hub goes live in a minute.</h3><p>₱40 a day, up to a week, for anyone at UC.</p></article>
+      <div class="act-break"><span>Mika finds what she needs</span></div>
+      <article class="flow-step" data-screen="3" data-stop="center"><h3>Mika finds it, and asks first.</h3><p>She picks 3 days and sees the full fee, ₱120, before she sends the request.</p></article>
+      <article class="flow-step" data-screen="4" data-stop="center"><h3>Paolo answers from the notification.</h3><p>He replies without opening the app, then accepts her request.</p></article>
+      <article class="flow-step" data-screen="5" data-stop="center"><h3>A code only Mika can see.</h3><p>Accepted. Mika’s phone now holds the 4-digit handover code.</p></article>
+      <article class="flow-step" data-screen="6" data-stop="center"><h3>Plans change, in the chat.</h3><p>Mika has class near the library. Paolo confirms the new spot, and the reminders move with it.</p></article>
+      <div class="act-break"><span>The handover</span></div>
+      <article class="flow-step" data-screen="7" data-stop="center"><h3>No code, no handover.</h3><p>A wrong code is refused. The right one starts the loan, so there’s a record it changed hands.</p></article>
+      <article class="flow-step" data-screen="8" data-stop="center"><h3>Due back, returned, rated.</h3><p>A live countdown, a reminder before it’s due, then both rate the exchange.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- Why it wins (Speaker 5, 6:50) -->
+<section class="beat wins" id="why" data-section="Why it wins" data-stop>
+  <div class="wrap">
+    <h2>Group chats were never built for this.</h2>
+    <div class="versus" role="table" aria-label="Group chats compared with Hold High The Shop">
+      <div class="vs-row head" role="row"><div class="q" role="columnheader"><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Need</span></div><div class="them" role="columnheader">Group chats today</div><div class="us" role="columnheader">Hold High The Shop</div></div>
+      <div class="vs-row" role="row"><div class="q" role="rowheader">Who you deal with</div><div class="them" role="cell">Anyone who joined</div><div class="us" role="cell">Verified UC students only</div></div>
+      <div class="vs-row" role="row"><div class="q" role="rowheader">Borrowing</div><div class="them" role="cell">Not possible, so you buy</div><div class="us" role="cell">Lend by the day, swap, or give away</div></div>
+      <div class="vs-row" role="row"><div class="q" role="rowheader">What gets posted</div><div class="them" role="cell">Anything at all</div><div class="us" role="cell">Prohibited items stopped, and three reports pull a listing</div></div>
+      <div class="vs-row" role="row"><div class="q" role="rowheader">Meeting up</div><div class="them" role="cell">“San ka na?”</div><div class="us" role="cell">Campus spots, reminders, changes confirmed in chat</div></div>
+      <div class="vs-row" role="row"><div class="q" role="rowheader">After the deal</div><div class="them" role="cell">No record</div><div class="us" role="cell">A handover code, and ratings both ways</div></div>
+    </div>
+    <p class="proof">And it’s real: <b>a working Android app</b> with <b>62 automated tests passing</b>, and <b>a web portal</b> where moderators review reports.</p>
+  </div>
+</section>
+
+<!-- Impact (Speaker 5, 7:40) -->
+<section class="beat green sdg" id="impact" data-section="Impact" data-stop>
+  <div class="wrap">
+    <div>
+      <div class="goal-no" aria-label="Sustainable Development Goal 12">12</div>
+      <p class="goal-name">Responsible consumption and production</p>
+    </div>
+    <div>
+      <p class="target">“By 2030, substantially reduce waste generation through prevention, reduction, recycling and reuse.”<cite>UN Sustainable Development Goals, target 12.5</cite></p>
+      <div class="maps">
+        <div class="map"><b>Prevention</b><span>Every loan is a purchase that never happened.</span></div>
+        <div class="map"><b>Reuse</b><span>Every sale and swap keeps an item in use.</span></div>
+        <div class="map"><b>Reduction</b><span>Free listings pass things on instead of throwing them out.</span></div>
+      </div>
+      <div class="measure">
+        <h3>What we’ll measure, from every confirmed handover</h3>
+        <ul><li>Items kept in use</li><li>Purchases avoided</li><li>Pesos students saved</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Vision (Speaker 1, 8:40) -->
+<section class="beat vision" id="vision" data-section="Vision" data-stop>
+  <div class="wrap">
+    <div class="vision-copy">
+      <h2>Start at UC. Then the whole university town.</h2>
+      <p class="lead">Trust starts with a community you already belong to. Any school with a student email can have its own verified market.</p>
+      <p class="callback">Next term, Mika will be the one lending.</p>
+    </div>
+    <div class="rings" role="img" aria-label="Growth from UC, to Baguio's campuses, to any school with a student email">
+      <div class="ring-l ring-3"><span>Any school with a student email</span></div>
+      <div class="ring-l ring-2"><span>Baguio’s campuses<small>more than 20 colleges and universities</small></span></div>
+      <div class="ring-l ring-1"><span>UC</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Close (Speaker 1, 9:30) -->
+<section class="beat green close" id="close" data-section="Thank you" data-stop>
+  <div class="wrap">
+    <div>
+      <h2>Pass it on.</h2>
+      <p class="lead">Hold High The Shop: the trusted marketplace where UC students sell, lend and swap.</p>
+      <!-- Team: replace these with your names. -->
+      <ul class="team" aria-label="Team">
+        <li><b>Speaker 1</b><span>Story and vision</span></li>
+        <li><b>Speaker 2</b><span>Opportunity and solution</span></li>
+        <li><b>Speaker 3</b><span>Paolo, in the demo</span></li>
+        <li><b>Speaker 4</b><span>Mika, in the demo</span></li>
+        <li><b>Speaker 5</b><span>Why it wins, and impact</span></li>
+      </ul>
+      <p class="qa">Thank you. We’re ready for your questions.</p>
+    </div>
+    <div class="tag-stage" aria-hidden="true">
+      <div class="tag-rig">
+        <span class="tag-string"></span>
+        <div class="tag-wrap">
+          <div class="tag">
+            <span class="tag-hole"></span>
+            <div class="tag-item">USB-C laptop hub</div>
+            <div class="tag-rule"></div>
+            <div class="tag-row"><span>Lent to</span><b>Mika, 3 days</b></div>
+            <div class="tag-row"><span>Returned</span><b>on time, 5 stars</b></div>
+            <div class="tag-now">Next: <b>whoever needs it</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sections = [...document.querySelectorAll('[data-section]')];
+  const rail = document.getElementById('rail');
+  const hudPos = document.getElementById('hud-pos');
+  const hudName = document.getElementById('hud-name');
+
+  const top = (el) => el.getBoundingClientRect().top + scrollY;
+  const go = (y) => scrollTo({ top: Math.round(y), behavior: reduce ? 'auto' : 'smooth' });
+
+  const railButtons = sections.map((s, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', (i + 1) + '. ' + s.dataset.section);
+    const lbl = document.createElement('span');
+    lbl.className = 'lbl';
+    lbl.textContent = s.dataset.section;
+    b.appendChild(lbl);
+    b.addEventListener('click', () => go(top(s)));
+    li.appendChild(b);
+    rail.appendChild(li);
+    return b;
+  });
+
+  const stopY = (el) => {
+    const r = el.getBoundingClientRect();
+    const y = r.top + scrollY;
+    return el.dataset.stop === 'center' ? Math.max(0, y + r.height / 2 - innerHeight / 2) : y;
+  };
+  const stops = () => [...document.querySelectorAll('[data-stop]')].map(stopY).sort((a, b) => a - b);
+
+  // Space and arrows move stop to stop, like clicking through slides
+  addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const ys = stops();
+    const now = scrollY;
+    const fwd = ['ArrowDown', 'PageDown', 'ArrowRight'].includes(e.key) || (e.key === ' ' && !e.shiftKey);
+    const back = ['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+    if (fwd) { e.preventDefault(); const y = ys.find((v) => v > now + 12); go(y ?? document.documentElement.scrollHeight); }
+    else if (back) { e.preventDefault(); const y = [...ys].reverse().find((v) => v < now - 12); go(y ?? 0); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(document.documentElement.scrollHeight); }
+    else if (e.key === 't' || e.key === 'T') { toggleClock(); }
+  });
+
+  const jtag = document.getElementById('jtag');
+  const jnow = document.getElementById('jnow');
+  const stamps = [...document.querySelectorAll('.stamp')];
+  const jsteps = [...document.querySelectorAll('#jsteps .step')];
+  const fsteps = [...document.querySelectorAll('#fsteps .flow-step')];
+  const screens = [...document.querySelectorAll('#screens .scr')];
+  let jActive = -1, fActive = -1, secActive = -1;
+
+  const pick = (list) => {
+    const line = innerHeight * (innerWidth < 900 ? 0.82 : 0.58);
+    let idx = 0;
+    list.forEach((el, i) => { if (el.getBoundingClientRect().top <= line) idx = i; });
+    return idx;
+  };
+  function setJourney(i) {
+    if (i === jActive) return;
+    const forward = i > jActive;
+    jActive = i;
+    jsteps.forEach((s, k) => s.classList.toggle('active', k === i));
+    stamps.forEach((s) => s.classList.toggle('on', Number(s.dataset.at) <= i));
+    jnow.innerHTML = 'With: <b></b>';
+    jnow.querySelector('b').textContent = jsteps[i].dataset.now;
+    if (!reduce && forward && i > 0) { jtag.classList.remove('swing'); void jtag.offsetWidth; jtag.classList.add('swing'); }
+  }
+  function setFlow(i) {
+    if (i === fActive) return;
+    fActive = i;
+    fsteps.forEach((s, k) => s.classList.toggle('active', k === i));
+    const n = Number(fsteps[i].dataset.screen);
+    screens.forEach((s) => s.classList.toggle('show', Number(s.dataset.screen) === n));
+  }
+  function setSection() {
+    const mid = innerHeight / 2;
+    let idx = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= mid) idx = i; });
+    if (idx === secActive) return;
+    secActive = idx;
+    railButtons.forEach((b, k) => b.setAttribute('aria-current', k === idx ? 'true' : 'false'));
+    hudPos.textContent = (idx + 1) + ' / ' + sections.length;
+    hudName.textContent = sections[idx].dataset.section;
+  }
+  let queued = false;
+  function update() { queued = false; setJourney(pick(jsteps)); setFlow(pick(fsteps)); setSection(); }
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+
+  // The loan countdown ticks while its frame is showing
+  const timer = document.getElementById('loan-timer');
+  let remain = 2 * 86400 + 23 * 3600 + 59 * 60 + 41;
+  setInterval(() => {
+    if (document.hidden || fActive !== fsteps.length - 1) return;
+    remain = Math.max(0, remain - 1);
+    const d = Math.floor(remain / 86400), h = Math.floor(remain % 86400 / 3600), m = Math.floor(remain % 3600 / 60), s = remain % 60;
+    timer.textContent = d + 'd ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }, 1000);
+
+  // Presenter timer: T starts a 10 minute countdown, T again hides it
+  const clock = document.getElementById('clock');
+  let clockStart = 0, clockId = 0;
+  function renderClock() {
+    const left = 600 - Math.floor((Date.now() - clockStart) / 1000);
+    const a = Math.abs(left);
+    clock.textContent = (left < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+    clock.classList.toggle('warn', left <= 60 && left >= 0);
+    clock.classList.toggle('over', left < 0);
+  }
+  function toggleClock() {
+    if (clock.hidden) { clock.hidden = false; clockStart = Date.now(); renderClock(); clockId = setInterval(renderClock, 250); }
+    else { clock.hidden = true; clearInterval(clockId); }
+  }
+})();
+</script>
