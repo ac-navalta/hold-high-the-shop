@@ -12,7 +12,7 @@ We present from the Slides deck. Every slide's speaker notes hold its full lines
 | Time | Part | Speaker | Slides |
 |---|---|---|---|
 | 0:00 – 0:40 | Hook | Speaker 1 | Mika needs a laptop hub |
-| 0:40 – 1:45 | Problem | Speaker 1 | Group chats; then "They need them for a term." |
+| 0:40 – 1:45 | Problem | Speaker 1 | Group chats; then "Why buy it, when a classmate already has it?" |
 | 1:45 – 2:45 | Solution: the app | Speaker 2 | Hold High The Shop; Three ways to pass it on |
 | 2:45 – 3:25 | SDG 12 | Speaker 3 | 12 |
 | 3:25 – 5:25 | Features: the four headliners | Speaker 3 | One slide each, 30 seconds each |
@@ -53,7 +53,7 @@ Start on the first slide before anyone says hello. Three clicks reveal the rest.
 
 So students buy things they need once, while perfectly good things sit in drawers.
 
-*[next slide, pause]* And that's what we noticed. The uniform, the lab gown, the calculator, the hub. **Students don't need to own these things. They need them for a term.**
+*[next slide, let the question land]* Mika doesn't need a hub forever. Neither does anyone who needs a lab gown for one term, or a calculator for one subject. **So why buy it, when a classmate already has it?**
 
 > Hand off: "[Speaker 2] will show you what we built."
 
