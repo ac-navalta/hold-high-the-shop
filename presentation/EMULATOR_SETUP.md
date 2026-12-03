@@ -65,7 +65,7 @@ Build on the laptop that has the team's `local.properties` (see `docs/FIREBASE_S
 You need two real UC student accounts, for example two teammates' `@students.uc-bcf.edu.ph` emails.
 
 1. On **Mika's** emulator, sign up with one account, using CITCS as the college. Open UC Outlook in the laptop's browser, click the verification link, then go back to the app. The market unlocks. Leave Mika **signed in, on Home**.
-2. On **Paolo's** emulator, sign up and verify the other account the same way, then **log out** (Profile, Log out). Leave Paolo on the **sign-in screen**, because act one starts by showing a Gmail address being refused.
+2. On **Paolo's** emulator, sign up and verify the other account the same way. Leave Paolo **signed in, on Home**.
 3. So the market doesn't look empty, post a few of the other listings from `docs/TEAM_DEMO_DATA.md` from other teammates' phones or accounts. Don't post Paolo's hub; he posts it live.
 
 ## 5. Put the photos and text in place
@@ -73,13 +73,11 @@ You need two real UC student accounts, for example two teammates' `@students.uc-
 **Photos.** Drag an image file onto an emulator window and it's saved to that emulator's Downloads. Drop onto **Paolo's** emulator:
 
 - a photo of a USB-C hub (the real one, if a teammate has one);
-- any second photo to attach to the vape attempt.
+- any second photo, in case you have time to show the vape block live.
 
 **Text.** The emulators share the laptop's clipboard. Keep a text file open with these lines, and copy and paste them during the demo instead of typing:
 
 ```text
-paolo@gmail.com
-<Paolo's UC email>
 Disposable Vape 5000 Puffs
 USB-C 7-in-1 Laptop Hub (HDMI + Ethernet)
 Great for thesis defense presentations and lab demos.
@@ -92,24 +90,23 @@ sure!
 1. Plug the laptop into the projector and press **Win + P** → **Duplicate**, so the room sees exactly what you see. On a Mac: System Settings → Displays → Mirror.
 2. Snap Paolo's window to the left half (**Win + ←**) and Mika's to the right (**Win + →**). Each emulator scales to fit.
 3. Turn on Do Not Disturb (Windows: Focus) so no laptop pop-ups appear mid-demo.
-4. Plug in the charger and close other apps, especially browsers with many tabs. Keep only the pitch tab open.
-5. Switch between the pitch and the emulators with **Alt + Tab**.
+4. Plug in the charger and close other apps, especially browsers with many tabs. Keep only the deck open.
+5. Switch between the deck and the emulators with **Alt + Tab**.
 
 **On stage.** To reply from a notification, drag down from the top of the emulator's screen with the mouse. Use the inline reply box there.
 
 ## 7. Rehearse, then reset
 
-Run the whole demo from `SCRIPT.md` once on this laptop. Afterwards, put everything back the way act one expects it:
+Run the whole demo from `SCRIPT.md` once on this laptop. Afterwards, put everything back the way the demo expects it:
 
 - **Listing:** when Paolo confirms the return, choose **Pause listing** rather than **Keep listed**, so the rehearsal hub leaves the market. Then on the day, Paolo posts a fresh one live.
-- **Sign-in:** log Paolo out again.
 - **Chats:** finished chats close and move to Completed by themselves.
 
 ## On the day
 
 - Start both emulators 15 minutes before you present, not earlier. Check that each shows the app where the script expects it.
 - Test the venue internet on the laptop. Have a phone hotspot ready as a backup.
-- If an emulator misbehaves on stage, don't fix it live. The narrator switches to the pitch's "The same story, frame by frame" section and carries on from the same act.
+- If an emulator misbehaves on stage, don't fix it live. The narrator switches to the deck's backup slides ("The same story, frame by frame") and carries on from the same point.
 
 ## Troubleshooting
 

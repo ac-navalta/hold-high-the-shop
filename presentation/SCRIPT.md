@@ -3,198 +3,137 @@
 CC17 Mobile Application Development and Design, final showcase.
 Team of 5, hard limit 10 minutes, then Q&A. Speakers are placeholders (Speaker 1 to 5). Put your names in before you rehearse.
 
-This is a business pitch, not a feature tour. It follows two students, Mika and Paolo, from a problem to a loan to a bigger vision. Every section answers one question an investor would ask: *what's broken, who has the problem, what did you build, does it work, why you, why it matters, where it goes.*
+We present from the Slides deck. Every slide's speaker notes hold its full lines, so presenter view shows each speaker what to say. The rubric gives 0 for Confidence if anyone reads from a kodigo, so use the notes to rehearse, not on the day. On stage, each speaker works from the **cue line** (the bold first line of each part) and the slide.
 
-The rubric gives 0 for Confidence if anyone reads from a kodigo, so this script is for rehearsal only. On the day, each speaker works from the **cue line** (the bold first line of each beat) and the screen.
+## The flow
 
-## The story in one paragraph
+**Hook, problem, solution, SDG, features, live demo, close.** One idea per slide, few words on screen, and the story carried by the speaker.
 
-Mika needs a laptop hub for one afternoon, her thesis defense. Buying one makes no sense. Paolo, two buildings away, has one in a drawer. Today they'd never find each other, and if they did, a Facebook group gives them no reason to trust each other. Hold High The Shop connects them: a marketplace only for verified UC students, where you can sell, lend or swap what you no longer use. In the demo, Paolo lends Mika his hub, and the panel watches the whole deal happen, from posting to handover to rating. We close on the vision: a campus, then a university town, that passes things on.
+| Time | Part | Speaker | Slides |
+|---|---|---|---|
+| 0:00 – 0:40 | Hook | Speaker 1 | Mika needs a laptop hub |
+| 0:40 – 1:45 | Problem | Speaker 1 | Group chats; then "They need them for a term." |
+| 1:45 – 2:45 | Solution: the app | Speaker 2 | Hold High The Shop; Four ways to pass it on |
+| 2:45 – 3:25 | SDG 12 | Speaker 3 | 12 |
+| 3:25 – 5:25 | Features: the four headliners | Speaker 3 | One slide each, 30 seconds each |
+| 5:25 – 9:00 | Live demo: Paolo lends Mika his hub | Speaker 2 narrates; Speaker 4 drives Paolo, Speaker 5 drives Mika | Demo slide, then the two emulators |
+| 9:00 – 9:40 | Close | Speaker 1 | Pass it on. |
+| 9:40 – 10:00 | Buffer | | |
 
 ## Rubric map
 
 | Rubric line | Where we earn it |
 |---|---|
-| Introduction (hook and why we built it) | Cold open: Mika's thesis defense and Paolo's drawer. |
-| Confidence | Each speaker owns one chapter and hands off by name. The demo is a story the drivers can tell from memory. |
-| Graphical presentation | The demo shows the real app on two emulators, side by side. The pitch on screen uses the app's own colours and type. |
-| SDG feature proposals | Impact chapter: SDG 12, target 12.5, and what we'd measure. |
-| Q&A | Prepared answers at the end. Everyone reads all of them. |
-| Error handling | The demo shows the app refusing three things on purpose: a Gmail sign-up, a prohibited item, a wrong handover code. |
-
-## Run of show (10:00)
-
-| Time | Chapter | Speaker | On screen |
-|---|---|---|---|
-| 0:00 – 0:50 | 1. Cold open: Mika and Paolo | Speaker 1 | Pitch: opening |
-| 0:50 – 1:40 | 2. The problem | Speaker 1 | Pitch: problem |
-| 1:40 – 2:20 | 3. The opportunity | Speaker 2 | Pitch: opportunity |
-| 2:20 – 3:10 | 4. Our solution | Speaker 2 | Pitch: solution, then one calculator |
-| 3:10 – 6:50 | 5. Demo: a loan in three acts | Speakers 3 and 4 on the emulators, Speaker 2 tells the story | Two emulators |
-| 6:50 – 7:40 | 6. Why it wins | Speaker 5 | Pitch: comparison |
-| 7:40 – 8:40 | 7. Impact | Speaker 5 | Pitch: SDG 12 |
-| 8:40 – 9:40 | 8. Vision close | Speaker 1 | Pitch: vision, then close |
-| 9:40 – 10:00 | Buffer | | |
+| Introduction (hook and why we built it) | The hook: Mika's thesis defense and Paolo's drawer. |
+| Confidence | Each speaker owns one part and hands off by name. The demo is a story the drivers can tell from memory. |
+| Graphical presentation | A minimal deck with the app on screen as the hero, then the real app on two emulators. |
+| SDG feature proposals | SDG 12, target 12.5, tied to lending, selling, swapping and giving. |
+| Q&A | Prepared answers below, and in the deck's backup slides. |
+| Error handling | Feature slides show a Gmail sign-in refused and a vape listing stopped. In the demo, a wrong handover code is refused live. |
 
 ---
 
-## 1. Cold open: Mika and Paolo (Speaker 1, 0:00 – 0:50)
+## Hook (Speaker 1, 0:00 – 0:40)
 
-**Cue: "This is Mika."**
+Start on the first slide before anyone says hello. Three clicks reveal the rest.
 
-> This is Mika. She's a CITCS student, and next week is her thesis defense. Her laptop only has USB-C, and the projector in the defense room needs HDMI. So she needs a laptop hub. For one afternoon.
->
-> She could buy one. But it's a thousand pesos or more for something she'll use once, and then it goes in a drawer.
->
-> Now meet Paolo. Two buildings away. He bought that exact hub for his own defense last year. It's been in his drawer ever since.
->
-> Mika needs it. Paolo doesn't. And on this campus, right now, they will never find each other.
->
-> That's why we built **Hold High The Shop**.
+**"Meet Mika."** She's a CITCS student, and next week she defends her thesis. To plug her laptop into the projector, she needs a USB-C hub. For one afternoon.
 
-*Delivery: slow down on "for one afternoon" and "in his drawer". Pause after "never find each other".*
+*[click]* Two buildings away, there's Paolo. *[click]* He has one. It's been sitting in his drawer since his own defense.
 
-## 2. The problem (Speaker 1, 0:50 – 1:40)
+*[click]* They're two buildings apart. And today, they will never find each other.
 
-**Cue: "Students already try to trade. It keeps going wrong."**
+## Problem (Speaker 1, 0:40 – 1:45)
 
-> Students already try. We post in Facebook groups and block chats. But those were built for strangers, not classmates. Three things break.
->
-> **Trust.** Anyone can join. You don't know if the other person is a student, or who they are.
->
-> **Access.** You can only buy. There's no way to borrow something for a week, so people buy things they need once.
->
-> **Follow-through.** No agreed place, no-shows, and no record of who handed what to whom.
->
-> The result: students spend money on things they need for one term, and perfectly good items sit in drawers.
->
-> [Speaker 2] will show you how big that gap is.
+**"Mika's not alone."** Students already try to do this. They post in Facebook groups and block chats. But those were never built for it.
 
-## 3. The opportunity (Speaker 2, 1:40 – 2:20)
+- Anyone can join, so you can't tell a classmate from a stranger.
+- You can only buy. There's no way to borrow something for a week.
+- And deals fall apart. No set place, no-shows, and no record of who handed what to whom.
 
-**Cue: "Every term, the same things change hands."**
+So students buy things they need once, while perfectly good things sit in drawers.
 
-> Every term, the same things change hands. Uniforms. Lab gowns. Calculators. Drafting tools. Textbooks and reviewers. Students need them for a term or a subject, then they're done with them.
->
-> UC alone has well over ten thousand students. And Baguio is a university town, with more than twenty colleges and universities.
->
-> Here's the insight we built on: **students don't need to own these things. They need them for a term.**
+*[next slide, pause]* And that's what we noticed. The uniform, the lab gown, the calculator, the hub. **Students don't need to own these things. They need them for a term.**
 
-*Sources, if asked: UC is listed with 10,000 to 15,000 students by uniRank, and around 21,000 across all levels on Wikipedia. Inquirer (2018) counted 22 tertiary institutions in Baguio. Say "well over ten thousand", never a precise number.*
+> Hand off: "[Speaker 2] will show you what we built."
 
-## 4. Our solution (Speaker 2, 2:20 – 3:10)
+## Solution: the app (Speaker 2, 1:45 – 2:45)
 
-**Cue: "Hold High The Shop is the trusted marketplace for UC students."**
+**"So we built Hold High The Shop."** The trusted marketplace for UC students. It's a native Android app, and it's only for us: verified UC students, trading with each other, on campus. This is Mika's home screen. Everything on it was posted by another UC student.
 
-> Hold High The Shop is the trusted marketplace for UC students. It makes three promises.
->
-> **Only UC students.** You sign up with your UC email and verify it. No strangers.
->
-> **Lend, not just sell.** Lend by the day, sell, swap item for item, or give it away for free.
->
-> **Every handover confirmed.** Meetups happen at places on campus, and each exchange is sealed with a code, so there's a record.
->
-> *(Scroll to the calculator.)* Here's what that looks like over time. One calculator: lent for midterms, sold to a freshman, then swapped for an Arduino kit. Four students used it. Only one ever bought it new.
->
-> Let's show you. [Speaker 3] is Paolo. [Speaker 4] is Mika.
+*[next slide]* There are four ways to pass something on. **Sell** it at your price. **Lend** it by the day, and get it back. **Swap** it, item for item, with no cash. Or **give** it away for free.
 
-## 5. Demo: a loan in three acts (3:10 – 6:50)
+Lending is the one group chats can't do, and it's the one that matters most.
 
-Two emulators side by side on the projector: **Paolo** on the left (Speaker 3 drives), **Mika** on the right (Speaker 4 drives). Speaker 2 tells the story, so the drivers can watch their screens. Drivers may say their character's lines ("I'll accept that") to keep it lively.
+> Hand off: "[Speaker 3] on why this matters."
 
-Before you start: Paolo's emulator is signed out on the sign-in screen; Mika's is signed in to a verified UC account and sitting on Home. Setup and preparation are in [`EMULATOR_SETUP.md`](EMULATOR_SETUP.md).
+## SDG 12 (Speaker 3, 2:45 – 3:25)
 
-### Act one: Paolo clears his drawer (3:10 – 4:20)
+**"That's why our goal is SDG 12."** Responsible consumption and production. Target 12.5 asks us to substantially reduce waste through prevention, reduction, recycling and reuse.
 
-**Narrator cue: "Act one. Paolo clears his drawer."**
+On our app, every loan is a purchase that never happened. That's prevention. Every sale and swap keeps something in use. That's reuse. And every free listing passes something on instead of throwing it out.
 
-| Who | What happens on screen | What the narrator says |
-|---|---|---|
-| Paolo | Sign-in screen (his emulator starts signed out). Type `paolo@gmail.com` and his password, tap Sign in. The app refuses it. | "First, Paolo has to prove he's a UC student. A Gmail address doesn't get in." |
-| Paolo | Change the email to his UC address and sign in. Home opens. | "With his verified UC Outlook email, he's in." |
-| Paolo | Post an item. Title it "Disposable Vape 5000 Puffs". Post. The Prohibited Item Notice appears. | "And the market protects itself. Try to post something that doesn't belong on campus, and it's stopped before anyone sees it, with the exact rule it breaks." |
-| Paolo | Post the real hub: Lend, ₱40 a day, up to 7 days, tag CITCS, meetup UC Student Lounge. The posted celebration plays. | "Now the real thing. Paolo lends his hub: forty pesos a day, up to a week, for CITCS students. Posted in under a minute." |
+As it grows, we measure it from every confirmed handover: items kept in use, purchases avoided, and pesos students saved.
 
-### Act two: Mika finds what she needs (4:20 – 5:40)
+## Features: the four headliners (Speaker 3, 3:25 – 5:25)
 
-**Narrator cue: "Act two. Mika finds what she needs."**
+Thirty seconds each. One sentence for what it is, one for why it matters.
 
-| Who | What happens on screen | What the narrator says |
-|---|---|---|
-| Mika | Market. Filter CITCS, search "hub". Open Paolo's listing. | "Mika filters for CITCS. Paolo's hub is right there, from a verified student, with photos and a meetup spot." |
-| Mika | Tap Message. Send "hi! pwede ko hiramin for my defense?" | "She asks first." |
-| Paolo | Notification arrives. Reply inline from the notification: "sure!" | "Paolo answers straight from the notification." |
-| Mika | Tap Borrow, pick 3 days. The total shows ₱120. Send. Her code is still locked. | "She borrows it for three days. A hundred and twenty pesos, paid in person. Her handover code stays locked until Paolo says yes." |
-| Paolo | Review request, Accept. | "Paolo accepts." |
-| Mika | Her 4-digit handover code appears. | "And now Mika's phone, and only Mika's phone, shows a handover code." |
-| Mika | In chat, tap +, Propose meetup change, UC Main Library. | "One problem: Mika has class near the library. So she proposes a new spot, right in the chat." |
-| Paolo | Confirm change. | "Paolo confirms. The meetup and both reminders move automatically." |
+1. **"First: only UC students."** You sign up with your UC student email and verify it. Try a Gmail address and you're refused, at sign-up and at sign-in. Strangers simply can't get in.
+2. **"Second: borrowing."** A lender sets a price per day and a maximum number of days. The borrower picks how long and sees the full fee before asking: three days is 120 pesos. Once the loan starts, a live countdown and reminders bring it back on time.
+3. **"Third: safety, before anything is posted."** Try to list a vape, and it's stopped right there, with the campus rule it breaks. Photos are checked too. If three students report a listing, it's pulled until a moderator reviews it in our web portal.
+4. **"And fourth: every exchange is confirmed."** When the lender accepts, the borrower's phone shows a one-time code. They meet on campus and the lender types it in. A wrong code is refused; the right one starts the loan, so there's a record it changed hands. Then both rate each other.
 
-### Act three: the handover (5:40 – 6:50)
+> Hand off: "Now let's see it for real, with Mika and Paolo."
 
-**Narrator cue: "Act three. The handover."**
+## Live demo: Paolo lends Mika his hub (5:25 – 9:00)
 
-| Who | What happens on screen | What the narrator says |
-|---|---|---|
-| Paolo | Enter code. Type a wrong code first. It's refused. | "They meet at the library. Paolo asks for Mika's code. Get it wrong, and the app won't accept it." |
-| Paolo | Type the right code. The loan starts. | "The right code, and the loan begins. Now there's a record that the hub changed hands." |
-| Mika | Home: the live loan countdown. | "Mika sees exactly when it's due back, and the app will remind her." |
-| Mika, then Paolo | "I've returned it", then "Confirm returned". Paolo keeps the listing open. Both rate 5 stars. | "Defense done, hub returned, and they rate each other. Paolo keeps it listed for the next student." |
+Speaker 2 tells the story. Speaker 4 drives **Paolo** on the left emulator; Speaker 5 drives **Mika** on the right. Drivers say what they tap, in a sentence, as they tap it. Leave the demo slide up for the first sentence, then switch to the emulators (Alt + Tab).
 
-**Narrator closes the demo:** "Mika didn't buy a hub she'd use once. Paolo earned a hundred and twenty pesos from his drawer. And one less hub was bought. [Speaker 5]."
+**Speaker 2: "Here's Mika and Paolo, for real."** Left screen is Paolo, right screen is Mika. Two phones, two real UC accounts.
 
-**If the demo stalls:** don't troubleshoot on stage. The narrator says "Let me show you the rest of the story on screen", switches to the pitch, and scrolls to "The same story, frame by frame". Carry on from the same act.
+### Paolo posts it (about 1 minute)
 
-**If you're running long at 6:30:** skip the return and ratings. Say "and when it comes back, they rate each other."
+- **Speaker 4:** Paolo taps Post. Photo of the hub; title "USB-C 7-in-1 Laptop Hub (HDMI + Ethernet)"; **Lend**, ₱40 a day, up to 7 days; college CITCS; meet at the UC Student Lounge. Post. "It's live on the Campus Market."
 
-## 6. Why it wins (Speaker 5, 6:50 – 7:40)
+### Mika borrows it (about 1 minute 30)
 
-**Cue: "So why would students switch from the group chats they already use?"**
+- **Speaker 5:** Mika filters CITCS and searches "hub". There it is. She messages Paolo first: "hi! pwede ko hiramin for my defense?"
+- **Speaker 4:** Paolo replies straight from the notification, without opening the app: "sure!"
+- **Speaker 5:** Mika picks 3 days, sees ₱120, and taps **Borrow for ₱120**.
+- **Speaker 4:** Paolo accepts. *(Speaker 5 shows Mika's handover code.)*
+- **Speaker 5:** Mika has class near the library, so she proposes **UC Main Library** in the chat. Paolo confirms, and the meetup reminders move with it.
 
-> So why would students switch from the group chats they already use? Because group chats were never built for this.
->
-> In a group chat you don't know who you're dealing with. Here, everyone is a verified UC student. There, you can only buy. Here, you can lend, swap or give away. There, anything gets posted. Here, prohibited items are stopped, and if three students report a listing, it's pulled for review. There, deals vanish. Here, every handover is confirmed and every student builds a rating.
->
-> And it's real. It's a working Android app with 62 automated tests passing, and a web portal where moderators review reports.
+### They meet up (about 1 minute)
 
-## 7. Impact (Speaker 5, 7:40 – 8:40)
+- **Speaker 4:** At the meetup, Paolo types a wrong code first. Refused: "That code doesn't match." Then Mika's real code. The loan starts.
+- **Speaker 5:** Mika's Home now shows the countdown. After her defense, she taps **I've returned it**.
+- **Speaker 4:** Paolo taps **Confirm returned** and keeps it listed. They rate each other five stars.
 
-**Cue: "Every loan is a purchase that never happened."**
+**Speaker 2:** "Mika didn't buy a hub she'd use once. Paolo earned 120 pesos from his drawer. And one less hub was bought."
 
-> Every loan is a purchase that never happened. Every sale and every swap keeps an item in use.
->
-> That's UN Sustainable Development Goal 12, responsible consumption and production. Specifically target 12.5: *substantially reduce waste generation through prevention, reduction, recycling and reuse.* Lending is prevention. Selling and swapping are reuse. Free listings, like graduating students handing reviewers to freshmen, are reduction.
->
-> Because every exchange is confirmed with a code, we can measure this honestly: items kept in use, purchases avoided, and pesos students saved.
->
-> [Speaker 1] will tell you where this goes next.
+**If you're ahead of time** (past the handover before 8:15): Speaker 4 tries to post "Disposable Vape 5000 Puffs" to show the safety block live.
 
-## 8. Vision close (Speaker 1, 8:40 – 9:40)
+**If something fails live:** don't fix it on stage. Switch to the deck's backup slides after the close ("The same story, frame by frame") and Speaker 2 keeps narrating from the same point. Then jump back to the close.
 
-**Cue: "We're starting at UC."**
+## Close (Speaker 1, 9:00 – 9:40)
 
-> We're starting at UC, because trust starts with a community you already belong to.
->
-> But Baguio is a university town. More than twenty campuses, the same uniforms, the same calculators, the same drawers. Any school with a student email can have its own verified market.
->
-> Next term, Mika will be the one lending. Her calculator, her lab gown, her hub. That's the whole idea.
->
-> We're [team name]. This is **Hold High The Shop**. Pass it on.
->
-> Thank you. We're happy to take your questions.
+**"Next term, Mika will be the one lending."** That's how this grows: one student, one item, one term at a time. First at UC, then at any campus with a student email.
 
----
+*[click]* **Pass it on.**
 
-## Handoffs (always say the next person's name and topic)
+*[click]* Thank you. We're ready for your questions.
 
-- 1 to 2: "[Speaker 2] will show you how big that gap is."
-- 2 to demo: "[Speaker 3] is Paolo. [Speaker 4] is Mika."
-- Demo to 5: "…and one less hub was bought. [Speaker 5]."
-- 5 to 1: "[Speaker 1] will tell you where this goes next."
+## Handoffs (always say the next person's name)
+
+- Speaker 1 to Speaker 2: "[Speaker 2] will show you what we built."
+- Speaker 2 to Speaker 3: "[Speaker 3] on why this matters."
+- Speaker 3 to the demo: "Now let's see it for real, with Mika and Paolo."
+- Speaker 2 to Speaker 1: after "one less hub was bought", Speaker 1 steps in with the close.
 
 ## Q&A prep
 
-Answer in one or two sentences, then stop. Topic owners: Speaker 2 for product and market, Speaker 4 for safety, Speaker 5 for technical and impact, Speaker 3 for design, Speaker 1 for vision.
+Answer in one or two sentences, then stop. Topic owners: Speaker 2 for product and market, Speaker 3 for safety and design, Speaker 5 for technical, Speaker 4 for how the demo works, Speaker 1 for the vision. The deck's backup slides hold these answers too.
 
 **Product and market**
 
@@ -227,7 +166,7 @@ Answer in one or two sentences, then stop. Topic owners: Speaker 2 for product a
 ## Day-before checklist
 
 - Run the emulator setup in [`EMULATOR_SETUP.md`](EMULATOR_SETUP.md) on the presenting laptop, and do one full demo run on it.
-- Both demo accounts verified the day before. Mika signed in and on Home; Paolo signed out on the sign-in screen. Paolo has no hub listing yet, so he can post it live.
-- The pitch open in a full-screen browser tab, and the backup Slides deck in a second tab.
-- Rehearse the full 10 minutes twice with the timer (press T in the pitch). Cut lines, not speed.
+- Both demo accounts verified the day before, both signed in. Mika on Home; Paolo on Home with no hub listing yet, so he can post it live.
+- Put your names on the deck's close slide, and open the deck in Present mode with presenter view on the laptop screen.
+- Rehearse the full 10 minutes twice with a timer. Cut lines, not speed.
 - Everyone reads the Q&A prep.
