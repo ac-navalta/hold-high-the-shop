@@ -11,12 +11,12 @@ We present from the Slides deck. Every slide's speaker notes hold its full lines
 
 | Time | Part | Speaker | Slides |
 |---|---|---|---|
-| 0:00 – 0:40 | Hook | Speaker 1 | Mika needs a laptop hub |
+| 0:00 – 0:40 | Hook | Speaker 1 | Alexis needs a laptop hub |
 | 0:40 – 1:45 | Problem | Speaker 1 | Group chats; then "Need it for a week? Borrow it. Got one in your drawer? Lend it out." |
 | 1:45 – 2:45 | Solution: the app | Speaker 2 | Hold High The Shop; Three ways to pass it on |
 | 2:45 – 3:25 | SDG 12 | Speaker 3 | 12 |
 | 3:25 – 5:25 | Features: the four headliners | Speaker 3 | One slide each, 30 seconds each |
-| 5:25 – 9:00 | Live demo: Paolo lends Mika his hub | Speaker 2 narrates; Speaker 4 drives Paolo, Speaker 5 drives Mika | Demo slide, then the two emulators |
+| 5:25 – 9:00 | Live demo: Lesly lends Alexis her hub | Speaker 2 narrates; Speaker 4 drives Lesly, Speaker 5 drives Alexis | Demo slide, then the two emulators |
 | 9:00 – 9:40 | Close | Speaker 1 | Pass it on. |
 | 9:40 – 10:00 | Buffer | | |
 
@@ -24,7 +24,7 @@ We present from the Slides deck. Every slide's speaker notes hold its full lines
 
 | Rubric line | Where we earn it |
 |---|---|
-| Introduction (hook and why we built it) | The hook: Mika's thesis defense and Paolo's drawer. |
+| Introduction (hook and why we built it) | The hook: Alexis's thesis defense and Lesly's drawer. |
 | Confidence | Each speaker owns one part and hands off by name. The demo is a story the drivers can tell from memory. |
 | Graphical presentation | A minimal deck with the app on screen as the hero, then the real app on two emulators. |
 | SDG feature proposals | SDG 12, target 12.5, tied to lending, selling and swapping. |
@@ -37,15 +37,15 @@ We present from the Slides deck. Every slide's speaker notes hold its full lines
 
 Start on the first slide before anyone says hello. Three clicks reveal the rest.
 
-**"Meet Mika."** She's a CITCS student, and next week she defends her thesis. To plug her laptop into the projector, she needs a USB-C hub. For one afternoon.
+**"Meet Alexis."** She's a CITCS student, and next week she defends her thesis. To plug her laptop into the projector, she needs a USB-C hub. For one afternoon.
 
-*[click]* Two buildings away, there's Paolo. *[click]* He has one. It's been sitting in his drawer since his own defense.
+*[click]* Two buildings away, there's Lesly. *[click]* She has one. It's been sitting in her drawer since her own defense.
 
 *[click]* They're two buildings apart. And today, they will never find each other.
 
 ## Problem (Speaker 1, 0:40 – 1:45)
 
-**"Mika's not alone."** Students already try to do this. They post in Facebook groups and block chats. But those were never built for it.
+**"Alexis's not alone."** Students already try to do this. They post in Facebook groups and block chats. But those were never built for it.
 
 - Anyone can join, so you can't tell a classmate from a stranger.
 - You can only buy. There's no way to borrow something for a week.
@@ -53,15 +53,15 @@ Start on the first slide before anyone says hello. Three clicks reveal the rest.
 
 So students buy things they need once, while perfectly good things sit in drawers.
 
-*[next slide]* What if Mika could just ask? **Need it for a week? Borrow it.**
+*[next slide]* What if Alexis could just ask? **Need it for a week? Borrow it.**
 
-*[click]* And what if Paolo could just offer? **Got one in your drawer?** *[click]* **Lend it out.**
+*[click]* And what if Lesly could just offer? **Got one in your drawer?** *[click]* **Lend it out.**
 
 > Hand off: "[Speaker 2] will show you what we built."
 
 ## Solution: the app (Speaker 2, 1:45 – 2:45)
 
-**"So we built Hold High The Shop."** The trusted marketplace for UC students. It's a native Android app, and it's only for us: verified UC students, trading with each other, on campus. This is Mika's home screen. Everything on it was posted by another UC student.
+**"So we built Hold High The Shop."** The trusted marketplace for UC students. It's a native Android app, and it's only for us: verified UC students, trading with each other, on campus. This is Alexis's home screen. Everything on it was posted by another UC student.
 
 *[next slide]* There are three ways to pass something on. **Sell** it at your price. **Lend** it by the day, and get it back. Or **swap** it, item for item, with no cash.
 
@@ -86,33 +86,33 @@ Thirty seconds each. One sentence for what it is, one for why it matters.
 3. **"Third: safety, before anything is posted."** Try to list a vape, and it's stopped right there, with the campus rule it breaks. Photos are checked too. If three students report a listing, it's pulled until a moderator reviews it in our web portal.
 4. **"And fourth: every exchange is confirmed."** When the lender accepts, the borrower's phone shows a one-time code. They meet on campus and the lender types it in. A wrong code is refused; the right one starts the loan, so there's a record it changed hands. Then both rate each other.
 
-> Hand off: "Now let's see it for real, with Mika and Paolo."
+> Hand off: "Now let's see it for real, with Alexis and Lesly."
 
-## Live demo: Paolo lends Mika his hub (5:25 – 9:00)
+## Live demo: Lesly lends Alexis her hub (5:25 – 9:00)
 
-Speaker 2 tells the story. Speaker 4 drives **Paolo** on the left emulator; Speaker 5 drives **Mika** on the right. Drivers say what they tap, in a sentence, as they tap it. Leave the demo slide up for the first sentence, then switch to the emulators (Alt + Tab).
+Speaker 2 tells the story. Speaker 4 drives **Lesly** on the left emulator; Speaker 5 drives **Alexis** on the right. Drivers say what they tap, in a sentence, as they tap it. Leave the demo slide up for the first sentence, then switch to the emulators (Alt + Tab).
 
-**Speaker 2: "Here's Mika and Paolo, for real."** Left screen is Paolo, right screen is Mika. Two phones, two real UC accounts.
+**Speaker 2: "Here's Alexis and Lesly, for real."** Left screen is Lesly, right screen is Alexis. Two phones, two real UC accounts.
 
-### Paolo posts it (about 1 minute)
+### Lesly posts it (about 1 minute)
 
-- **Speaker 4:** Paolo taps Post. Photo of the hub; title "USB-C 7-in-1 Laptop Hub (HDMI + Ethernet)"; **Lend**, ₱40 a day, up to 7 days; college CITCS; meet at the UC Student Lounge. Post. "It's live on the Campus Market."
+- **Speaker 4:** Lesly taps Post. Photo of the hub; title "USB-C 7-in-1 Laptop Hub (HDMI + Ethernet)"; **Lend**, ₱40 a day, up to 7 days; college CITCS; meet at the UC Student Lounge. Post. "It's live on the Campus Market."
 
-### Mika borrows it (about 1 minute 30)
+### Alexis borrows it (about 1 minute 30)
 
-- **Speaker 5:** Mika filters CITCS and searches "hub". There it is. She messages Paolo first: "hi! pwede ko hiramin for my defense?"
-- **Speaker 4:** Paolo replies straight from the notification, without opening the app: "sure!"
-- **Speaker 5:** Mika picks 3 days, sees ₱120, and taps **Borrow for ₱120**.
-- **Speaker 4:** Paolo accepts. *(Speaker 5 shows Mika's handover code.)*
-- **Speaker 5:** Mika has class near the library, so she proposes **UC Main Library** in the chat. Paolo confirms, and the meetup reminders move with it.
+- **Speaker 5:** Alexis filters CITCS and searches "hub". There it is. She messages Lesly first: "hi! pwede ko hiramin for my defense?"
+- **Speaker 4:** Lesly replies straight from the notification, without opening the app: "sure!"
+- **Speaker 5:** Alexis picks 3 days, sees ₱120, and taps **Borrow for ₱120**.
+- **Speaker 4:** Lesly accepts. *(Speaker 5 shows Alexis's handover code.)*
+- **Speaker 5:** Alexis has class near the library, so she proposes **UC Main Library** in the chat. Lesly confirms, and the meetup reminders move with it.
 
 ### They meet up (about 1 minute)
 
-- **Speaker 4:** At the meetup, Paolo types a wrong code first. Refused: "That code doesn't match." Then Mika's real code. The loan starts.
-- **Speaker 5:** Mika's Home now shows the countdown. After her defense, she taps **I've returned it**.
-- **Speaker 4:** Paolo taps **Confirm returned** and keeps it listed. They rate each other five stars.
+- **Speaker 4:** At the meetup, Lesly types a wrong code first. Refused: "That code doesn't match." Then Alexis's real code. The loan starts.
+- **Speaker 5:** Alexis's Home now shows the countdown. After her defense, she taps **I've returned it**.
+- **Speaker 4:** Lesly taps **Confirm returned** and keeps it listed. They rate each other five stars.
 
-**Speaker 2:** "Mika didn't buy a hub she'd use once. Paolo earned 120 pesos from his drawer. And one less hub was bought."
+**Speaker 2:** "Alexis didn't buy a hub she'd use once. Lesly earned 120 pesos from her drawer. And one less hub was bought."
 
 **If you're ahead of time** (past the handover before 8:15): Speaker 4 tries to post "Disposable Vape 5000 Puffs" to show the safety block live.
 
@@ -120,7 +120,7 @@ Speaker 2 tells the story. Speaker 4 drives **Paolo** on the left emulator; Spea
 
 ## Close (Speaker 1, 9:00 – 9:40)
 
-**"Next term, Mika will be the one lending."** That's how this grows: one student, one item, one term at a time. First at UC, then at any campus with a student email.
+**"Next term, Alexis will be the one lending."** That's how this grows: one student, one item, one term at a time. First at UC, then at any campus with a student email.
 
 *[click]* **Pass it on.**
 
@@ -130,7 +130,7 @@ Speaker 2 tells the story. Speaker 4 drives **Paolo** on the left emulator; Spea
 
 - Speaker 1 to Speaker 2: "[Speaker 2] will show you what we built."
 - Speaker 2 to Speaker 3: "[Speaker 3] on why this matters."
-- Speaker 3 to the demo: "Now let's see it for real, with Mika and Paolo."
+- Speaker 3 to the demo: "Now let's see it for real, with Alexis and Lesly."
 - Speaker 2 to Speaker 1: after "one less hub was bought", Speaker 1 steps in with the close.
 
 ## Q&A prep
@@ -168,7 +168,7 @@ Answer in one or two sentences, then stop. Topic owners: Speaker 2 for product a
 ## Day-before checklist
 
 - Run the emulator setup in [`EMULATOR_SETUP.md`](EMULATOR_SETUP.md) on the presenting laptop, and do one full demo run on it.
-- Both demo accounts verified the day before, both signed in. Mika on Home; Paolo on Home with no hub listing yet, so he can post it live.
+- Both demo accounts verified the day before, both signed in. Alexis on Home; Lesly on Home with no hub listing yet, so she can post it live.
 - Put your names on the deck's close slide, and open the deck in Present mode with presenter view on the laptop screen.
 - Rehearse the full 10 minutes twice with a timer. Cut lines, not speed.
 - Everyone reads the Q&A prep.

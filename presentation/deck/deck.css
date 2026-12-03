@@ -311,6 +311,7 @@ section.k-foot { padding: 128px 128px 160px; }
 .acts-line { position: absolute; left: 0px; top: 0px; width: 1664px; height: 24px; }
 .acts-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 64px; padding-top: 64px; }
 .act-k { display: flex; flex-direction: column; gap: 16px; }
+.act-k .h2k { font-size: 60px; white-space: nowrap; }
 
 /* Close */
 .close-tag { font-family: var(--head); font-size: 240px; font-weight: 700; line-height: 0.95; letter-spacing: -10px; margin-top: 40px; margin-left: -10px; }
